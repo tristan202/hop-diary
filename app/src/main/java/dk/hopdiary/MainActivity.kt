@@ -1,0 +1,137 @@
+package dk.hopdiary
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dk.hopdiary.data.Beer
+import dk.hopdiary.ui.AchievementsScreen
+import dk.hopdiary.ui.CalendarScreen
+import dk.hopdiary.ui.EditScreen
+import dk.hopdiary.ui.ListScreen
+import dk.hopdiary.ui.MapScreen
+import dk.hopdiary.ui.OlTheme
+import dk.hopdiary.ui.SettingsScreen
+import dk.hopdiary.ui.StatsScreen
+import java.time.LocalDate
+
+class MainActivity : ComponentActivity() {
+    private val vm: BeerViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent { OlTheme { App(vm) } }
+    }
+
+    // coming back: other phones may have synced in the meantime
+    override fun onStart() {
+        super.onStart()
+        vm.syncOnStart()
+    }
+
+    // leaving the app is the natural moment to refresh the online backup
+    override fun onStop() {
+        super.onStop()
+        vm.autoBackup()
+    }
+}
+
+private const val NEW = 0L
+
+@androidx.compose.runtime.Composable
+private fun App(vm: BeerViewModel) {
+    val beers by vm.beers.collectAsStateWithLifecycle()
+    val stats by vm.stats.collectAsStateWithLifecycle()
+    val query by vm.query.collectAsStateWithLifecycle()
+    val sort by vm.sort.collectAsStateWithLifecycle()
+    val wishlist by vm.wishlist.collectAsStateWithLifecycle()
+    val wishCount by vm.wishCount.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+    var editingId by rememberSaveable { mutableStateOf<Long?>(null) } // NEW = new beer
+    var settings by rememberSaveable { mutableStateOf(false) }
+    var statsOpen by rememberSaveable { mutableStateOf(false) }
+    var mapOpen by rememberSaveable { mutableStateOf(false) }
+    var achievementsOpen by rememberSaveable { mutableStateOf(false) }
+    var calendarOpen by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(it) } }
+
+    val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { it?.let(vm::importFolder) }
+    val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(vm::importFile) }
+    val saveFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { it?.let(vm::export) }
+
+    val id = editingId
+    val editing: Beer? = when {
+        id == null -> null
+        id == NEW -> if (wishlist) Beer(wish = true) else Beer(date = LocalDate.now().toString())
+        else -> vm.beer(id)
+    }
+    // a beer opened from the map returns to the map, so editing comes first
+    if (editing != null) key(editing.id) { // fresh form state when jumping between beers
+        EditScreen(
+            original = editing,
+            imageFile = vm.library::imageFile,
+            addPhoto = vm.library::addPhoto,
+            byBarcode = vm::byBarcode,
+            onOpenOther = { other, draft -> vm.library.deleteImages(draft.images - editing.images.toSet()); editingId = other.id },
+            onSave = { vm.save(it, editing.takeIf { it.id != NEW }); editingId = null },
+            onCancel = { draft -> vm.library.deleteImages(draft.images - editing.images.toSet()); editingId = null },
+            onDelete = { vm.delete(editing); editingId = null },
+        )
+    } else if (mapOpen) {
+        val all by vm.tasted.collectAsStateWithLifecycle()
+        val locating by vm.locating.collectAsStateWithLifecycle()
+        LaunchedEffect(Unit) { vm.locatePlaces() }
+        MapScreen(all.orEmpty(), locating, imageFile = vm.library::imageFile, onOpen = { editingId = it.id }, onBack = { mapOpen = false })
+    } else if (calendarOpen) {
+        val all by vm.tasted.collectAsStateWithLifecycle()
+        CalendarScreen(all.orEmpty(), imageFile = vm.library::imageFile, onOpen = { editingId = it.id }, onBack = { calendarOpen = false })
+    } else if (achievementsOpen) {
+        val list by vm.achievements.collectAsStateWithLifecycle()
+        list?.let { AchievementsScreen(it, onBack = { achievementsOpen = false }) }
+    } else if (statsOpen) {
+        val collection by vm.collection.collectAsStateWithLifecycle()
+        collection?.let { StatsScreen(it, onBack = { statsOpen = false }) }
+    } else if (settings) {
+        val backup by vm.backup.collectAsStateWithLifecycle()
+        SettingsScreen(
+            backup = backup,
+            onPickBackup = vm::setBackupTarget,
+            onBackupNow = vm::backupNow,
+            onBackupOff = { vm.setBackupTarget(null) },
+            onBack = { settings = false },
+        )
+    } else {
+        ListScreen(
+            beers = beers, stats = stats,
+            wishlist = wishlist, wishCount = wishCount, onWishlist = { vm.wishlist.value = it },
+            query = query, onQuery = { vm.query.value = it },
+            sort = sort, onSort = { vm.sort.value = it },
+            imageFile = vm.library::imageFile,
+            snackbar = snackbar,
+            onOpen = { editingId = it.id },
+            onAdd = { editingId = NEW },
+            onImportFolder = { pickFolder.launch(null) },
+            onImportFile = { pickFile.launch(arrayOf("application/zip", "text/xml", "application/xml", "application/octet-stream")) },
+            onExport = { saveFile.launch("hopdiary-${LocalDate.now()}.zip") },
+            onSettings = { settings = true },
+            onStats = { statsOpen = true },
+            onMap = { mapOpen = true },
+            onAchievements = { achievementsOpen = true },
+            onCalendar = { calendarOpen = true },
+        )
+    }
+}

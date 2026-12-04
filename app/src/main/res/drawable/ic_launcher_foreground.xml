@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hop Diary: a hop cone resting on an open diary, on the 108dp adaptive-icon canvas (keep inside the 66dp safe circle). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- open book -->
+    <path android:fillColor="#FFF3DC" android:pathData="M32,62 Q43,59 54,64 L54,79 Q43,74 32,77 Z" />
+    <path android:fillColor="#F6E2BC" android:pathData="M76,62 Q65,59 54,64 L54,79 Q65,74 76,77 Z" />
+    <path android:strokeColor="#C9A877" android:strokeWidth="1.2" android:strokeLineCap="round" android:pathData="M54,64 L54,79 M36,67 Q43,65.5 49,68 M36,71.5 Q43,70 49,72.5 M72,67 Q65,65.5 59,68 M72,71.5 Q65,70 59,72.5" />
+    <!-- stem and leaf -->
+    <path android:strokeColor="#4F7A16" android:strokeWidth="2" android:strokeLineCap="round" android:pathData="M54,27 Q53,22 57,19" />
+    <path android:fillColor="#6FA22A" android:pathData="M57,19 Q64,14 70,18 Q64,24 57,19 Z" />
+    <!-- hop cone: bracts drawn top to bottom so lower ones overlap -->
+    <path android:fillColor="#A9D24C" android:strokeColor="#4F7A16" android:strokeWidth="1.4" android:strokeLineJoin="round" android:pathData="M47.5,26 A6.5,6.5 0 0 1 60.5,26 L54,36 Z" />
+    <path android:fillColor="#A9D24C" android:strokeColor="#4F7A16" android:strokeWidth="1.4" android:strokeLineJoin="round" android:pathData="M41.0,33 A6.5,6.5 0 0 1 54.0,33 L47.5,43 Z" />
+    <path android:fillColor="#A9D24C" android:strokeColor="#4F7A16" android:strokeWidth="1.4" android:strokeLineJoin="round" android:pathData="M54.0,33 A6.5,6.5 0 0 1 67.0,33 L60.5,43 Z" />
+    <path android:fillColor="#A9D24C" android:strokeColor="#4F7A16" android:strokeWidth="1.4" android:strokeLineJoin="round" android:pathData="M36.5,40 A6.5,6.5 0 0 1 49.5,40 L43,50 Z" />
+    <path android:fillColor="#A9D24C" android:strokeColor="#4F7A16" android:strokeWidth="1.4" android:strokeLineJoin="round" android:pathData="M58.5,40 A6.5,6.5 0 0 1 71.5,40 L65,50 Z" />
+    <path android:fillColor="#A9D24C" android:strokeColor="#4F7A16" android:strokeWidth="1.4" android:strokeLineJoin="round" android:pathData="M47.5,40 A6.5,6.5 0 0 1 60.5,40 L54,50 Z" />
+    <path android:fillColor="#A9D24C" android:strokeColor="#4F7A16" android:strokeWidth="1.4" android:strokeLineJoin="round" android:pathData="M41.0,47 A6.5,6.5 0 0 1 54.0,47 L47.5,57 Z" />
+    <path android:fillColor="#A9D24C" android:strokeColor="#4F7A16" android:strokeWidth="1.4" android:strokeLineJoin="round" android:pathData="M54.0,47 A6.5,6.5 0 0 1 67.0,47 L60.5,57 Z" />
+    <path android:fillColor="#A9D24C" android:strokeColor="#4F7A16" android:strokeWidth="1.4" android:strokeLineJoin="round" android:pathData="M47.5,54 A6.5,6.5 0 0 1 60.5,54 L54,64 Z" />
+</vector>

@@ -1,0 +1,101 @@
+# Hop Diary
+
+En moderne Android-afløser for den udgåede **Beer Library** (`pl.hoper.mariusz.beerlibrary`), skrevet i Kotlin, Jetpack Compose og Material 3. Den bruger Material You-farver på Android 12+ og en ravfarvet palet på ældre versioner.
+Data ligger i Room (SQLite), og billederne gemmes i appens egen mappe.
+
+## Flyt samlingen fra Beer Library
+
+1. I den gamle app: *Indstillinger → Backup → Eksportér*. Det skriver `BeerLibrary/Backup/_BeersDatabase.xml`.
+2. I Hop Diary: **⋮ → Importér fra Beer Library-mappe**. Vælg mappen `BeerLibrary` og tryk *Brug denne mappe*.
+   XML-filen findes automatisk, og billederne bliver matchet på filnavn i mappen og dens undermapper.
+3. Du kan godt importere igen: øl med samme navn, bryggeri og dato bliver sprunget over.
+
+**⋮ → Eksportér backup** laver en `.zip` med `_BeersDatabase.xml` i det originale format plus alle billeder.
+Du kan importere den igen via **Importér backup-fil**.
+
+**Automatisk backup**, fx til Google Drive: gå til **⋮ → Indstillinger → Opret fil**. Vælg Drive (eller en anden placering) i Androids filvælger, og gem `hopdiary-backup.zip`.
+Når du forlader appen efter ændringer, skriver Hop Diary filen igen. Indstillingssiden viser, hvornår det sidst lykkedes.
+Det sker gennem Androids egen filvælger, så appen behøver ikke Google-login eller et Google Cloud-projekt. Formatet er beskrevet i `LegacyBackup.kt` og blev fundet ved reverse engineering af APK'en.
+
+## Søg online
+
+🌐-knappen i navnefeltet åbner et ark med to dele:
+
+- **Hent data fra Catalog.beer.** Søger i [Catalog.beer](https://catalog.beer)s API (ca. 60.000 øl). Når du trykker på et resultat, udfyldes navn, bryggeri, stil, alkohol % og IBU, og beskrivelsen kommer i noter, hvis de er tomme.
+  Det kræver en gratis personlig API-nøgle med 1.000 opslag om måneden. Opret en konto på catalog.beer, og sæt nøglen ind under **⋮ → Indstillinger** eller direkte i søgearket. Nøglen gemmes kun på telefonen.
+- **Åbn i browseren.** Søgningen på Untappd, BeerAdvocate, Catalog.beer og Google med bryggeri og navn udfyldt.
+  Untappds API kræver godkendte app-nøgler, og BeerAdvocate har intet offentligt API.
+
+Fra listen giver "Søg online" kun browser-delen.
+
+## Scan stregkode
+
+Stregkodeknappen øverst på redigeringsskærmen scanner EAN/UPC med Googles kodescanner. Den kræver Google Play-tjenester, men appen behøver ikke kameratilladelse.
+Koden slås op i [Open Food Facts](https://world.openfoodfacts.org), som er gratis og ikke kræver nøgle. Navn, bryggeri, alkohol %, størrelse og forsidebillede bliver udfyldt.
+Første gang henter Google Play scanner-modulet. Hvis scanneren ikke er klar, eller telefonen ikke har Google Play, kan du skrive cifrene ind i stedet.
+Stregkoden gemmes på øllen og kommer med i backuppen. Scanner du en øl, du allerede har, advarer appen og tilbyder at åbne den eksisterende, og du kan også søge på stregkoden i listen.
+Open Food Facts mangler mange øl. Hvis en øl ikke findes, så prøv 🌐-søgningen på navnet.
+
+## Synkronisering mellem flere telefoner
+
+Synkroniseringen bruger den samme fil som den automatiske backup:
+1. Opret backup-filen på den første telefon, fx på Google Drive.
+2. På den anden telefon: **⋮ → Indstillinger → Brug eksisterende fil**, og vælg den samme fil.
+
+Når du åbner appen, henter den de andre telefoners ændringer fra filen. Når du forlader appen efter ændringer, skriver den dine ændringer til filen.
+Nye øl, rettelser, sletninger og billeder kommer med. Retter to telefoner den samme øl, vinder den seneste rettelse.
+Har begge telefoner importeret den samme Beer Library-samling, bliver øllene parret efter navn, bryggeri og dato i stedet for at blive dobbelte.
+Telefonerne skriver ikke til filen på samme tid, så hvis to telefoner gemmer i samme øjeblik, kan den ene ændring gå tabt. Google Drive kan også være et par minutter om at vise en ændring fra en anden telefon.
+
+## Statistik
+
+📊-knappen øverst i listen viser antal øl, smagninger, lande, bryggerier og gennemsnitlig bedømmelse.
+Derunder er der grafer over øl pr. år, bedømmelser og alkohol %, og toplister over lande, bryggerier og stilarter.
+
+## Kort
+
+🗺-knappen øverst i listen viser et OpenStreetMap-kort med en nål for hvert sted, du har smagt øl. Tryk på en nål for at se øllene fra det sted.
+Øl, der kun har en tekst i "Sted" (fx fra Beer Library), slås op med telefonens Geocoder, første gang kortet åbnes. Land bruges som hjælp til opslaget. Det er samme metode, som den gamle app brugte.
+📍 i "Sted"-feltet bruger telefonens placering og udfylder stedets navn. Appen beder først om adgang til placering, når du trykker på knappen.
+Koordinaterne kommer med i backuppen.
+
+## Achievements
+
+🏆-knappen viser de samme 41 achievements som i Beer Library, med de samme mål og point. De gives for antal øl, lande, bryggerier og stilarter, for en øl fra hvert kontinent, for bedømmelser og for samlingens alder.
+Når en achievement bliver låst op, vises en besked med pointene. Det sker også, første gang appen åbnes efter en import.
+Lande genkendes både som ISO-kode (som den gamle app gemte dem) og som navn på dansk, engelsk, tysk, polsk og flere andre sprog.
+Én ændring: i Beer Library fik man "Den værste øl" for 0 stjerner, men i Hop Diary betyder 0 "ikke bedømt". Derfor gives den for ½ stjerne.
+
+## Kalender
+
+Kalenderen ligger i ⋮-menuen. Den viser hver måned fra din første øl til i dag, og de dage, hvor du har smagt øl, er markeret. Står der et tal under datoen, er det antal øl den dag.
+Knapperne med årstal øverst hopper direkte til et år og viser, hvor mange aktive dage året har. Tryk på en dag for at se dagens øl. Knappen øverst skifter til en liste med kun de aktive dage og viser antal øl, lande og gennemsnitlig bedømmelse for hver dag, ligesom i Beer Library.
+
+## Ønskeliste
+
+Skift mellem Samling og Ønskeliste under søgefeltet. Tilføj øl, du gerne vil smage, til ønskelisten. Når du har smagt en, så åbn den og tryk på "Smagt! Flyt til samlingen". Så flyttes den til samlingen med dags dato. Ønsker tæller ikke med i statistik, kort, kalender og achievements, men de kommer med i backup og synkronisering. Scanner du en stregkode for en øl, der står på ønskelisten, får du besked om det.
+
+## Del en øl
+
+Åbn en øl og tryk på del-ikonet øverst. Vælg hvilke felter og billeder der skal med. Øllen deles som tekst og billeder til fx Messenger, mail eller SMS. Appen husker dine valg til næste gang.
+
+## Sprog
+
+Appen findes på engelsk, dansk, tysk, svensk, norsk, finsk, hollandsk, fransk, spansk, italiensk og polsk. Den følger telefonens sprog. På Android 13 og nyere kan du også vælge et andet sprog kun til Hop Diary under Indstillinger → Apps → Hop Diary → Sprog. Andre sprog falder tilbage til engelsk.
+
+Teksterne ligger i `tools/i18n/t_*.py`, én fil pr. sprog. `strings.xml` genereres ud fra dem med `python tools/i18n/gen.py app/src/main/res`. Scriptet stopper, hvis et sprog mangler en tekst eller har andre pladsholdere end den engelske.
+
+## Byg
+
+Kræver JDK 17+ (fx Temurin 21) og Android SDK 35.
+
+```
+$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot"
+.\gradlew assembleDebug testDebugUnitTest
+```
+
+APK'en lander i `app/build/outputs/apk/debug/app-debug.apk`.
+
+Til telefonen bygges en signeret release med `.\gradlew assembleRelease`, som lander i `app/build/outputs/apk/release/app-release.apk`.
+Den signeres med `humlebog-release.jks` og `keystore.properties` i projektmappen. De to filer er ikke i git, så **tag backup af dem**.
+Uden dem kan en ny version ikke installeres oven på den gamle: så skal appen afinstalleres, og dens data forsvinder.
