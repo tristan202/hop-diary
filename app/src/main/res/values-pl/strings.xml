@@ -23,6 +23,7 @@
     <string name="add_beer">Dodaj piwo</string>
     <string name="add_wish">Dodaj piwo</string>
     <string name="api_key">Klucz API</string>
+    <string name="appearance">Wygląd</string>
     <string name="avg_rating">śr. %1$s</string>
     <string name="avg_stars">śr. gwiazdki</string>
     <string name="back">Wstecz</string>
@@ -203,6 +204,9 @@
     <string name="synced_changes">Zsynchronizowano: %1$s</string>
     <string name="synced_status">Zsynchronizowano %1$s (%2$s)</string>
     <string name="tasted_on">spróbowane %1$s</string>
+    <string name="theme_dark">Ciemny</string>
+    <string name="theme_light">Jasny</string>
+    <string name="theme_system">Systemowy</string>
     <string name="turn_off">Wyłącz</string>
     <string name="unknown_place">Nieznane miejsce</string>
     <string name="unlocked">Odblokowane</string>

@@ -23,6 +23,7 @@
     <string name="add_beer">Lisää olut</string>
     <string name="add_wish">Lisää toive</string>
     <string name="api_key">API-avain</string>
+    <string name="appearance">Ulkoasu</string>
     <string name="avg_rating">ka. %1$s</string>
     <string name="avg_stars">ka. tähdet</string>
     <string name="back">Takaisin</string>
@@ -203,6 +204,9 @@
     <string name="synced_changes">Synkronoitu: %1$s</string>
     <string name="synced_status">Synkronoitu %1$s (%2$s)</string>
     <string name="tasted_on">maistettu %1$s</string>
+    <string name="theme_dark">Tumma</string>
+    <string name="theme_light">Vaalea</string>
+    <string name="theme_system">Järjestelmä</string>
     <string name="turn_off">Poista käytöstä</string>
     <string name="unknown_place">Tuntematon paikka</string>
     <string name="unlocked">Avattu</string>

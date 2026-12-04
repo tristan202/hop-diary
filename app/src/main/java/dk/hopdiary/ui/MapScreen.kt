@@ -50,6 +50,7 @@ import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
+import androidx.compose.ui.graphics.luminance
 import org.osmdroid.views.overlay.CopyrightOverlay
 import org.osmdroid.views.overlay.Marker
 import java.io.File
@@ -95,6 +96,7 @@ fun MapScreen(all: List<Beer>, locating: String?, imageFile: (String) -> File, o
         onDispose { lifecycle.removeObserver(obs); map.onDetach() }
     }
     val pin = remember { ContextCompat.getDrawable(ctx, R.drawable.ic_map_pin) }
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val unknownPlace = stringResource(R.string.unknown_place)
     var fittedTo by remember { mutableStateOf(-1) } // re-fit while lookups add pins, not on every recomposition
 
@@ -117,8 +119,9 @@ fun MapScreen(all: List<Beer>, locating: String?, imageFile: (String) -> File, o
     ) { pad ->
         Box(Modifier.padding(pad).fillMaxSize()) {
             AndroidView({ map }, Modifier.fillMaxSize()) { m ->
+                m.overlayManager.tilesOverlay.setColorFilter(if (dark) DARK_TILES else null)
                 m.overlays.clear()
-                m.overlays.add(CopyrightOverlay(m.context)) // "© OpenStreetMap contributors" is required
+                m.overlays.add(CopyrightOverlay(m.context).apply { if (dark) setTextColor(android.graphics.Color.WHITE) }) // "© OpenStreetMap contributors" is required
                 for (s in spots) m.overlays.add(Marker(m).apply {
                     position = GeoPoint(s.lat, s.lng)
                     icon = pin
@@ -172,3 +175,15 @@ fun MapScreen(all: List<Beer>, locating: String?, imageFile: (String) -> File, o
         }
     }
 }
+
+// OSM has no dark tiles: invert them, then turn the hue 180° so water stays blue and land goes near-black
+private val DARK_TILES = android.graphics.ColorMatrixColorFilter(
+    android.graphics.ColorMatrix(floatArrayOf(-1f, 0f, 0f, 0f, 255f, 0f, -1f, 0f, 0f, 255f, 0f, 0f, -1f, 0f, 255f, 0f, 0f, 0f, 1f, 0f)).apply {
+        postConcat(android.graphics.ColorMatrix(floatArrayOf(
+            -0.574f, 1.43f, 0.144f, 0f, 0f,
+            0.426f, 0.43f, 0.144f, 0f, 0f,
+            0.426f, 1.43f, -0.856f, 0f, 0f,
+            0f, 0f, 0f, 1f, 0f,
+        )))
+    }
+)

@@ -9,6 +9,7 @@ import dk.hopdiary.data.Beer
 import dk.hopdiary.data.Library
 import dk.hopdiary.data.Places
 import dk.hopdiary.data.Updater
+import dk.hopdiary.ui.ThemeMode
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.channels.Channel
@@ -154,6 +155,10 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
         plural(R.plurals.already_existed, r.skipped).takeIf { r.skipped > 0 },
         plural(R.plurals.images_missing, r.missingImages).takeIf { r.missingImages > 0 },
     ).joinToString(", ")
+
+    private val prefs get() = getApplication<Application>().getSharedPreferences("settings", 0)
+    val theme = MutableStateFlow(runCatching { ThemeMode.valueOf(prefs.getString("theme", null)!!) }.getOrDefault(ThemeMode.SYSTEM))
+    fun setTheme(t: ThemeMode) { theme.value = t; prefs.edit().putString("theme", t.name).apply() }
 
     /** A newer release found on GitHub; the app offers to install it. */
     val update = MutableStateFlow<Updater.Release?>(null)

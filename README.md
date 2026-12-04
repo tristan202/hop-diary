@@ -79,6 +79,10 @@ Skift mellem Samling og Ønskeliste under søgefeltet. Tilføj øl, du gerne vil
 
 Åbn en øl og tryk på del-ikonet øverst. Vælg hvilke felter og billeder der skal med. Øllen deles som tekst og billeder til fx Messenger, mail eller SMS. Appen husker dine valg til næste gang.
 
+## Mørk tilstand
+
+Under **⋮ → Indstillinger → Udseende** vælger du System, Lys eller Mørk. System følger telefonens indstilling. I mørk tilstand er kortet også mørkt.
+
 ## Sprog
 
 Appen findes på engelsk, dansk, tysk, svensk, norsk, finsk, hollandsk, fransk, spansk, italiensk og polsk. Den følger telefonens sprog. På Android 13 og nyere kan du også vælge et andet sprog kun til Hop Diary under Indstillinger → Apps → Hop Diary → Sprog. Andre sprog falder tilbage til engelsk.

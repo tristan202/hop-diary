@@ -23,6 +23,7 @@
     <string name="add_beer">Lägg till öl</string>
     <string name="add_wish">Lägg till önskan</string>
     <string name="api_key">API-nyckel</string>
+    <string name="appearance">Utseende</string>
     <string name="avg_rating">snitt %1$s</string>
     <string name="avg_stars">snitt stjärnor</string>
     <string name="back">Tillbaka</string>
@@ -203,6 +204,9 @@
     <string name="synced_changes">Synkroniserat: %1$s</string>
     <string name="synced_status">Synkroniserat %1$s (%2$s)</string>
     <string name="tasted_on">provad %1$s</string>
+    <string name="theme_dark">Mörkt</string>
+    <string name="theme_light">Ljust</string>
+    <string name="theme_system">System</string>
     <string name="turn_off">Stäng av</string>
     <string name="unknown_place">Okänd plats</string>
     <string name="unlocked">Upplåst</string>

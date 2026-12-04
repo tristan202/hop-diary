@@ -1,6 +1,7 @@
 package dk.hopdiary.ui
 
 import android.os.Build
+import dk.hopdiary.R
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -31,9 +32,17 @@ private val Dark = darkColorScheme(
     surfaceContainerHigh = Color(0xFF312821), surfaceContainerHighest = Color(0xFF3C332B),
 )
 
+enum class ThemeMode(@androidx.annotation.StringRes val label: Int) { SYSTEM(R.string.theme_system), LIGHT(R.string.theme_light), DARK(R.string.theme_dark) }
+
 @Composable
-fun OlTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+fun ThemeMode.isDark() = when (this) {
+    ThemeMode.SYSTEM -> isSystemInDarkTheme()
+    ThemeMode.LIGHT -> false
+    ThemeMode.DARK -> true
+}
+
+@Composable
+fun OlTheme(dark: Boolean, content: @Composable () -> Unit) {
     val ctx = LocalContext.current
     val scheme = when {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)

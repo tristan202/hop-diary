@@ -23,6 +23,7 @@
     <string name="add_beer">Bier toevoegen</string>
     <string name="add_wish">Wens toevoegen</string>
     <string name="api_key">API-sleutel</string>
+    <string name="appearance">Weergave</string>
     <string name="avg_rating">gem. %1$s</string>
     <string name="avg_stars">gem. sterren</string>
     <string name="back">Terug</string>
@@ -203,6 +204,9 @@
     <string name="synced_changes">Gesynchroniseerd: %1$s</string>
     <string name="synced_status">Gesynchroniseerd %1$s (%2$s)</string>
     <string name="tasted_on">geproefd op %1$s</string>
+    <string name="theme_dark">Donker</string>
+    <string name="theme_light">Licht</string>
+    <string name="theme_system">Systeem</string>
     <string name="turn_off">Uitschakelen</string>
     <string name="unknown_place">Onbekende plek</string>
     <string name="unlocked">Ontgrendeld</string>

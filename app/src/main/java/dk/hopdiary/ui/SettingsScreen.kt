@@ -33,6 +33,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -49,6 +52,8 @@ import dk.hopdiary.data.CatalogBeer
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
+    theme: ThemeMode,
+    onTheme: (ThemeMode) -> Unit,
     backup: BackupInfo,
     onPickBackup: (Uri) -> Unit,
     onBackupNow: () -> Unit,
@@ -77,6 +82,14 @@ fun SettingsScreen(
             Modifier.padding(pad).imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Text(stringResource(R.string.appearance), style = MaterialTheme.typography.titleMedium)
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                ThemeMode.entries.forEachIndexed { i, t ->
+                    SegmentedButton(theme == t, { onTheme(t) }, SegmentedButtonDefaults.itemShape(i, ThemeMode.entries.size)) { Text(stringResource(t.label)) }
+                }
+            }
+
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
             Text("Catalog.beer", style = MaterialTheme.typography.titleMedium)
             Text(
                 stringResource(R.string.catalog_settings_text),

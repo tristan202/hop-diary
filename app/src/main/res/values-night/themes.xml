@@ -1,0 +1,4 @@
+<resources>
+    <!-- Window colour before the first Compose frame when the phone is in dark mode. -->
+    <style name="Theme.HopDiary" parent="android:Theme.Material.NoActionBar" />
+</resources>

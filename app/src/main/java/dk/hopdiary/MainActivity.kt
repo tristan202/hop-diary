@@ -5,6 +5,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.SystemBarStyle
+import androidx.compose.runtime.DisposableEffect
+import android.graphics.Color
+import dk.hopdiary.ui.isDark
 import androidx.activity.viewModels
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.SnackbarHostState
@@ -35,8 +39,19 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent { OlTheme { App(vm) } }
+        setContent {
+            val mode by vm.theme.collectAsStateWithLifecycle()
+            val dark = mode.isDark()
+            // status and navigation bar icons follow the app's choice, not only the system's
+            DisposableEffect(dark) {
+                enableEdgeToEdge(
+                    SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
+                    SystemBarStyle.auto(LIGHT_SCRIM, DARK_SCRIM) { dark },
+                )
+                onDispose {}
+            }
+            OlTheme(dark) { App(vm) }
+        }
     }
 
     // coming back: other phones may have synced in the meantime
@@ -54,6 +69,9 @@ class MainActivity : ComponentActivity() {
 }
 
 private const val NEW = 0L
+// the defaults enableEdgeToEdge uses behind 3-button navigation
+private val LIGHT_SCRIM = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
+private val DARK_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
 
 @androidx.compose.runtime.Composable
 private fun App(vm: BeerViewModel) {
@@ -118,7 +136,9 @@ private fun App(vm: BeerViewModel) {
         collection?.let { StatsScreen(it, onBack = { statsOpen = false }) }
     } else if (settings) {
         val backup by vm.backup.collectAsStateWithLifecycle()
+        val theme by vm.theme.collectAsStateWithLifecycle()
         SettingsScreen(
+            theme = theme, onTheme = vm::setTheme,
             backup = backup,
             onPickBackup = vm::setBackupTarget,
             onBackupNow = vm::backupNow,
