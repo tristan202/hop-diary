@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import dk.hopdiary.data.Beer
 import dk.hopdiary.data.Library
 import dk.hopdiary.data.Places
+import dk.hopdiary.data.Updater
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.channels.Channel
@@ -153,6 +154,32 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
         plural(R.plurals.already_existed, r.skipped).takeIf { r.skipped > 0 },
         plural(R.plurals.images_missing, r.missingImages).takeIf { r.missingImages > 0 },
     ).joinToString(", ")
+
+    /** A newer release found on GitHub; the app offers to install it. */
+    val update = MutableStateFlow<Updater.Release?>(null)
+    val downloading = MutableStateFlow(false)
+
+    /** Automatic checks run at most once a day; [manual] (the About screen) always checks and reports the result. */
+    fun checkForUpdate(manual: Boolean = false) = viewModelScope.launch {
+        val prefs = getApplication<Application>().getSharedPreferences("settings", 0)
+        val now = System.currentTimeMillis()
+        if (!manual && now - prefs.getLong("update_checked", 0) < 24 * 3600_000L) return@launch
+        runCatching { Updater.latest() }
+            .onSuccess { r ->
+                prefs.edit().putLong("update_checked", now).apply()
+                if (r != null && Updater.isNewer(r.version, BuildConfig.VERSION_NAME)) update.value = r
+                else if (manual) _messages.send(str(R.string.update_none))
+            }
+            .onFailure { if (manual) _messages.send(str(R.string.update_failed, it.message ?: it.javaClass.simpleName)) }
+    }
+
+    fun installUpdate(r: Updater.Release) = viewModelScope.launch {
+        update.value = null
+        downloading.value = true
+        runCatching { Updater.install(getApplication(), Updater.download(r, getApplication())) }
+            .onFailure { _messages.send(str(R.string.update_failed, it.message ?: it.javaClass.simpleName)) }
+        downloading.value = false
+    }
 
     private val res get() = getApplication<Application>().resources
     private fun str(id: Int, vararg args: Any) = res.getString(id, *args)

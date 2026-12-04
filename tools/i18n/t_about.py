@@ -1,0 +1,51 @@
+# About screen and in-app updates: key -> lang -> text. Order: en da de sv nb fi nl fr es it pl
+L = ['en', 'da', 'de', 'sv', 'nb', 'fi', 'nl', 'fr', 'es', 'it', 'pl']
+def row(*v): return dict(zip(L, v))
+
+W = {
+'about': row('About', 'Om', 'Über', 'Om', 'Om', 'Tietoja', 'Over', 'À propos', 'Acerca de', 'Informazioni', 'O aplikacji'),
+'version': row('Version %1$s', 'Version %1$s', 'Version %1$s', 'Version %1$s', 'Versjon %1$s', 'Versio %1$s', 'Versie %1$s',
+    'Version %1$s', 'Versión %1$s', 'Versione %1$s', 'Wersja %1$s'),
+'about_dedication': row(
+    'Developed for the Magnum Opus Lodge in Zealand, Denmark.',
+    'Udviklet til Magnum Opus-logen på Sjælland, Danmark.',
+    'Entwickelt für die Magnum-Opus-Loge auf Seeland, Dänemark.',
+    'Utvecklad för Magnum Opus-logen på Själland, Danmark.',
+    'Utviklet for Magnum Opus-losjen på Sjælland, Danmark.',
+    'Kehitetty Magnum Opus -loosille Seelannissa, Tanskassa.',
+    'Ontwikkeld voor de Magnum Opus-loge op Seeland, Denemarken.',
+    'Développée pour la loge Magnum Opus en Seeland, Danemark.',
+    'Desarrollada para la logia Magnum Opus en Selandia, Dinamarca.',
+    'Sviluppata per la loggia Magnum Opus in Selandia, Danimarca.',
+    'Stworzona dla loży Magnum Opus na Zelandii w Danii.'),
+'about_members': row('Members of the lodge', 'Logens medlemmer', 'Mitglieder der Loge', 'Logens medlemmar', 'Losjens medlemmer',
+    'Loosin jäsenet', 'Leden van de loge', 'Membres de la loge', 'Miembros de la logia', 'Membri della loggia', 'Członkowie loży'),
+'check_updates': row('Check for updates', 'Søg efter opdateringer', 'Nach Updates suchen', 'Sök efter uppdateringar', 'Se etter oppdateringer',
+    'Tarkista päivitykset', 'Controleren op updates', 'Rechercher des mises à jour', 'Buscar actualizaciones', 'Cerca aggiornamenti', 'Sprawdź aktualizacje'),
+'update_none': row('You have the newest version', 'Du har den nyeste version', 'Du hast die neueste Version', 'Du har den senaste versionen',
+    'Du har den nyeste versjonen', 'Sinulla on uusin versio', 'Je hebt de nieuwste versie', 'Vous avez la dernière version',
+    'Tienes la versión más reciente', 'Hai la versione più recente', 'Masz najnowszą wersję'),
+'update_failed': row('Update failed: %1$s', 'Opdatering mislykkedes: %1$s', 'Update fehlgeschlagen: %1$s', 'Uppdateringen misslyckades: %1$s',
+    'Oppdateringen mislyktes: %1$s', 'Päivitys epäonnistui: %1$s', 'Bijwerken mislukt: %1$s', 'Échec de la mise à jour : %1$s',
+    'La actualización falló: %1$s', 'Aggiornamento non riuscito: %1$s', 'Aktualizacja nie powiodła się: %1$s'),
+'update_available_title': row('Update available', 'Ny version klar', 'Update verfügbar', 'Uppdatering tillgänglig', 'Oppdatering tilgjengelig',
+    'Päivitys saatavilla', 'Update beschikbaar', 'Mise à jour disponible', 'Actualización disponible', 'Aggiornamento disponibile', 'Dostępna aktualizacja'),
+'update_available_text': row(
+    'Version %1$s of Hop Diary is ready. Download and install it now?',
+    'Version %1$s af Hop Diary er klar. Vil du hente og installere den nu?',
+    'Version %1$s von Hop Diary ist da. Jetzt herunterladen und installieren?',
+    'Version %1$s av Hop Diary finns. Vill du ladda ner och installera den nu?',
+    'Versjon %1$s av Hop Diary er klar. Vil du laste ned og installere den nå?',
+    'Hop Diaryn versio %1$s on valmis. Ladataanko ja asennetaanko se nyt?',
+    'Versie %1$s van Hop Diary is klaar. Nu downloaden en installeren?',
+    'La version %1$s de Hop Diary est prête. La télécharger et l\'installer maintenant ?',
+    'La versión %1$s de Hop Diary está lista. ¿Descargarla e instalarla ahora?',
+    'La versione %1$s di Hop Diary è pronta. Scaricarla e installarla ora?',
+    'Wersja %1$s Hop Diary jest gotowa. Pobrać i zainstalować teraz?'),
+'update_now': row('Update', 'Opdatér', 'Aktualisieren', 'Uppdatera', 'Oppdater', 'Päivitä', 'Bijwerken', 'Mettre à jour', 'Actualizar', 'Aggiorna', 'Aktualizuj'),
+'update_later': row('Later', 'Senere', 'Später', 'Senare', 'Senere', 'Myöhemmin', 'Later', 'Plus tard', 'Más tarde', 'Più tardi', 'Później'),
+'update_downloading': row('Downloading update…', 'Henter opdatering…', 'Update wird heruntergeladen…', 'Laddar ner uppdatering…',
+    'Laster ned oppdatering…', 'Ladataan päivitystä…', 'Update downloaden…', 'Téléchargement de la mise à jour…',
+    'Descargando actualización…', 'Download dell\'aggiornamento…', 'Pobieranie aktualizacji…'),
+}
+P = {}

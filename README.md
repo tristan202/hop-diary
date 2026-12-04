@@ -85,6 +85,20 @@ Appen findes på engelsk, dansk, tysk, svensk, norsk, finsk, hollandsk, fransk, 
 
 Teksterne ligger i `tools/i18n/t_*.py`, én fil pr. sprog. `strings.xml` genereres ud fra dem med `python tools/i18n/gen.py app/src/main/res`. Scriptet stopper, hvis et sprog mangler en tekst eller har andre pladsholdere end den engelske.
 
+## Opdateringer og Om
+
+Appen tjekker højst én gang om dagen, om der er kommet en ny version under [Releases](https://github.com/tristan202/hop-diary/releases). Er der det, spørger den, om den skal hente og installere den. Første gang beder Android om lov til, at Hop Diary må installere apps. Du kan også søge selv under **⋮ → Om → Søg efter opdateringer**.
+
+Om-siden viser versionen, og at appen er udviklet til Magnum Opus-logen på Sjælland, Danmark, med logens medlemmer.
+
+**Ny version:** hæv `versionCode` og `versionName` i `app/build.gradle.kts`, byg med `.\gradlew assembleRelease`, og udgiv APK'en med tagget `v<versionName>`:
+
+```
+gh release create v1.2 app/build/outputs/apk/release/app-release.apk#HopDiary-1.2.apk --title "Hop Diary 1.2" --notes "Hvad er nyt"
+```
+
+APK'en skal være signeret med den samme nøgle. Ellers nægter Android at installere den oven på den gamle.
+
 ## Byg
 
 Kræver JDK 17+ (fx Temurin 21) og Android SDK 35.

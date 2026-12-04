@@ -17,7 +17,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dk.hopdiary.data.Beer
+import dk.hopdiary.ui.AboutScreen
 import dk.hopdiary.ui.AchievementsScreen
+import dk.hopdiary.ui.DownloadingDialog
+import dk.hopdiary.ui.UpdateDialog
 import dk.hopdiary.ui.CalendarScreen
 import dk.hopdiary.ui.EditScreen
 import dk.hopdiary.ui.ListScreen
@@ -40,6 +43,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         vm.syncOnStart()
+        vm.checkForUpdate()
     }
 
     // leaving the app is the natural moment to refresh the online backup
@@ -66,6 +70,11 @@ private fun App(vm: BeerViewModel) {
     var mapOpen by rememberSaveable { mutableStateOf(false) }
     var achievementsOpen by rememberSaveable { mutableStateOf(false) }
     var calendarOpen by rememberSaveable { mutableStateOf(false) }
+    var aboutOpen by rememberSaveable { mutableStateOf(false) }
+    val update by vm.update.collectAsStateWithLifecycle()
+    val downloading by vm.downloading.collectAsStateWithLifecycle()
+    update?.let { UpdateDialog(it, onUpdate = { vm.installUpdate(it) }, onLater = { vm.update.value = null }) }
+    if (downloading) DownloadingDialog()
 
     LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(it) } }
 
@@ -99,6 +108,8 @@ private fun App(vm: BeerViewModel) {
     } else if (calendarOpen) {
         val all by vm.tasted.collectAsStateWithLifecycle()
         CalendarScreen(all.orEmpty(), imageFile = vm.library::imageFile, onOpen = { editingId = it.id }, onBack = { calendarOpen = false })
+    } else if (aboutOpen) {
+        AboutScreen(onCheckUpdate = { vm.checkForUpdate(manual = true) }, snackbar = snackbar, onBack = { aboutOpen = false })
     } else if (achievementsOpen) {
         val list by vm.achievements.collectAsStateWithLifecycle()
         list?.let { AchievementsScreen(it, onBack = { achievementsOpen = false }) }
@@ -132,6 +143,7 @@ private fun App(vm: BeerViewModel) {
             onMap = { mapOpen = true },
             onAchievements = { achievementsOpen = true },
             onCalendar = { calendarOpen = true },
+            onAbout = { aboutOpen = true },
         )
     }
 }

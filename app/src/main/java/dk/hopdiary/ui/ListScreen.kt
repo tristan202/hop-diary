@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Search
@@ -93,6 +94,7 @@ fun ListScreen(
     onMap: () -> Unit,
     onAchievements: () -> Unit,
     onCalendar: () -> Unit,
+    onAbout: () -> Unit,
 ) {
     val scroll = TopAppBarDefaults.enterAlwaysScrollBehavior()
     var sortMenu by remember { mutableStateOf(false) }
@@ -134,6 +136,8 @@ fun ListScreen(
                                 leadingIcon = { Icon(Icons.Filled.CalendarMonth, null) })
                             DropdownMenuItem({ Text(stringResource(R.string.settings)) }, { moreMenu = false; onSettings() },
                                 leadingIcon = { Icon(Icons.Filled.Settings, null) })
+                            DropdownMenuItem({ Text(stringResource(R.string.about)) }, { moreMenu = false; onAbout() },
+                                leadingIcon = { Icon(Icons.Filled.Info, null) })
                         }
                     }
                 },

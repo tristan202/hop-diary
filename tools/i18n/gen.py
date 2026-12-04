@@ -12,10 +12,11 @@ LANGS = ['de', 'sv', 'nb', 'fi', 'nl', 'fr', 'es', 'it', 'pl']
 tables = {'en': {k: v[0] for k, v in base.items()}, 'da': {k: v[1] for k, v in base.items()}}
 for l in LANGS:
     tables[l] = load('t_' + l).T
-wish = load('t_wish')
-for k, v in wish.W.items():
-    for l in tables: tables[l][k] = v[l]
-P = {**P, **wish.P}
+for extra in ('t_wish', 't_about'): # newer strings, kept one file per feature with all languages side by side
+    m = load(extra)
+    for k, v in m.W.items():
+        for l in tables: tables[l][k] = v[l]
+    P = {**P, **m.P}
 
 ARG = re.compile(r'%(\d+\$)?[sd]')
 def args(s): return sorted(m.group(0) for m in ARG.finditer(s))
