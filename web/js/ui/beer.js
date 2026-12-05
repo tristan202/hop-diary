@@ -39,6 +39,7 @@ export function beerScreen(ctx, mode, uidArg) {
   }
   if (mode === 'edit' && !row) return h('p', { class: 'muted' }, t('list_no_match'));
   const isNew = !row;
+  const uid = row?.uid ?? crypto.randomUUID(); // made once, so saving again after an error cannot create a second beer
   const mine = row?.mine ?? null;
   const wishNew = mode === 'wish';
   const back = () => ctx.navigate(mine?.wish || wishNew ? '#/wishlist' : '#/list');
@@ -104,7 +105,6 @@ export function beerScreen(ctx, mode, uidArg) {
     const bad = [...BEER_NUM.filter((k) => Number.isNaN(parseNum(beerForm[k]))), ...(Number.isNaN(parseNum(tf.price)) ? ['field_price'] : [])];
     if (bad.length) { msg.textContent = bad.map((k) => t(LABEL[k] ?? k)).join(', '); return; }
     if (!(Number(tf.count) >= 1) || !Number.isInteger(Number(tf.count))) { msg.textContent = t('field_count'); return; }
-    const uid = row?.uid ?? crypto.randomUUID();
     const beerSet = diffBeer(row, beerForm);
     // a tasting is only created when something is filled in (or the beer is new, or it is a wish)
     let tastingSet = diffTasting(mine, tf);

@@ -62,3 +62,25 @@ test('subscribers hear about changes', async () => {
   await store.init();
   assert.equal(n, before);
 });
+
+test('a failed load does not leave the previous collection on screen', async () => {
+  const api = slowApi();
+  const store = createStore(api);
+  await store.init();
+  const p1 = store.load(1);
+  api.waiting[0].resolve({ rev: 4, beers: [beer('a1', 4)], tastings: [] });
+  await p1;
+  const p2 = store.load(2).catch(() => {});
+  assert.equal(store.state.beers.size, 0); // already empty while B loads
+  api.waiting[1].resolve({ rev: 1, beers: [], tastings: [] });
+  await p2;
+});
+
+test('push returns the server answer even when the follow-up refresh fails', async () => {
+  let n = 0;
+  const api = { call: (m, route) => (route === 'me' ? Promise.resolve({ user: { id: 1 }, collections: [] })
+    : n++ === 0 ? Promise.resolve({ ok: true, rejected: [] }) : Promise.reject(Object.assign(new Error('x'), { status: 0, error: 'network_error' }))) };
+  const store = createStore(api);
+  const res = await store.push({ collection: 1, beers: [], tastings: [] });
+  assert.deepEqual(res, { ok: true, rejected: [] });
+});

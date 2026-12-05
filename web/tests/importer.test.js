@@ -71,3 +71,13 @@ test('export gives my tastings and wishes with the shared facts', () => {
   assert.equal(out[0].rating, 4);
   assert.equal(out[1].wish, true);
 });
+
+test("an existing beer's photos are left alone; only new beers get the backup's photos", () => {
+  const rows = [row('x', 'A', 'B')];
+  const p = planImport([entry('A', 'B', { rating: 3, images: ['old.jpg'] }), entry('C', 'D', { images: ['new.jpg'] })], rows, 1);
+  assert.deepEqual(p.items.find((i) => i.uid === 'x').imageNames, []);
+  const map = new Map([['old.jpg', 'a'.repeat(64) + '.jpg'], ['new.jpg', 'b'.repeat(64) + '.jpg']]);
+  const [payload] = buildPayloads(p.items, map, 1);
+  assert.equal(payload.beers.length, 1);
+  assert.deepEqual(payload.beers[0].images_add, ['b'.repeat(64) + '.jpg']);
+});

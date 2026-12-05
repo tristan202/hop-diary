@@ -46,7 +46,7 @@ export function planImport(entries, rows, meId) {
     let item;
     if (row) {
       const mine = row.mine ?? row.tastings?.find((t) => t.user_id === meId);
-      item = { uid: row.uid, isNew: false, beerSet: {}, tastingSet: mine ? {} : tasting(first, count), imageNames };
+      item = { uid: row.uid, isNew: false, beerSet: {}, tastingSet: mine ? {} : tasting(first, count), imageNames: [] }; // photos are shared facts too
       stats.matched++;
     } else {
       item = { uid: crypto.randomUUID(), isNew: true, beerSet: shared(first), tastingSet: tasting(first, count), imageNames };

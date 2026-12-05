@@ -34,6 +34,7 @@ export function createStore(api) {
     async load(collectionId) {
       state.collectionId = collectionId;
       state.loading = true; state.error = null;
+      state.beers = new Map(); state.tastings = new Map(); state.rev = 0; // never show the old collection under the new name
       setMembers();
       notify();
       try {
@@ -60,7 +61,8 @@ export function createStore(api) {
 
     async push(payload) {
       const res = await api.call('POST', 'sync', { body: payload });
-      await this.refresh();
+      // the save is done once the POST answered; a failed refresh must not make the caller save again
+      try { await this.refresh(); } catch { /* the next refresh catches up */ }
       return res;
     },
   };

@@ -6,6 +6,7 @@ import { planImport, buildPayloads, exportRows } from '../core/importer.js';
 import { prepareImage } from '../core/images.js';
 import { unzipSync, zipSync, strToU8, strFromU8 } from '../../vendor/fflate.js';
 import { errorText } from './shell.js';
+import { ApiError } from '../core/api.js';
 
 const base = (p) => p.split('/').pop();
 
@@ -40,10 +41,11 @@ export function transferScreen(ctx) {
     status.textContent = t('loading');
     let backup, plan;
     try {
+      if (st.loading || st.error || st.collectionId === null) throw new Error(st.error ? errorText(st.error) : t('loading')); // the plan needs the collection as it is
       backup = await readBackup(file);
       const entries = parse(backup.xml);
       if (!entries.length) throw new Error(t('not_a_backup'));
-      plan = planImport(entries, toRows(st), st.me.id);
+      plan = { ...planImport(entries, toRows(st), st.me.id), cid: st.collectionId };
     } catch (e) { status.textContent = e.message || errorText(e); return; }
     status.textContent = '';
     const go = h('button', { onclick: () => runImport(backup, plan, go) }, t('import_start'));
@@ -51,8 +53,9 @@ export function transferScreen(ctx) {
   } });
 
   async function runImport(backup, plan, go) {
+    const cid = plan.cid;
+    if (st.collectionId !== cid) { preview.replaceChildren(); status.textContent = ''; return; } // planned for another collection: choose the file again
     go.disabled = true;
-    const cid = st.collectionId;
     const names = [...new Set(plan.items.flatMap((i) => i.imageNames))].filter((n) => backup.files.has(n));
     const payloads = [];
     const total = names.length + plan.items.length;
@@ -69,7 +72,7 @@ export function transferScreen(ctx) {
           URL.revokeObjectURL(p.url);
           imageMap.set(n, p.name);
         } catch (e) {
-          if (e?.status) throw e; // the server said no: stop, rather than import beers without their photos
+          if (e instanceof ApiError) throw e; // the server said no, or the network is gone: stop, rather than import beers without their photos
           ctx.toast(t('image_skipped', n));
         }
         doneSteps++;

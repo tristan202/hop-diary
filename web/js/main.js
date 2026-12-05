@@ -25,7 +25,7 @@ function expired() {
   if (asking) return;
   asking = true;
   const dlg = h('dialog', {});
-  dlg.append(loginForm(api, (tok) => { prefs.set('token', tok); asking = false; dlg.close(); dlg.remove(); store.init().catch(() => {}); }, t('session_expired')));
+  dlg.append(loginForm(api, (tok) => { prefs.set('token', tok); asking = false; dlg.close(); dlg.remove(); store.init().then(() => store.load(store.state.collectionId)).catch(() => {}); }, t('session_expired')));
   dlg.addEventListener('cancel', (e) => e.preventDefault());
   document.body.append(dlg);
   dlg.showModal();
@@ -46,7 +46,7 @@ async function openCollection(id, fromPicker = true) {
 
 async function start() {
   root.textContent = t('loading');
-  try { await store.init(); } catch (e) { if (e.status !== 401) showLogin(errorText(e)); return; }
+  try { await store.init(); } catch (e) { showLogin(e.status === 401 ? t('session_expired') : errorText(e)); return; }
   started = true;
   const cols = store.state.collections;
   if (!cols.length) {
