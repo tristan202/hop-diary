@@ -59,3 +59,9 @@ function test_cannot_demote_self(): void {
     eq(400, handle($db, 'POST', 'admin/user', [], ['id' => $me, 'disabled' => true], $a)[0]);
     eq(200, handle($db, 'POST', 'admin/user', [], ['id' => $me, 'display_name' => 'Allan'], $a)[0]);
 }
+
+function test_admin_overlong_display_name_rejected(): void {
+    [$db, $a, $pid] = admin_setup();
+    [$s, $j] = handle($db, 'POST', 'admin/user', [], ['id' => $pid, 'display_name' => str_repeat('🍺', 101)], $a);
+    eq([400, 'too_long'], [$s, $j['error'] ?? null]);
+}

@@ -169,3 +169,37 @@ function test_wrong_collection_uid_rejected(): void {
     eq([['beer_uid' => U1, 'reason' => 'unknown_beer']], push($db, $a, $other, [], [['beer_uid' => U1, 'set' => ['rating' => 1]]])[1]['rejected']);
     eq('Pils', pull($db, $a, $l)['beers'][0]['name']);
 }
+
+function test_too_many_images_rejected(): void {
+    [$db, $l, $a] = sync_setup();
+    $imgs = array_map(fn($i) => hash('sha256', (string)$i) . '.jpg', range(1, 101));
+    [$s, $j] = push($db, $a, $l, [['uid' => U1, 'set' => ['name' => 'X'], 'images_add' => $imgs]]);
+    eq([400, 'too_long'], [$s, $j['error'] ?? null]);
+    // 100 already on the beer plus one more is turned away for that beer alone
+    $ins = $db->prepare('INSERT INTO images (name, collection_id, created) VALUES (?, ?, 0)');
+    foreach ($imgs as $n) $ins->execute([$n, $l]);
+    [$s] = push($db, $a, $l, [['uid' => U1, 'set' => ['name' => 'X'], 'images_add' => array_slice($imgs, 0, 100)]]);
+    eq(200, $s);
+    [$s, $j] = push($db, $a, $l, [['uid' => U1, 'images_add' => [$imgs[100]]]]);
+    eq([200, [['uid' => U1, 'reason' => 'too_many_images']]], [$s, $j['rejected']]);
+    eq(100, count(pull($db, $a, $l)['beers'][0]['images']));
+}
+
+/** Records transactions, so the test can see that pull reads beers and tastings from one snapshot. */
+class TxPdo extends PDO {
+    public int $began = 0;
+    public function beginTransaction(): bool { $this->began++; return parent::beginTransaction(); }
+}
+
+function test_pull_reads_one_snapshot(): void {
+    $db = new TxPdo('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+    migrate($db);
+    create_user($db, 'allan', 'Lord Allan', 'hemmelig1', true);
+    $db->exec("INSERT INTO collections (name) VALUES ('Magnum Opus')");
+    $db->exec("INSERT INTO members (collection_id, user_id) VALUES (1, 1)");
+    $as = login_as($db, 'allan');
+    $db->began = 0;
+    pull($db, $as, 1);
+    ok($db->began >= 1, 'pull ran outside a transaction');
+    ok(!$db->inTransaction(), 'pull left a transaction open');
+}

@@ -14,7 +14,7 @@ function clean_value(string $type, int $max, $v) {
     switch ($type) {
         case 's':
             if (!is_string($v)) fail(400, 'bad_value');
-            if (mb_strlen($v) > $max) fail(400, 'too_long');
+            if (text_len($v) > $max) fail(400, 'too_long');
             return $v;
         case 'n': if ($v === null) return null; if (!$num($v)) fail(400, 'bad_value'); return (float)$v;
         case 'lat': case 'lng':
@@ -51,9 +51,12 @@ function clean_uid($v): string {
     return $u;
 }
 
+const MAX_IMAGES = 100;
+
 function image_names($v): array {
     if ($v === null) return [];
     if (!is_array($v)) fail(400, 'bad_request');
+    if (count($v) > MAX_IMAGES) fail(400, 'too_long');
     foreach ($v as $n) if (!is_string($n) || !preg_match('/^[0-9a-f]{64}\.jpg$/', $n)) fail(400, 'bad_image_name');
     return array_values($v);
 }
@@ -85,12 +88,15 @@ function route_pull(PDO $db, array $req): array {
     $u = current_user($db, $req['server']);
     $c = collection_for($db, $u, $req['query']['collection'] ?? 0);
     $since = max(0, (int)($req['query']['since'] ?? 0));
+    // one snapshot for both reads: otherwise a push landing between them could hand out a rev past a beer never sent
+    $db->beginTransaction();
     $q = $db->prepare('SELECT * FROM beers WHERE collection_id = ? AND rev > ? ORDER BY rev');
     $q->execute([$c, $since]);
     $beers = array_map('out_beer', $q->fetchAll());
     $q = $db->prepare('SELECT t.* FROM tastings t JOIN beers b ON b.uid = t.beer_uid WHERE b.collection_id = ? AND t.rev > ? ORDER BY t.rev');
     $q->execute([$c, $since]);
     $tastings = array_map('out_tasting', $q->fetchAll());
+    $db->commit();
     $rev = max([$since, ...array_column($beers, 'rev'), ...array_column($tastings, 'rev')]);
     return ['rev' => $rev, 'beers' => $beers, 'tastings' => $tastings];
 }
@@ -151,6 +157,7 @@ function route_push(PDO $db, array $req): array {
         foreach ($ch['set'] as $k => $v) if (!same_value($row[$k], $v)) $changes[$k] = $v;
         $images = split_images($row['images']);
         $newImages = array_values(array_diff(array_values(array_unique([...$images, ...$ch['add']])), $ch['remove']));
+        if (count($newImages) > MAX_IMAGES) { $rejected[] = ['uid' => $ch['uid'], 'reason' => 'too_many_images']; continue; }
         if ($newImages !== $images) $changes['images'] = implode("\n", $newImages);
         if ($row['deleted'] && ($ch['set'] || $ch['add'])) $changes['deleted'] = 0; // an offline edit brings it back
         if (!$changes) continue;

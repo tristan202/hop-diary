@@ -28,7 +28,7 @@ function route_admin_update_user(PDO $db, array $req): array {
     $q->execute([$id]);
     if (!$q->fetch()) fail(404, 'not_found');
     if ($id === $me['id'] && ((array_key_exists('is_admin', $b) && !$b['is_admin']) || !empty($b['disabled']))) fail(400, 'cannot_demote_self');
-    if (isset($b['display_name'])) $db->prepare('UPDATE users SET display_name = ? WHERE id = ?')->execute([mb_substr(trim((string)$b['display_name']), 0, 100), $id]);
+    if (isset($b['display_name'])) $db->prepare('UPDATE users SET display_name = ? WHERE id = ?')->execute([short_text((string)$b['display_name']), $id]);
     if (array_key_exists('is_admin', $b)) $db->prepare('UPDATE users SET is_admin = ? WHERE id = ?')->execute([$b['is_admin'] ? 1 : 0, $id]);
     if (array_key_exists('disabled', $b)) {
         $db->prepare('UPDATE users SET disabled = ? WHERE id = ?')->execute([$b['disabled'] ? 1 : 0, $id]);
@@ -56,7 +56,7 @@ function route_admin_collections(PDO $db, array $req): array {
 function route_admin_create_collection(PDO $db, array $req): array {
     require_admin($db, $req);
     $name = trim((string)($req['body']['name'] ?? ''));
-    if ($name === '' || mb_strlen($name) > 100) fail(400, 'bad_name');
+    if ($name === '' || text_len($name) > 100) fail(400, 'bad_name');
     $db->prepare('INSERT INTO collections (name, created) VALUES (?, ?)')->execute([$name, now_ms()]);
     return ['id' => (int)$db->lastInsertId()];
 }
@@ -70,7 +70,7 @@ function route_admin_update_collection(PDO $db, array $req): array {
     if (!$q->fetch()) fail(404, 'not_found');
     if (isset($b['name'])) {
         $name = trim((string)$b['name']);
-        if ($name === '' || mb_strlen($name) > 100) fail(400, 'bad_name');
+        if ($name === '' || text_len($name) > 100) fail(400, 'bad_name');
         $db->prepare('UPDATE collections SET name = ? WHERE id = ?')->execute([$name, $id]);
     }
     if (isset($b['member_ids'])) {

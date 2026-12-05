@@ -91,3 +91,12 @@ function test_create_user_validation(): void {
         try { create_user($db, $u, 'X', $p); ok(false, "accepted $u"); } catch (ApiError $e) { eq($err, $e->error); }
     }
 }
+
+function test_overlong_names_rejected_not_cut(): void {
+    $db = fresh_db();
+    try { create_user($db, 'longname', str_repeat('Ø', 101), 'hemmelig1'); ok(false, 'long display name accepted'); }
+    catch (ApiError $e) { eq('too_long', $e->error); }
+    create_user($db, 'allan', 'Lord Allan', 'hemmelig1');
+    [$s, $j] = handle($db, 'POST', 'login', [], ['username' => 'allan', 'password' => 'hemmelig1', 'device' => str_repeat('x', 101)], ['REMOTE_ADDR' => '1.2.3.4']);
+    eq([400, 'too_long'], [$s, $j['error'] ?? null]);
+}

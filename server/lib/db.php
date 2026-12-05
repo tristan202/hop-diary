@@ -6,8 +6,23 @@ function db_connect(array $cfg): PDO {
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
     ]);
-    if (is_mysql($db)) $db->exec('SET NAMES utf8mb4');
+    // strict mode: an oversized value fails instead of being cut silently, whatever the host's default
+    if (is_mysql($db)) $db->exec("SET NAMES utf8mb4, SESSION sql_mode = CONCAT(@@sql_mode, ',STRICT_ALL_TABLES')");
     return $db;
+}
+
+/** Length in characters without mbstring, which some web hotels lack. */
+function text_len(string $s): int {
+    $n = preg_match_all('/./su', $s);
+    if ($n === false) fail(400, 'bad_value'); // not valid UTF-8
+    return $n;
+}
+
+/** Trimmed text of at most $max characters; longer gives 400 too_long rather than being cut. */
+function short_text(string $s, int $max = 100): string {
+    $s = trim($s);
+    if (text_len($s) > $max) fail(400, 'too_long');
+    return $s;
 }
 
 function is_mysql(PDO $db): bool { return $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql'; }

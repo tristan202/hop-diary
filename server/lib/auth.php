@@ -12,12 +12,12 @@ function create_user(PDO $db, string $username, string $display, string $passwor
     $q->execute([$username]);
     if ($q->fetch()) fail(409, 'username_taken');
     $db->prepare('INSERT INTO users (username, display_name, password_hash, is_admin, created) VALUES (?, ?, ?, ?, ?)')
-        ->execute([$username, mb_substr(trim($display) ?: $username, 0, 100), password_hash($password, PASSWORD_DEFAULT), $admin ? 1 : 0, now_ms()]);
+        ->execute([$username, short_text($display) ?: $username, password_hash($password, PASSWORD_DEFAULT), $admin ? 1 : 0, now_ms()]);
     return (int)$db->lastInsertId();
 }
 
 function check_password(string $p): void {
-    if (mb_strlen($p) < 8 || strlen($p) > 200) fail(400, 'weak_password');
+    if (text_len($p) < 8 || strlen($p) > 200) fail(400, 'weak_password');
 }
 
 function token_from(array $server): ?string {
@@ -67,7 +67,7 @@ function route_login(PDO $db, array $req): array {
     $db->prepare('DELETE FROM login_attempts WHERE k = ?')->execute([$keys[0]]);
     $token = bin2hex(random_bytes(32));
     $db->prepare('INSERT INTO tokens (hash, user_id, label, created, last_used) VALUES (?, ?, ?, ?, ?)')
-        ->execute([hash('sha256', $token), $u['id'], mb_substr((string)($b['device'] ?? ''), 0, 100), now_ms(), now_ms()]);
+        ->execute([hash('sha256', $token), $u['id'], short_text(is_string($b['device'] ?? null) ? $b['device'] : ''), now_ms(), now_ms()]);
     return ['token' => $token, 'user' => current_user($db, ['HTTP_X_HOPDIARY_TOKEN' => $token])];
 }
 
