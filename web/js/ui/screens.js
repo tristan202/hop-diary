@@ -5,6 +5,7 @@ import { statsScreen } from './stats.js';
 import { achievementsScreen } from './achievements.js';
 import { calendarScreen } from './calendar.js';
 import { mapScreen } from './map.js';
+import { transferScreen } from './transfer.js';
 
 export const screens = {
   list,
@@ -16,4 +17,5 @@ export const screens = {
   achievements: achievementsScreen,
   calendar: calendarScreen,
   map: mapScreen,
+  transfer: transferScreen,
 };
