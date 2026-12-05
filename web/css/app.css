@@ -118,17 +118,20 @@ input[type=checkbox] { width: auto; accent-color: var(--primary); }
 .progress > div { height: 100%; background: var(--primary); }
 
 /* calendar */
+[data-year] { scroll-margin-top: 70px; }
 .months { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
 .month table { border-collapse: collapse; width: 100%; }
 .month th { font-size: .7rem; font-weight: 500; color: var(--on-surface-variant); }
 .month td { text-align: center; font-size: .8rem; padding: 0; }
-.month td button { width: 100%; aspect-ratio: 1; padding: 0; border-radius: 6px; background: none; color: var(--on-surface); font-size: .8rem; }
+.month td button { display: grid; place-items: center; width: 100%; aspect-ratio: 1; padding: 0; border-radius: 6px; background: none; color: var(--on-surface); font-size: .8rem; }
+.month td button:disabled { opacity: .55; }
 .month td button.l1 { background: var(--primary-container); color: var(--on-primary-container); }
 .month td button.l2 { background: color-mix(in srgb, var(--primary) 60%, var(--primary-container)); color: var(--on-primary); }
 .month td button.l3 { background: var(--primary); color: var(--on-primary); }
 
 /* map */
-#map { height: calc(100vh - 57px); width: 100%; }
+#map { height: calc(100vh - 110px); width: 100%; }
+.leaflet-container { background: var(--c); }
 :root[data-theme=dark] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.95); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.95); } }
 

@@ -3,6 +3,8 @@ import { list, wishlist } from './list.js';
 import { beerScreen } from './beer.js';
 import { statsScreen } from './stats.js';
 import { achievementsScreen } from './achievements.js';
+import { calendarScreen } from './calendar.js';
+import { mapScreen } from './map.js';
 
 export const screens = {
   list,
@@ -12,4 +14,6 @@ export const screens = {
   'new-wish': (ctx) => beerScreen(ctx, 'wish'),
   stats: statsScreen,
   achievements: achievementsScreen,
+  calendar: calendarScreen,
+  map: mapScreen,
 };
