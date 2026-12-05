@@ -123,11 +123,13 @@ Logens fælles database ligger på webhotellet under `https://sideneksistererikk
 **Sæt den op første gang:**
 
 1. Opret en MySQL-database og en databasebruger i webhotellets kontrolpanel. Skriv databasens navn, brugernavn og adgangskode ned.
-2. Byg upload-mappen med `bash tools/web/package.sh`. Den lægger alt i `build/hopdiary/`.
-3. Kopiér `build/hopdiary/config.example.php` til `config.php` i samme mappe, og udfyld databaseoplysningerne. `config.php` må aldrig lægges i git.
-4. Upload hele indholdet af `build/hopdiary/` til mappen `/hopdiary/` på webhotellet, også de skjulte `.htaccess`-filer.
-5. Åbn `https://sideneksistererikke.dk/hopdiary/install.php`. Siden tjekker PHP og databasen, opretter tabellerne og beder om den første administrator.
-6. Slet `install.php` fra webhotellet bagefter.
+2. Byg upload-mappen med `bash tools/web/package.sh`. Den lægger alt i `build/hopdiary/` og tabellerne som SQL i `build/hopdiary.sql`.
+3. Vælg den tomme database i phpMyAdmin, og importér `build/hopdiary.sql` under **Importér**. Så findes de 9 tabeller. Filen skal kun importeres én gang, og den skal ikke uploades. Springer du trinnet over, opretter `install.php` tabellerne i stedet.
+4. Kopiér `build/hopdiary/config.example.php` til `config.php` i samme mappe, og udfyld databaseoplysningerne. `config.php` må aldrig lægges i git.
+5. Upload hele indholdet af `build/hopdiary/` til mappen `/hopdiary/` på webhotellet, også de skjulte `.htaccess`-filer.
+6. Åbn `https://sideneksistererikke.dk/hopdiary/install.php`. Siden tjekker PHP og databasen, opretter de tabeller, der mangler, og beder om den første administrator.
+7. Slet `install.php` fra webhotellet bagefter.
+8. Log ind i Hop Diary. Så længe du ikke er med i nogen samling, viser den administrationssiden. Opret en samling, sæt flueben ved dig selv, og tryk **Gem**.
 
 Logget ind som administrator i web-appen opretter du derefter medlemmerne og samlingerne: den fælles logesamling og Lord Puddis egen.
 
