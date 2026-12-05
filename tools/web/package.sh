@@ -11,4 +11,7 @@ cp -r "$root/server/api" "$root/server/lib" "$out/"
 cp "$root/server/install.php" "$root/server/config.example.php" "$root/server/.htaccess" "$out/"
 cp "$root/server/data/.htaccess" "$out/data/"
 [ -f "$root/server/README.md" ] && cp "$root/server/README.md" "$out/"
+# the tables as SQL for phpMyAdmin, next to the folder rather than in it: it is not for the web
+php -d extension=pdo_sqlite "$root/tools/web/schema.php" > "$root/build/hopdiary.sql"
 echo "$out"
+echo "$root/build/hopdiary.sql"

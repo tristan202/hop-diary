@@ -50,7 +50,13 @@ async function start() {
   started = true;
   const cols = store.state.collections;
   if (!cols.length) {
-    clear(root).append(h('div', { class: 'content stack' }, h('p', {}, t('no_collections')), h('button', { class: 'tonal', onclick: logout }, t('log_out'))));
+    const box = h('div', { class: 'content stack' }, h('p', {}, t('no_collections')));
+    if (store.state.me?.is_admin) {
+      // a new administrator must reach Administration to make the first collection; once they are in one, start over
+      const init = () => store.init().then(() => { if (store.state.collections.length) location.reload(); });
+      box.append(screens.admin({ store: { ...store, init }, api, toast, logout, setTitle: () => {} }));
+    }
+    clear(root).append(box, h('div', { class: 'content' }, h('button', { class: 'tonal', onclick: logout }, t('log_out'))));
     return;
   }
   const saved = Number(prefs.get('collection'));
