@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/admin.php';
 
 final class ApiError extends Exception {
     public function __construct(public int $status, public string $error) { parent::__construct($error); }
@@ -35,5 +36,11 @@ function routes(): array {
         'POST logout' => 'route_logout',
         'GET me' => 'route_me',
         'POST password' => 'route_password',
+        'GET admin/users' => 'route_admin_users',
+        'POST admin/users' => 'route_admin_create_user',
+        'POST admin/user' => 'route_admin_update_user',
+        'GET admin/collections' => 'route_admin_collections',
+        'POST admin/collections' => 'route_admin_create_collection',
+        'POST admin/collection' => 'route_admin_update_collection',
     ];
 }
