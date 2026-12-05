@@ -1,6 +1,8 @@
 import os, re, sys, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = sys.argv[1]
+# optional: --web DIR also writes DIR/<lang>.json for the web app
+WEB = sys.argv[sys.argv.index('--web') + 1] if '--web' in sys.argv else None
 
 def load(name):
     spec = importlib.util.spec_from_file_location(name, os.path.join(HERE, name + '.py'))
@@ -12,8 +14,10 @@ LANGS = ['de', 'sv', 'nb', 'fi', 'nl', 'fr', 'es', 'it', 'pl']
 tables = {'en': {k: v[0] for k, v in base.items()}, 'da': {k: v[1] for k, v in base.items()}}
 for l in LANGS:
     tables[l] = load('t_' + l).T
-for extra in ('t_wish', 't_about', 't_theme', 't_add'): # newer strings, kept one file per feature with all languages side by side
+for extra in ('t_wish', 't_about', 't_theme', 't_add', 't_web'): # newer strings, kept one file per feature with all languages side by side
     m = load(extra)
+    clash = set(m.W) & set(tables['en'])
+    if clash: sys.exit(f'{extra}: keys already defined {sorted(clash)}')
     for k, v in m.W.items():
         for l in tables: tables[l][k] = v[l]
     P = {**P, **m.P}
@@ -66,4 +70,10 @@ for l, t in tables.items():
     out.append('</resources>')
     with open(os.path.join(d, 'strings.xml'), 'w', encoding='utf-8', newline='\n') as f:
         f.write('\n'.join(out) + '\n')
+if WEB:
+    import json
+    os.makedirs(WEB, exist_ok=True)
+    for l, t in tables.items():
+        with open(os.path.join(WEB, l + '.json'), 'w', encoding='utf-8', newline='\n') as f:
+            json.dump({'s': dict(sorted(t.items())), 'p': {k: P[k][l].split('|') for k in sorted(P)}}, f, ensure_ascii=False, separators=(',', ':'))
 print('ok', len(keys), 'strings,', len(P), 'plurals,', len(tables), 'languages')
