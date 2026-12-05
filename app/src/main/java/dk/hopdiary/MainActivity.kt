@@ -126,6 +126,7 @@ private fun App(vm: BeerViewModel) {
     // a beer opened from the map returns to the map, so editing comes first
     if (editing != null) key(editing.id, id) { // fresh form state when jumping between beers
         fun close() { editingId = null; prefill = null }
+        val opened = remember { editing } // as it was when the editor opened; a sync may change the row meanwhile
         val row = if (source is Source.Server && editing.id != NEW && editing.id != SCAN) vm.row(editing.id) else null
         EditScreen(
             startScan = id == SCAN,
@@ -134,7 +135,7 @@ private fun App(vm: BeerViewModel) {
             addPhoto = { uri -> vm.library.addPhoto(uri, sha = source is Source.Server) },
             byBarcode = vm::byBarcode,
             onOpenOther = { other, draft -> vm.library.deleteImages(draft.images - editing.images.toSet()); prefill = null; editingId = other.id },
-            onSave = { vm.save(it, editing.takeIf { it.id != NEW }); close() },
+            onSave = { vm.save(it, opened.takeIf { it.id != NEW }); close() },
             onCancel = { draft -> vm.library.deleteImages(draft.images - editing.images.toSet()); close() },
             onDelete = { vm.delete(editing); close() },
             server = if (source !is Source.Server) null else dk.hopdiary.ui.ServerEdit(

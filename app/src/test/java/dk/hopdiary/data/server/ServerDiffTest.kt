@@ -31,4 +31,20 @@ class ServerDiffTest {
 
     @Test fun mergeDirtyKeepsOrderAndNoDuplicates() =
         assertEquals("name,abv,notes", ServerRepo.addDirty("name,abv", setOf("abv", "notes")))
+
+    // review I1: what another member changed while my editor was open is not undone by my save
+    @Test fun saveKeepsOthersChangesMadeWhileEditing() {
+        val opened = form(old, oldT)
+        val fresh = old.copy(style = "Trappist", images = listOf("bob.jpg")) // pulled while the editor was open
+        val mine = opened.copy(name = "Orval Blonde", rating = 5.0)
+        val (row, fields) = ServerRepo.applyBeerEdit(fresh, opened, mine)
+        assertEquals(setOf("name"), fields)
+        assertEquals("Orval Blonde", row.name)
+        assertEquals("Trappist", row.style)
+        assertEquals(listOf("bob.jpg"), row.images)
+        val t = ServerRepo.applyTastingEdit(oldT.copy(notes = "fra web"), opened, mine)
+        assertEquals(setOf("rating"), t.second)
+        assertEquals("fra web", t.first.notes)
+        assertEquals(5.0, t.first.rating, 0.0)
+    }
 }

@@ -53,14 +53,21 @@ class Library(private val ctx: Context) {
         if (sha) shaName(name, move = true) else name
     }
 
-    /** The photo under the server's name for it, "<sha256 of the bytes>.jpg"; [move] renames instead of copying. */
-    /** A photo from a backup, stored under the server's name. */
-    fun savePhoto(input: InputStream): String {
+    /**
+     * A photo from a backup or the phone's own collection, as the server takes it: re-encoded to a JPEG of at most 1600 px
+     * (the server refuses anything else, and an old app's photo may be a PNG or very large), stored under its sha name.
+     * Null when it cannot be read; the beer then goes without it.
+     */
+    fun savePhoto(input: InputStream): String? = runCatching {
+        val src = android.graphics.BitmapFactory.decodeStream(input) ?: return null
+        val k = min(1f, 1600f / max(src.width, src.height))
+        val bmp = if (k < 1f) Bitmap.createScaledBitmap(src, (src.width * k).roundToInt(), (src.height * k).roundToInt(), true) else src
         val tmp = "${UUID.randomUUID()}.jpg"
-        imageFile(tmp).outputStream().use { input.copyTo(it) }
-        return shaName(tmp, move = true)
-    }
+        imageFile(tmp).outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 85, it) }
+        shaName(tmp, move = true)
+    }.getOrNull()
 
+    /** The photo under the server's name for it, "<sha256 of the bytes>.jpg"; [move] renames instead of copying. */
     fun shaName(name: String, move: Boolean): String {
         val src = imageFile(name)
         val md = java.security.MessageDigest.getInstance("SHA-256")

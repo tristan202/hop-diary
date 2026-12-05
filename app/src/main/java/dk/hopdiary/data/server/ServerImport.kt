@@ -53,18 +53,28 @@ object ServerImport {
     private fun Double?.within(lim: Double) = finite()?.takeIf { kotlin.math.abs(it) <= lim }
     private fun isoOrEmpty(d: String) = d.takeIf { Regex("\\d{4}-\\d{2}-\\d{2}").matches(it) && runCatching { LocalDate.parse(it) }.isSuccess }.orEmpty()
 
-    private fun shared(b: Beer, uid: String, c: Long) = ServerBeer(
-        uid = uid, collectionId = c, name = cut(b.name, 200), brewery = cut(b.brewery, 200), style = cut(b.style, 100), country = cut(b.country, 100),
+    private fun shared(b: Beer, uid: String, c: Long) = clean(ServerBeer(
+        uid = uid, collectionId = c, name = b.name, brewery = b.brewery, style = b.style, country = b.country, abv = b.abv, ibu = b.ibu,
+        blg = b.blg, ebc = b.ebc, bottleSize = b.bottleSize, barcode = b.barcode, dirty = BEER_FIELDS, edits = 1,
+    ))
+
+    private fun tasting(b: Beer, count: Int, uid: String, me: Long, c: Long) = clean(ServerTasting(
+        beerUid = uid, userId = me, collectionId = c, rating = b.rating, notes = b.notes, date = b.date, place = b.place, lat = b.lat,
+        lng = b.lng, count = count, price = b.price, currency = b.currency, wish = b.wish, dirty = TASTING_FIELDS, edits = 1,
+    ))
+
+    /** The shared facts within the server's limits (server/lib/sync.php clean_value). */
+    fun clean(b: ServerBeer) = b.copy(
+        name = cut(b.name, 200), brewery = cut(b.brewery, 200), style = cut(b.style, 100), country = cut(b.country, 100),
         abv = b.abv.finite(), ibu = b.ibu.finite(), blg = b.blg.finite(), ebc = cut(b.ebc, 50), bottleSize = cut(b.bottleSize, 50),
-        barcode = b.barcode.trim().takeIf { Regex("\\d{1,20}").matches(it) }.orEmpty(), dirty = BEER_FIELDS, edits = 1,
+        barcode = b.barcode.trim().takeIf { Regex("\\d{1,20}").matches(it) }.orEmpty(),
     )
 
-    private fun tasting(b: Beer, count: Int, uid: String, me: Long, c: Long) = ServerTasting(
-        beerUid = uid, userId = me, collectionId = c,
-        rating = (Math.round((b.rating.takeIf { it.isFinite() } ?: 0.0) * 2) / 2.0).coerceIn(0.0, 5.0),
-        notes = b.notes.let { if (it.codePointCount(0, it.length) <= 10000) it else it.substring(0, it.offsetByCodePoints(0, 10000)) },
-        date = isoOrEmpty(b.date), place = cut(b.place, 200), lat = b.lat.within(90.0), lng = b.lng.within(180.0),
-        count = count.coerceIn(1, 100000), price = b.price.finite(), currency = cut(b.currency, 10), wish = b.wish,
-        dirty = TASTING_FIELDS, edits = 1,
+    /** A tasting within the server's limits. */
+    fun clean(t: ServerTasting) = t.copy(
+        rating = (Math.round((t.rating.takeIf { it.isFinite() } ?: 0.0) * 2) / 2.0).coerceIn(0.0, 5.0),
+        notes = t.notes.let { if (it.codePointCount(0, it.length) <= 10000) it else it.substring(0, it.offsetByCodePoints(0, 10000)) },
+        date = isoOrEmpty(t.date), place = cut(t.place, 200), lat = t.lat.within(90.0), lng = t.lng.within(180.0),
+        count = t.count.coerceIn(1, 100000), price = t.price.finite(), currency = cut(t.currency, 10),
     )
 }

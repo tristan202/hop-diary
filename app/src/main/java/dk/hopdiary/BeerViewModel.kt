@@ -168,8 +168,8 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
                 // like the web app: a tasting only when there is one already, the beer is new, it is a wish, or something was filled in
                 val withTasting = row?.mine != null || row == null || beer.wish ||
                     beer.rating > 0 || beer.notes.isNotBlank() || beer.date.isNotEmpty() || beer.place.isNotBlank()
-                server.save(s.id, row, beer, withTasting)
-                syncSoon()
+                server.save(s.id, row, before, beer, withTasting)
+                syncSoon(s.id)
             }
         }
     }
@@ -180,19 +180,27 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun removeMine(beer: Beer) = viewModelScope.launch { server.removeMine(beer.uid); syncSoon() }
 
-    private var syncJob: kotlinx.coroutines.Job? = null
-    /** After a save: wait a moment, so several quick edits go in one push. */
-    private fun syncSoon() {
-        syncJob?.cancel()
-        syncJob = viewModelScope.launch { kotlinx.coroutines.delay(3_000); syncServerNow(manual = false) }
+    private var syncDelay: kotlinx.coroutines.Job? = null
+    private val syncWaiting = mutableSetOf<Long>()
+    /**
+     * After a save: wait a moment, so several quick edits go in one push. Only the wait is restarted by the next save; a sync
+     * already under way runs to the end in its own job, so its confirmation and pull are never thrown away.
+     */
+    private fun syncSoon(c: Long? = (source.value as? Source.Server)?.id) {
+        syncWaiting += c ?: return
+        syncDelay?.cancel()
+        syncDelay = viewModelScope.launch {
+            kotlinx.coroutines.delay(3_000)
+            val due = syncWaiting.toList().also { syncWaiting.clear() }
+            viewModelScope.launch { due.forEach { syncServerNow(manual = false, c = it) } }
+        }
     }
 
     /** Sync the chosen server collection; [manual] also reports network errors. */
     fun syncServer(manual: Boolean = false) { viewModelScope.launch { syncServerNow(manual) } }
 
-    private suspend fun syncServerNow(manual: Boolean) {
-        val s = source.value as? Source.Server ?: return
-        runCatching { server.sync(s.id) }
+    private suspend fun syncServerNow(manual: Boolean, c: Long? = (source.value as? Source.Server)?.id) {
+        runCatching { server.sync(c ?: return) }
             .onSuccess { o ->
                 dk.hopdiary.ui.photoVersion.intValue++
                 o.rejected.map { it.reason }.distinct().forEach { _messages.send(rejectedText(it)) } }
@@ -229,7 +237,12 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
 
     /** On returning to the app: pick up what other phones have written to the shared file, and the server's news. */
     fun syncOnStart() {
-        if (server.signedIn.value != null) viewModelScope.launch { runCatching { server.refreshMe() }; syncServerNow(manual = false) }
+        // the chosen collection, and any other with changes still waiting (edited offline, or left within the 3 seconds)
+        if (server.signedIn.value != null) viewModelScope.launch {
+            runCatching { server.refreshMe() }
+            val chosen = (source.value as? Source.Server)?.id
+            server.dao.collectionsNow().map { it.id }.filter { it == chosen || server.hasUnsent(it) > 0 }.forEach { syncServerNow(false, it) }
+        }
         if (library.backupTarget() == null) return
         viewModelScope.launch { syncLocked().changes?.let { _messages.send(str(R.string.synced_changes, it)) } }
     }
@@ -264,7 +277,7 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
         val plan = ServerImport.plan(entries, server.rowsNow(c), server.signedIn.value!!.id, c)
         val names = plan.items.flatMap { it.images }.distinct().associateWith { n -> open(n)?.use(library::savePhoto) }
         server.applyImport(plan) { names[it] }
-        syncSoon()
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { syncSoon(c) } // runs on the backup reader's IO thread
         return str(R.string.import_preview, plan.newBeers, plan.matched, plan.tastings)
     }
 
@@ -287,7 +300,12 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
     fun login(base: String, username: String, password: String) = busy {
         loginError.value = null
         runCatching { server.login(base, username, password) }
-            .onSuccess { if (library.dao.snapshot().isNotEmpty() && server.dao.collectionsNow().isNotEmpty()) uploadOffer.value = true }
+            .onSuccess { blocked ->
+                when {
+                    blocked > 0 -> unsent.value = blocked // the old account's unsent changes: the dialog offers to log out and delete
+                    library.dao.snapshot().isNotEmpty() && server.dao.collectionsNow().isNotEmpty() -> uploadOffer.value = true
+                }
+            }
             .onFailure { loginError.value = serverError(it) }
     }
 
@@ -315,7 +333,7 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
         val plan = ServerImport.plan(ServerImport.localEntries(library.dao.snapshot()), server.rowsNow(c), server.signedIn.value!!.id, c)
         val names = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             plan.items.flatMap { it.images }.distinct()
-                .associateWith { n -> library.imageFile(n).takeIf { it.exists() }?.let { library.shaName(n, move = false) } }
+                .associateWith { n -> library.imageFile(n).takeIf { it.exists() }?.inputStream()?.use(library::savePhoto) }
         }
         server.applyImport(plan) { names[it] }
         setSource(Source.Server(c))

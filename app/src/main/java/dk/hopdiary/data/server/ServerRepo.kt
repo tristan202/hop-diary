@@ -45,16 +45,25 @@ class ServerRepo(ctx: Context, private val library: Library) {
         throw e
     }
 
-    suspend fun login(base: String, username: String, password: String) {
+    /**
+     * Returns 0 when signed in. A different account or server means the old copies belong to someone else and go; while they
+     * hold unsent changes, nothing happens and their count is returned, so the user decides first (log out and delete).
+     */
+    suspend fun login(base: String, username: String, password: String): Int {
         val b = ServerApi.normalize(base)
         val (token, user) = ServerApi(b) { null }.login(username.trim(), password, Build.MODEL ?: "Android")
-        // a different account or server: the old copies belong to someone else
-        if (this.base != b || prefs.getLong("user_id", -1) != user.id) wipeLocal()
+        val other = this.base != null && (this.base != b || prefs.getLong("user_id", -1) != user.id)
+        if (other) {
+            val unsent = hasUnsent()
+            if (unsent > 0) { runCatching { ServerApi(b) { token }.logout() }; return unsent }
+            wipeLocal()
+        }
         prefs.edit().putString("base", b).putString("token", token).putLong("user_id", user.id)
             .putString("user", JSONObject().put("id", user.id).put("username", user.username).put("display_name", user.displayName).put("is_admin", user.isAdmin).toString())
             .apply()
         _signedIn.value = user
         refreshMe()
+        return 0
     }
 
     /** Collections and their members; collections I was taken out of are dropped from the phone. */
@@ -83,12 +92,17 @@ class ServerRepo(ctx: Context, private val library: Library) {
     suspend fun sync(c: Long): SyncOutcome = lock.withLock {
         guarded {
             val api = api()
+            // a photo gone from the phone, or one the server refuses (not a JPEG, too large), leaves its beer instead of
+            // blocking every later sync; the rest of the beer is still sent
+            val bad = mutableSetOf<String>()
+            for (name in dao.beersNow(c).flatMap { it.pendingAdd }.distinct()) {
+                val f = library.imageFile(name)
+                if (!f.exists()) bad += name
+                else try { api.putImage(c, name, f) } catch (e: ApiError) { if (e.status in 400..499 && e.status != 401) bad += name else throw e }
+            }
+            if (bad.isNotEmpty()) db.withTransaction { dao.upsertBeers(ServerMerge.withoutPhotos(dao.beersNow(c), bad)) }
             val beers = dao.beersNow(c)
             val tastings = dao.tastingsNow(c)
-            for (name in beers.flatMap { it.pendingAdd }.distinct()) {
-                val f = library.imageFile(name)
-                if (f.exists()) api.putImage(c, name, f) // a missing file is refused as missing_image, and the full pull below repairs it
-            }
             var rejected = emptyList<Rejected>()
             var full = false
             if (ServerMerge.pending(beers, tastings)) {
@@ -96,11 +110,15 @@ class ServerRepo(ctx: Context, private val library: Library) {
                 val sendT = tastings.filter(ServerMerge::unsent)
                 val res = api.push(ServerJson.push(c, sendB, sendT))
                 db.withTransaction {
-                    val ab = ServerMerge.ackBeers(sendB.map { it.uid to it.edits }, dao.beersNow(c))
-                    val at = ServerMerge.ackTastings(sendT.map { (it.beerUid to it.userId) to it.edits }, dao.tastingsNow(c))
+                    val refused = res.rejected.associate { it.uid to it.reason }
+                    val ab = ServerMerge.ackBeers(sendB.map { it.uid to it.edits }, dao.beersNow(c), refused)
+                    val keep = sendB.filter { it.rev == 0L && it.uid in refused }.map { it.uid }.toSet()
+                    val at = ServerMerge.ackTastings(sendT.map { (it.beerUid to it.userId) to it.edits }, dao.tastingsNow(c), keep)
                     dao.upsertBeers(ab.clear); dao.upsertTastings(at.clear)
                     at.remove.forEach { dao.deleteTasting(it.beerUid, it.userId) }
                     ab.remove.map { it.uid }.takeIf { it.isNotEmpty() }?.let { dao.deleteTastingsOf(it); dao.deleteBeers(it) }
+                    // the full pull is needed even if this sync stops before it: the next one starts from zero
+                    if (refused.isNotEmpty()) dao.collection(c)?.let { dao.upsertCollection(it.copy(rev = 0)) }
                 }
                 rejected = res.rejected
                 full = ServerMerge.needsFullPull(res)
@@ -144,35 +162,34 @@ class ServerRepo(ctx: Context, private val library: Library) {
 
     private val me get() = _signedIn.value?.id ?: prefs.getLong("user_id", -1)
 
-    /** Saves the shared facts and, when [withTasting], my tasting from the edit form's [beer]. */
-    suspend fun save(c: Long, row: ServerRow?, beer: Beer, withTasting: Boolean) = db.withTransaction {
+    /**
+     * Saves the shared facts and, when [withTasting], my tasting from the edit form's [beer]. [original] is the beer as the
+     * editor opened it: only what differs from it is mine to send, so a change another member made meanwhile stays.
+     */
+    suspend fun save(c: Long, row: ServerRow?, original: Beer?, beer: Beer, withTasting: Boolean) = db.withTransaction {
         val old = row?.source?.let { dao.beer(it.uid) }
-        val fields = diffBeer(old, beer)
-        val oldImages = old?.images.orEmpty()
-        val added = beer.images - oldImages.toSet()
-        val removed = oldImages - beer.images.toSet()
+        val base = old ?: ServerBeer(uid = beer.uid, collectionId = c, createdBy = me)
+        val from = original.takeIf { old != null }
+        val (edited, fields) = if (from == null) applyBeerEdit(base, Beer(), beer).let { it.first to ServerImport.BEER_FIELDS.split(',').toSet() }
+            else applyBeerEdit(base, from, beer)
+        val added = beer.images - from?.images.orEmpty().toSet()
+        val removed = from?.images.orEmpty() - beer.images.toSet()
         if (fields.isNotEmpty() || added.isNotEmpty() || removed.isNotEmpty()) {
-            val base = old ?: ServerBeer(uid = beer.uid, collectionId = c, createdBy = me)
-            dao.upsertBeer(base.copy(
-                name = beer.name, brewery = beer.brewery, style = beer.style, country = beer.country, abv = beer.abv, ibu = beer.ibu,
-                blg = beer.blg, ebc = beer.ebc, bottleSize = beer.bottleSize, barcode = beer.barcode, images = beer.images,
+            dao.upsertBeer(ServerImport.clean(edited.copy(
                 dirty = addDirty(base.dirty, fields),
                 pendingAdd = (base.pendingAdd + added).distinct() - removed.toSet(),
                 pendingRemove = (base.pendingRemove + removed).distinct() - added.toSet(),
                 edits = base.edits + 1,
-            ))
+            )))
         }
         if (!withTasting) return@withTransaction
         val oldT = dao.tasting(beer.uid, me)
-        val tf = diffTasting(oldT?.takeUnless { it.pendingDelete }, beer)
-        if (tf.isEmpty() && oldT?.pendingDelete != true) return@withTransaction
+        val fresh = oldT == null || oldT.pendingDelete || from == null || row?.mine == null
         val t = oldT ?: ServerTasting(beerUid = beer.uid, userId = me, collectionId = c)
-        dao.upsertTasting(t.copy(
-            rating = beer.rating, notes = beer.notes, date = beer.date, place = beer.place, lat = beer.lat, lng = beer.lng,
-            count = beer.count, price = beer.price, currency = beer.currency, wish = beer.wish,
-            dirty = addDirty(t.dirty, if (t.pendingDelete) ServerImport.TASTING_FIELDS.split(',').toSet() else tf),
-            pendingDelete = false, edits = t.edits + 1,
-        ))
+        val (editedT, tf) = if (fresh) applyTastingEdit(t, Beer(), beer).first to ServerImport.TASTING_FIELDS.split(',').toSet()
+            else applyTastingEdit(t, from!!, beer)
+        if (tf.isEmpty()) return@withTransaction
+        dao.upsertTasting(ServerImport.clean(editedT.copy(dirty = addDirty(t.dirty, tf), pendingDelete = false, edits = t.edits + 1)))
     }
 
     suspend fun removeMine(uid: String) = db.withTransaction {
@@ -222,6 +239,30 @@ class ServerRepo(ctx: Context, private val library: Library) {
 
         fun diffTasting(old: ServerTasting?, new: Beer): Set<String> =
             ServerImport.TASTING_FIELDS.split(',').filter { old == null || old.value(it) != new.tastingValue(it) }.toSet()
+
+        private fun ServerBeer.with(f: String, b: Beer) = when (f) {
+            "name" -> copy(name = b.name); "brewery" -> copy(brewery = b.brewery); "style" -> copy(style = b.style)
+            "country" -> copy(country = b.country); "abv" -> copy(abv = b.abv); "ibu" -> copy(ibu = b.ibu); "blg" -> copy(blg = b.blg)
+            "ebc" -> copy(ebc = b.ebc); "bottle_size" -> copy(bottleSize = b.bottleSize); "barcode" -> copy(barcode = b.barcode); else -> error(f)
+        }
+        private fun ServerTasting.with(f: String, b: Beer) = when (f) {
+            "rating" -> copy(rating = b.rating); "notes" -> copy(notes = b.notes); "date" -> copy(date = b.date); "place" -> copy(place = b.place)
+            "lat" -> copy(lat = b.lat); "lng" -> copy(lng = b.lng); "count" -> copy(count = b.count); "price" -> copy(price = b.price)
+            "currency" -> copy(currency = b.currency); "wish" -> copy(wish = b.wish); else -> error(f)
+        }
+
+        /** [fresh] with the shared fields and photos that [form] changed against [original]; the changed field names. */
+        fun applyBeerEdit(fresh: ServerBeer, original: Beer, form: Beer): Pair<ServerBeer, Set<String>> {
+            val fields = ServerImport.BEER_FIELDS.split(',').filter { original.beerValue(it) != form.beerValue(it) }.toSet()
+            val removed = original.images - form.images.toSet()
+            val images = (fresh.images - removed.toSet() + (form.images - original.images.toSet())).distinct()
+            return fields.fold(fresh) { r, f -> r.with(f, form) }.copy(images = images) to fields
+        }
+
+        fun applyTastingEdit(fresh: ServerTasting, original: Beer, form: Beer): Pair<ServerTasting, Set<String>> {
+            val fields = ServerImport.TASTING_FIELDS.split(',').filter { original.tastingValue(it) != form.tastingValue(it) }.toSet()
+            return fields.fold(fresh) { r, f -> r.with(f, form) } to fields
+        }
 
         fun addDirty(dirty: String, more: Set<String>) = (ServerJson.fields(dirty) + more).distinct().joinToString(",")
     }

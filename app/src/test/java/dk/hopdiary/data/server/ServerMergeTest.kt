@@ -109,4 +109,31 @@ class ServerMergeTest {
         assertTrue(ServerMerge.pending(listOf(beer("a", "add" to listOf("x"))), emptyList()))
         assertTrue(ServerMerge.pending(emptyList(), listOf(tasting("a", 1).copy(pendingDelete = true))))
     }
+
+    // review I2: a refused delete keeps the beer here instead of waiting for a pull to bring it back
+    @Test fun refusedDeleteKeepsTheBeer() {
+        val ack = ServerMerge.ackBeers(listOf("a" to 1), listOf(beer("a", "delete" to true, "edits" to 1)), mapOf("a" to "has_other_tastings"))
+        assertTrue(ack.remove.isEmpty())
+        assertFalse(ack.clear.single().pendingDelete)
+    }
+
+    // review I4: a new beer the server refused stays unsent, with my tasting, so nothing vanishes
+    @Test fun refusedNewBeerStaysUnsent() {
+        val fresh = beer("n", "dirty" to "name", "edits" to 1).copy(rev = 0)
+        val ack = ServerMerge.ackBeers(listOf("n" to 1), listOf(fresh), mapOf("n" to "missing_image"))
+        assertTrue(ack.clear.isEmpty() && ack.remove.isEmpty())
+        val t = tasting("n", 1, dirty = "rating").copy(rev = 0)
+        val at = ServerMerge.ackTastings(listOf(("n" to 1L) to 0), listOf(t), keepBeers = setOf("n"))
+        assertTrue(at.clear.isEmpty() && at.remove.isEmpty())
+    }
+
+    // review C1: a photo the server refuses (or that is gone from the phone) leaves the beer instead of blocking every sync
+    @Test fun badPhotosLeaveTheirBeers() {
+        val b = beer("a", "images" to listOf("x.jpg", "y.jpg"), "add" to listOf("x.jpg", "y.jpg"), "dirty" to "name")
+        val out = ServerMerge.withoutPhotos(listOf(b, beer("c")), setOf("x.jpg"))
+        assertEquals(listOf("a"), out.map { it.uid })
+        assertEquals(listOf("y.jpg"), out[0].images)
+        assertEquals(listOf("y.jpg"), out[0].pendingAdd)
+        assertEquals("name", out[0].dirty)
+    }
 }

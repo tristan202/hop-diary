@@ -126,4 +126,18 @@ class ServerViewTest {
         assertEquals(listOf("a.jpg"), p.items.first { it.beer!!.name == "Orval" }.images)
         assertTrue(p.items.first { it.beer!!.name == "Duvel" }.tasting!!.wish)
     }
+
+    // review C1: what the editor saves is made to fit the server's limits, so one value cannot block the collection's sync
+    @Test fun savedValuesFitTheServer() {
+        val b = ServerImport.clean(ServerBeer(uid = "u", collectionId = 1, name = " Øl ", style = "x".repeat(150), abv = Double.POSITIVE_INFINITY, barcode = "12ab"))
+        assertEquals("Øl", b.name)
+        assertEquals(100, b.style.length)
+        assertNull(b.abv)
+        assertEquals("", b.barcode)
+        val t = ServerImport.clean(ServerTasting(beerUid = "u", userId = 1, collectionId = 1, currency = "Danish kroner", count = 0, rating = 7.0, price = Double.NaN))
+        assertEquals("Danish kro", t.currency)
+        assertEquals(1, t.count)
+        assertEquals(5.0, t.rating, 0.0)
+        assertNull(t.price)
+    }
 }
