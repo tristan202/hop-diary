@@ -112,7 +112,8 @@ input[type=checkbox] { width: auto; accent-color: var(--primary); }
 /* achievements */
 .ach { display: flex; gap: .75rem; align-items: center; }
 .ach .badge { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem; background: var(--surface-variant); flex: none; }
-.ach.done .badge { background: var(--primary-container); }
+.ach.done .badge { background: var(--c-lowest); }
+.card.ach.done { background: var(--primary-container); color: var(--on-primary-container); }
 .progress { height: 4px; background: var(--surface-variant); border-radius: 2px; overflow: hidden; }
 .progress > div { height: 100%; background: var(--primary); }
 
