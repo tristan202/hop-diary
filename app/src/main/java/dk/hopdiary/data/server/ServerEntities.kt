@@ -75,6 +75,9 @@ interface ServerDao {
     @Query("SELECT * FROM server_beers WHERE collectionId = :c") suspend fun beersNow(c: Long): List<ServerBeer>
     @Query("SELECT * FROM server_tastings WHERE collectionId = :c") fun tastings(c: Long): Flow<List<ServerTasting>>
     @Query("SELECT * FROM server_tastings WHERE collectionId = :c") suspend fun tastingsNow(c: Long): List<ServerTasting>
+    @Query("SELECT * FROM server_collections WHERE id = :id") suspend fun collection(id: Long): ServerCollection?
+    @Query("SELECT * FROM server_beers") suspend fun allBeersNow(): List<ServerBeer>
+    @Query("SELECT * FROM server_tastings") suspend fun allTastingsNow(): List<ServerTasting>
     @Query("SELECT * FROM server_beers WHERE uid = :uid") suspend fun beer(uid: String): ServerBeer?
     @Query("SELECT * FROM server_tastings WHERE beerUid = :uid AND userId = :user") suspend fun tasting(uid: String, user: Long): ServerTasting?
 

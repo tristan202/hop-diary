@@ -42,15 +42,26 @@ class Library(private val ctx: Context) {
 
     fun deleteImages(names: Collection<String>) = names.forEach { imageFile(it).delete() }
 
-    /** Camera/gallery photo → max 1600px JPEG (ImageDecoder also applies EXIF rotation). */
-    suspend fun addPhoto(uri: Uri): String = withContext(Dispatchers.IO) {
+    /** Camera/gallery photo → max 1600px JPEG (ImageDecoder also applies EXIF rotation). [sha]: name it as the server does. */
+    suspend fun addPhoto(uri: Uri, sha: Boolean = false): String = withContext(Dispatchers.IO) {
         val bmp = ImageDecoder.decodeBitmap(ImageDecoder.createSource(ctx.contentResolver, uri)) { dec, info, _ ->
             val k = min(1f, 1600f / max(info.size.width, info.size.height))
             dec.setTargetSize((info.size.width * k).roundToInt(), (info.size.height * k).roundToInt())
         }
         val name = "${UUID.randomUUID()}.jpg"
         imageFile(name).outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 85, it) }
-        name
+        if (sha) shaName(name, move = true) else name
+    }
+
+    /** The photo under the server's name for it, "<sha256 of the bytes>.jpg"; [move] renames instead of copying. */
+    fun shaName(name: String, move: Boolean): String {
+        val src = imageFile(name)
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        src.inputStream().use { input -> val buf = ByteArray(65536); while (true) { val n = input.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
+        val sha = md.digest().joinToString("") { "%02x".format(it) } + ".jpg"
+        val dst = imageFile(sha)
+        if (sha != name) { if (dst.exists()) { if (move) src.delete() } else if (move) src.renameTo(dst) else src.copyTo(dst) }
+        return sha
     }
 
     /** The user picks the old app's "BeerLibrary" (or "Backup") folder; XML and photos are found by name. */
