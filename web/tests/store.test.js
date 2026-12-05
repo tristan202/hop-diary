@@ -1,0 +1,64 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createStore } from '../js/core/store.js';
+
+const beer = (uid, rev, extra = {}) => ({ uid, name: uid, brewery: '', images: [], deleted: false, rev, ...extra });
+
+// an api whose sync answers are released by hand, to control their order
+function slowApi() {
+  const waiting = [];
+  const calls = [];
+  return {
+    calls, waiting,
+    call(method, route, opts = {}) {
+      calls.push({ method, route, ...opts });
+      if (route === 'me') return Promise.resolve({ user: { id: 1 }, collections: [{ id: 1, name: 'A', members: [] }, { id: 2, name: 'B', members: [] }] });
+      return new Promise((resolve) => waiting.push({ opts, resolve }));
+    },
+  };
+}
+
+test('an answer for a collection we left is dropped', async () => {
+  const api = slowApi();
+  const store = createStore(api);
+  await store.init();
+  const p1 = store.load(1), p2 = store.load(2);
+  api.waiting[1].resolve({ rev: 5, beers: [beer('b2', 5)], tastings: [] });
+  api.waiting[0].resolve({ rev: 4, beers: [beer('b1', 4)], tastings: [] });
+  await Promise.all([p1, p2]);
+  assert.equal(store.state.collectionId, 2);
+  assert.deepEqual([...store.state.beers.keys()], ['b2']);
+  assert.equal(store.state.rev, 5);
+});
+
+test('push pulls since the last rev and drops deleted beers', async () => {
+  const answers = [
+    { rev: 3, beers: [beer('x', 2), beer('y', 3)], tastings: [{ beer_uid: 'x', user_id: 1, rating: 4, deleted: false, rev: 3 }] },
+    { rev: 4, rejected: [] },
+    { rev: 4, beers: [beer('x', 4, { deleted: true })], tastings: [{ beer_uid: 'x', user_id: 1, rating: 4, deleted: true, rev: 4 }] },
+  ];
+  const calls = [];
+  const api = { call: async (m, r, o = {}) => { calls.push({ m, r, ...o }); return r === 'me' ? { user: { id: 1 }, collections: [{ id: 7, name: 'L', members: [] }] } : answers.shift(); } };
+  const store = createStore(api);
+  await store.init();
+  await store.load(7);
+  const res = await store.push({ collection: 7, beers: [{ uid: 'x', delete: true }], tastings: [] });
+  assert.deepEqual(res.rejected, []);
+  assert.equal(calls.at(-1).query.since, 3);
+  assert.deepEqual([...store.state.beers.keys()], ['y']);
+  assert.equal(store.state.tastings.size, 0);
+  assert.equal(store.state.rev, 4);
+});
+
+test('subscribers hear about changes', async () => {
+  const api = { call: async (m, r) => (r === 'me' ? { user: { id: 1 }, collections: [] } : { rev: 0, beers: [], tastings: [] }) };
+  const store = createStore(api);
+  let n = 0;
+  const off = store.subscribe(() => n++);
+  await store.init();
+  assert.ok(n >= 1);
+  off();
+  const before = n;
+  await store.init();
+  assert.equal(n, before);
+});

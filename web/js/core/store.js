@@ -1,0 +1,67 @@
+// The open collection as the server last told us. The web app is online-only: it reloads on open and after each save.
+export function createStore(api) {
+  const state = {
+    me: null, collections: [], collectionId: null, members: new Map(),
+    beers: new Map(), tastings: new Map(), rev: 0, loading: false, error: null,
+  };
+  const subs = new Set();
+  const notify = () => subs.forEach((f) => f(state));
+  const key = (t) => `${t.beer_uid}|${t.user_id}`;
+
+  function apply(res) {
+    for (const b of res.beers) b.deleted ? state.beers.delete(b.uid) : state.beers.set(b.uid, b);
+    for (const t of res.tastings) t.deleted ? state.tastings.delete(key(t)) : state.tastings.set(key(t), t);
+    state.rev = Math.max(state.rev, res.rev);
+  }
+
+  function setMembers() {
+    const c = state.collections.find((x) => x.id === state.collectionId);
+    state.members = new Map((c?.members ?? []).map((m) => [m.id, m.display_name]));
+  }
+
+  return {
+    state,
+    subscribe(fn) { subs.add(fn); return () => subs.delete(fn); },
+
+    async init() {
+      const me = await api.call('GET', 'me');
+      state.me = me.user;
+      state.collections = me.collections;
+      setMembers();
+      notify();
+    },
+
+    async load(collectionId) {
+      state.collectionId = collectionId;
+      state.loading = true; state.error = null;
+      setMembers();
+      notify();
+      try {
+        const res = await api.call('GET', 'sync', { query: { collection: collectionId, since: 0 } });
+        if (state.collectionId !== collectionId) return; // the user switched collection meanwhile
+        state.beers = new Map(); state.tastings = new Map(); state.rev = 0;
+        apply(res);
+      } catch (e) {
+        if (state.collectionId !== collectionId) return;
+        state.error = e;
+        throw e;
+      } finally {
+        if (state.collectionId === collectionId) { state.loading = false; notify(); }
+      }
+    },
+
+    async refresh() {
+      const cid = state.collectionId;
+      const res = await api.call('GET', 'sync', { query: { collection: cid, since: state.rev } });
+      if (state.collectionId !== cid) return;
+      apply(res);
+      notify();
+    },
+
+    async push(payload) {
+      const res = await api.call('POST', 'sync', { body: payload });
+      await this.refresh();
+      return res;
+    },
+  };
+}
