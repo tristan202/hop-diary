@@ -18,7 +18,10 @@ android {
         targetSdk = 35
         versionCode = 4
         versionName = "1.3" // the GitHub release tag is v<versionName>; the in-app updater compares them
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+    // Room writes each database version's schema here; the migration test reads them
+    sourceSets["androidTest"].assets.srcDir("$projectDir/schemas")
 
     // keystore.properties + the .jks live in the project root and are not in git; keep them, or updates won't install
     val keystore = rootProject.file("keystore.properties").takeIf { it.exists() }
@@ -45,6 +48,8 @@ android {
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true; buildConfig = true }
 }
+
+ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
