@@ -1,0 +1,82 @@
+// Pure logic behind the list and the beer screen: what changed, what to send, duplicates, filtering.
+import { language } from './i18n.js';
+
+export const BEER_TEXT = ['name', 'brewery', 'style', 'country', 'ebc', 'bottle_size', 'barcode'];
+export const BEER_NUM = ['abv', 'ibu', 'blg'];
+const TASTING_TYPE = { rating: 'num', notes: 'raw', date: 'text', place: 'text', lat: 'num', lng: 'num', count: 'int', price: 'num', currency: 'text', wish: 'bool' };
+
+/** '4,6' → 4.6, '' → null, anything else → NaN (the form shows it as an error). */
+export function parseNum(v) {
+  if (v === null || v === undefined) return null;
+  if (typeof v === 'number') return v;
+  const s = String(v).trim().replace(',', '.');
+  return s === '' ? null : /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : NaN;
+}
+
+const norm = {
+  text: (v) => String(v ?? '').trim(),
+  raw: (v) => String(v ?? ''), // notes keep their line breaks and spacing
+  num: parseNum,
+  int: (v) => { const n = parseNum(v); return n === null ? 1 : n; },
+  bool: (v) => Boolean(v),
+};
+
+function diff(before, form, types) {
+  const set = {};
+  for (const [k, type] of Object.entries(types)) {
+    if (!(k in form)) continue;
+    const v = norm[type](form[k]);
+    if (before === null) { set[k] = v; continue; }
+    const old = before[k] ?? (type === 'num' ? null : type === 'bool' ? false : '');
+    if (type === 'bool' ? Boolean(old) !== v : old !== v) set[k] = v;
+  }
+  return set;
+}
+
+const BEER_TYPES = Object.fromEntries([...BEER_TEXT.map((k) => [k, 'text']), ...BEER_NUM.map((k) => [k, 'num'])]);
+
+/** Only the shared fields the form changed, so a save never overwrites someone else's edit of another field. */
+export const diffBeer = (before, form) => diff(before, form, BEER_TYPES);
+export const diffTasting = (before, form) => diff(before, form, TASTING_TYPE);
+
+export function buildPush(collection, uid, beerSet, imagesAdd, imagesRemove, tastingSet) {
+  const beers = [], tastings = [];
+  if (Object.keys(beerSet).length || imagesAdd.length || imagesRemove.length) {
+    const b = { uid, set: beerSet };
+    if (imagesAdd.length) b.images_add = imagesAdd;
+    if (imagesRemove.length) b.images_remove = imagesRemove;
+    beers.push(b);
+  }
+  if (Object.keys(tastingSet).length) tastings.push({ beer_uid: uid, set: tastingSet });
+  return { collection, beers, tastings };
+}
+
+/** Same beer: name and brewery, ignoring case and spacing. Import matches the same way. */
+export const normKey = (name, brewery) => [name, brewery].map((s) => String(s ?? '').trim().replace(/\s+/g, ' ').toLowerCase()).join('|');
+
+export function findDuplicate(rows, name, brewery, exceptUid) {
+  const k = normKey(name, brewery);
+  return rows.find((r) => r.uid !== exceptUid && normKey(r.name, r.brewery) === k) ?? null;
+}
+
+const firstDate = (r) => r.mine?.date || r.tastings.map((t) => t.date).filter(Boolean).sort()[0] || '';
+const score = (r) => (r.mine?.rating > 0 ? r.mine.rating : r.avg ?? 0);
+
+export function filterRows(rows, { query = '', sort = 'NEWEST', wishlist = false } = {}) {
+  const q = query.trim().toLowerCase();
+  let out = rows.filter((r) => {
+    if (wishlist) return Boolean(r.mine?.wish);
+    // a beer that only I have, as a wish, belongs on the wishlist and not in the collection
+    if (r.mine?.wish && !r.tastings.some((t) => !t.wish)) return false;
+    return true;
+  });
+  if (q) out = out.filter((r) => [r.name, r.brewery, r.style, r.country, r.mine?.place].some((s) => String(s ?? '').toLowerCase().includes(q)));
+  const coll = new Intl.Collator(language(), { sensitivity: 'base' });
+  const by = {
+    NEWEST: (a, b) => firstDate(b).localeCompare(firstDate(a)) || b.rev - a.rev,
+    BEST: (a, b) => score(b) - score(a) || coll.compare(a.name, b.name),
+    NAME: (a, b) => coll.compare(a.name, b.name),
+    BREWERY: (a, b) => coll.compare(a.brewery, b.brewery) || coll.compare(a.name, b.name),
+  }[sort] ?? (() => 0);
+  return out.sort(by);
+}

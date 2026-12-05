@@ -54,8 +54,9 @@ async function logout() {
   location.reload();
 }
 
-async function openCollection(id) {
+async function openCollection(id, fromPicker = true) {
   prefs.set('collection', String(id));
+  if (fromPicker && /^#\/(beer|new)/.test(location.hash)) location.hash = '#/list'; // a beer belongs to the collection it was opened in
   try { await store.load(id); } catch (e) { toast(errorText(e)); }
 }
 
@@ -78,7 +79,7 @@ async function start() {
     { href: '#', label: t('log_out'), action: logout },
   ];
   createShell({ root, store, api, screens, menu, onCollection: openCollection });
-  await openCollection(first);
+  await openCollection(first, false);
 }
 
 await loadLanguage(prefs.get('lang'));

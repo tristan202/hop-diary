@@ -36,7 +36,7 @@ export function createShell({ root, store, api, screens, menu, onCollection }) {
   clear(root).append(bar, body, drawer);
 
   let current = null;
-  const ctx = { store, api, navigate, toast, setTitle: (s) => { title.textContent = s; } };
+  const ctx = { store, api, navigate, toast, setTitle: (s) => { title.textContent = s; }, rerender: () => render() };
 
   function renderMenu(name) {
     clear(nav);

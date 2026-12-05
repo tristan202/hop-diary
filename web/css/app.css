@@ -95,6 +95,7 @@ input[type=checkbox] { width: auto; accent-color: var(--primary); }
 .rating-input { display: inline-flex; gap: 2px; font-size: 1.6rem; cursor: pointer; user-select: none; }
 .rating-input span { color: var(--outline-variant); }
 .rating-input span.on { color: var(--star); }
+.rating-input span.half { background: linear-gradient(90deg, var(--star) 50%, var(--outline-variant) 50%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* stat tiles and charts */
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: .5rem; }
