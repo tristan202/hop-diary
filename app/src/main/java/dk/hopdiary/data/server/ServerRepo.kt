@@ -70,6 +70,10 @@ class ServerRepo(ctx: Context, private val library: Library) {
         me
     }
 
+    /** The collection as the list shows it, for planning an import against it. */
+    suspend fun rowsNow(c: Long): List<ServerRow> =
+        ServerView.rows(dao.beersNow(c), dao.tastingsNow(c), me, ServerView.members(dao.collection(c)))
+
     suspend fun hasUnsent(collection: Long? = null): Int {
         val beers = if (collection == null) dao.allBeersNow() else dao.beersNow(collection)
         val tastings = if (collection == null) dao.allTastingsNow() else dao.tastingsNow(collection)

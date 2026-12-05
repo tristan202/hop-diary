@@ -54,6 +54,13 @@ class Library(private val ctx: Context) {
     }
 
     /** The photo under the server's name for it, "<sha256 of the bytes>.jpg"; [move] renames instead of copying. */
+    /** A photo from a backup, stored under the server's name. */
+    fun savePhoto(input: InputStream): String {
+        val tmp = "${UUID.randomUUID()}.jpg"
+        imageFile(tmp).outputStream().use { input.copyTo(it) }
+        return shaName(tmp, move = true)
+    }
+
     fun shaName(name: String, move: Boolean): String {
         val src = imageFile(name)
         val md = java.security.MessageDigest.getInstance("SHA-256")
@@ -65,7 +72,10 @@ class Library(private val ctx: Context) {
     }
 
     /** The user picks the old app's "BeerLibrary" (or "Backup") folder; XML and photos are found by name. */
-    suspend fun importFolder(tree: Uri): ImportResult = withContext(Dispatchers.IO) {
+    suspend fun importFolder(tree: Uri): ImportResult = readFolder(tree) { entries, open -> importEntries(entries, open) }
+
+    /** Reads a backup folder and hands its entries and a photo opener to [use]; the shared step of both imports. */
+    suspend fun <T> readFolder(tree: Uri, use: suspend (List<LegacyBackup.Entry>, (String) -> InputStream?) -> T): T = withContext(Dispatchers.IO) {
         val root = DocumentFile.fromTreeUri(ctx, tree) ?: error(ctx.getString(R.string.folder_unreadable))
         val files = HashMap<String, DocumentFile>()
         var xml: DocumentFile? = null
@@ -80,15 +90,17 @@ class Library(private val ctx: Context) {
         walk(root, 0)
         val x = xml ?: error(ctx.getString(R.string.no_xml_in_folder, LegacyBackup.FILE_NAME))
         val text = ctx.contentResolver.openInputStream(x.uri)!!.use { it.reader().readText() }
-        importXml(text) { name -> files[name]?.let { ctx.contentResolver.openInputStream(it.uri) } }
+        use(LegacyBackup.parse(text)) { name -> files[name]?.let { ctx.contentResolver.openInputStream(it.uri) } }
     }
 
     /** A .zip exported by this app (or any zip with _BeersDatabase.xml + photos), or a bare .xml. */
-    suspend fun importFile(uri: Uri): ImportResult = withContext(Dispatchers.IO) {
+    suspend fun importFile(uri: Uri): ImportResult = readFile(uri) { entries, open -> importEntries(entries, open) }
+
+    suspend fun <T> readFile(uri: Uri, use: suspend (List<LegacyBackup.Entry>, (String) -> InputStream?) -> T): T = withContext(Dispatchers.IO) {
         val isZip = ctx.contentResolver.openInputStream(uri)!!.use { it.read() == 'P'.code && it.read() == 'K'.code }
         if (!isZip) {
             val text = ctx.contentResolver.openInputStream(uri)!!.use { it.reader().readText() }
-            return@withContext importXml(text) { null }
+            return@withContext use(LegacyBackup.parse(text)) { null }
         }
         val tmp = File(ctx.cacheDir, "import-${System.nanoTime()}").apply { mkdirs() }
         try {
@@ -99,17 +111,17 @@ class Library(private val ctx: Context) {
                 }
             }
             val xml = File(tmp, LegacyBackup.FILE_NAME).takeIf { it.exists() } ?: error(ctx.getString(R.string.no_xml_in_zip, LegacyBackup.FILE_NAME))
-            importXml(xml.readText()) { name -> File(tmp, name).takeIf { it.exists() }?.inputStream() }
+            use(LegacyBackup.parse(xml.readText())) { name -> File(tmp, name).takeIf { it.exists() }?.inputStream() }
         } finally {
             tmp.deleteRecursively()
         }
     }
 
-    private suspend fun importXml(xml: String, open: (String) -> InputStream?): ImportResult {
+    private suspend fun importEntries(entries: List<LegacyBackup.Entry>, open: (String) -> InputStream?): ImportResult {
         val existing = dao.snapshot().map { it.dupKey }.toHashSet()
         var skipped = 0
         var missing = 0
-        val fresh = LegacyBackup.parse(xml).mapNotNull { (beer, names) ->
+        val fresh = entries.mapNotNull { (beer, names) ->
             if (!existing.add(beer.dupKey)) { skipped++; return@mapNotNull null }
             val images = names.mapNotNull { n ->
                 open(n)?.use { input ->
@@ -125,8 +137,8 @@ class Library(private val ctx: Context) {
     }
 
     /** Zip with _BeersDatabase.xml in the original app's format plus all photos. */
-    suspend fun export(uri: Uri): Int = withContext(Dispatchers.IO) {
-        val beers = dao.snapshot().sortedBy { it.id }
+    suspend fun export(uri: Uri, of: List<Beer>? = null): Int = withContext(Dispatchers.IO) {
+        val beers = of ?: dao.snapshot().sortedBy { it.id }
         // "wt" truncates when overwriting the backup file; a few providers only accept "w"
         val out = runCatching { ctx.contentResolver.openOutputStream(uri, "wt") }.getOrNull() ?: ctx.contentResolver.openOutputStream(uri, "w")
         ZipOutputStream(out!!).use { zip ->

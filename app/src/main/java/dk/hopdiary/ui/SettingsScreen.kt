@@ -60,6 +60,9 @@ fun SettingsScreen(
     onBackupNow: () -> Unit,
     onBackupOff: () -> Unit,
     onBack: () -> Unit,
+    server: @Composable () -> Unit = {},
+    /** Signed in: the file backup covers only the collection On the phone, and says so. */
+    localOnly: Boolean = false,
 ) {
     val pickBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { it?.let(onPickBackup) }
     val pickExisting = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(onPickBackup) }
@@ -91,6 +94,9 @@ fun SettingsScreen(
             }
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            server()
+
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
             Text("Catalog.beer", style = MaterialTheme.typography.titleMedium)
             Text(
                 stringResource(R.string.catalog_settings_text),
@@ -118,6 +124,7 @@ fun SettingsScreen(
                 stringResource(R.string.backup_text),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (localOnly) Text(stringResource(R.string.backup_local_only), style = MaterialTheme.typography.bodyMedium)
             ListItem(
                 leadingContent = { Icon(if (backup.where == null) Icons.Filled.CloudOff else Icons.Filled.CloudDone, null) },
                 headlineContent = { Text(backup.where ?: stringResource(R.string.off)) },

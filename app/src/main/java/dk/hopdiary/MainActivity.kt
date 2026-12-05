@@ -175,6 +175,22 @@ private fun App(vm: BeerViewModel) {
             onBackupNow = vm::backupNow,
             onBackupOff = { vm.setBackupTarget(null) },
             onBack = { settings = false },
+            localOnly = user != null,
+            server = {
+                val status by vm.serverStatus.collectAsStateWithLifecycle()
+                val busy by vm.serverBusy.collectAsStateWithLifecycle()
+                val error by vm.loginError.collectAsStateWithLifecycle()
+                val unsent by vm.unsent.collectAsStateWithLifecycle()
+                val offer by vm.uploadOffer.collectAsStateWithLifecycle()
+                val hasLocal by vm.hasLocal.collectAsStateWithLifecycle()
+                dk.hopdiary.ui.ServerSection(
+                    user = user, base = vm.serverBase, status = status, busy = busy, error = error, unsent = unsent,
+                    uploadOffer = offer, collections = collections, hasLocal = hasLocal,
+                    onLogin = vm::login, onSync = vm::syncAll, onLogout = { vm.logout(it) },
+                    onDismissUnsent = { vm.unsent.value = null },
+                    onUpload = { vm.uploadLocal(it) }, onOfferUpload = { vm.uploadOffer.value = it },
+                )
+            },
         )
     } else {
         ListScreen(

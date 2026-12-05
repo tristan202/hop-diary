@@ -115,4 +115,15 @@ class ServerViewTest {
     }
 
     @Test fun normKeyIgnoresCaseAndSpacing() = assertEquals(ServerImport.normKey("  Hop  Tist ", "MIKKELLER"), ServerImport.normKey("hop tist", "mikkeller"))
+
+    @Test fun localEntriesFeedThePlanWithPhotos() {
+        val local = listOf(Beer(name = "Orval", brewery = "Orval", rating = 4.0, images = listOf("a.jpg")), Beer(name = "Duvel", brewery = "Duvel", wish = true))
+        val e = ServerImport.localEntries(local)
+        assertEquals(listOf("a.jpg"), e[0].imageNames)
+        assertEquals("Orval", e[0].beer.name)
+        val p = ServerImport.plan(e, emptyList(), meId = 1, collectionId = 7, newUid = { java.util.UUID.randomUUID().toString() })
+        assertEquals(2, p.newBeers)
+        assertEquals(listOf("a.jpg"), p.items.first { it.beer!!.name == "Orval" }.images)
+        assertTrue(p.items.first { it.beer!!.name == "Duvel" }.tasting!!.wish)
+    }
 }

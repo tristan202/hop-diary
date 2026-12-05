@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import dk.hopdiary.data.server.ApiError
+import dk.hopdiary.data.server.ServerImport
 import dk.hopdiary.data.server.ServerRepo
 import dk.hopdiary.data.server.ServerView
 import kotlinx.coroutines.flow.map
@@ -237,9 +238,85 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { syncLocked() }
     }
 
-    fun importFolder(uri: Uri) = report { changed = true; library.importFolder(uri).let { imported(it) } }
-    fun importFile(uri: Uri) = report { changed = true; library.importFile(uri).let { imported(it) } }
-    fun export(uri: Uri) = report { library.export(uri).let { str(R.string.backup_saved, plural(R.plurals.beers_count, it)) } }
+    // import and export work on the chosen collection
+    fun importFolder(uri: Uri) = report {
+        when (val s = source.value) {
+            is Source.Server -> library.readFolder(uri) { e, open -> importToServer(s.id, e, open) }
+            Source.Local -> { changed = true; imported(library.importFolder(uri)) }
+        }
+    }
+    fun importFile(uri: Uri) = report {
+        when (val s = source.value) {
+            is Source.Server -> library.readFile(uri) { e, open -> importToServer(s.id, e, open) }
+            Source.Local -> { changed = true; imported(library.importFile(uri)) }
+        }
+    }
+    fun export(uri: Uri) = report {
+        // a server collection: my own beers and wishes, in the same Beer Library format
+        val of = rows.value?.let { r -> ServerView.tasted(r, all = false) + r.filter { it.mine?.wish == true }.map { it.beer } }
+        library.export(uri, of).let { str(R.string.backup_saved, plural(R.plurals.beers_count, it)) }
+    }
+
+    private suspend fun importToServer(c: Long, entries: List<dk.hopdiary.data.LegacyBackup.Entry>, open: (String) -> java.io.InputStream?): String {
+        val plan = ServerImport.plan(entries, server.rowsNow(c), server.signedIn.value!!.id, c)
+        val names = plan.items.flatMap { it.images }.distinct().associateWith { n -> open(n)?.use(library::savePhoto) }
+        server.applyImport(plan) { names[it] }
+        syncSoon()
+        return str(R.string.import_preview, plan.newBeers, plan.matched, plan.tastings)
+    }
+
+    // ---- server account (Settings) ----
+    val loginError = MutableStateFlow<String?>(null)
+    val serverBusy = MutableStateFlow(false)
+    val serverStatus = MutableStateFlow("")
+    /** Set when logging out would lose this many unsent changes; the settings screen asks first. */
+    val unsent = MutableStateFlow<Int?>(null)
+    /** After logging in with beers on the phone: offer to upload them to a collection. */
+    val uploadOffer = MutableStateFlow(false)
+    val serverBase get() = server.base
+    val hasLocal = library.dao.all().map { it.isNotEmpty() }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    private fun busy(block: suspend () -> Unit) = viewModelScope.launch {
+        serverBusy.value = true
+        try { block() } finally { serverBusy.value = false }
+    }
+
+    fun login(base: String, username: String, password: String) = busy {
+        loginError.value = null
+        runCatching { server.login(base, username, password) }
+            .onSuccess { if (library.dao.snapshot().isNotEmpty() && server.dao.collectionsNow().isNotEmpty()) uploadOffer.value = true }
+            .onFailure { loginError.value = serverError(it) }
+    }
+
+    fun logout(force: Boolean) = busy {
+        unsent.value = null
+        when (val r = server.logout(force)) {
+            is ServerRepo.LogoutResult.Unsent -> unsent.value = r.count
+            ServerRepo.LogoutResult.Done -> { serverStatus.value = ""; loginError.value = null }
+        }
+    }
+
+    fun syncAll() = busy {
+        serverStatus.value = runCatching {
+            server.refreshMe()
+            val rejected = server.dao.collectionsNow().flatMap { server.sync(it.id).rejected }
+            rejected.map { it.reason }.distinct().forEach { _messages.send(rejectedText(it)) }
+            str(R.string.synced_ok)
+        }.getOrElse(::serverError)
+    }
+
+    /** The first upload: the phone's beers go into [c] by the import rule; the phone's own collection is left as it is. */
+    fun uploadLocal(c: Long) = report {
+        uploadOffer.value = false
+        val plan = ServerImport.plan(ServerImport.localEntries(library.dao.snapshot()), server.rowsNow(c), server.signedIn.value!!.id, c)
+        val names = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            plan.items.flatMap { it.images }.distinct()
+                .associateWith { n -> library.imageFile(n).takeIf { it.exists() }?.let { library.shaName(n, move = false) } }
+        }
+        server.applyImport(plan) { names[it] }
+        setSource(Source.Server(c))
+        str(R.string.import_preview, plan.newBeers, plan.matched, plan.tastings)
+    }
 
     private fun imported(r: dk.hopdiary.data.ImportResult) = listOfNotNull(
         str(R.string.imported, plural(R.plurals.beers_count, r.added)),
