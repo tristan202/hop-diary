@@ -49,6 +49,8 @@ Billedet sendes direkte fra telefonen til den valgte tjeneste. Nøglerne gemmes 
 
 ## Synkronisering mellem flere telefoner
 
+Logens fælles samlinger synkroniseres via serveren (se **Telefonen og serveren** under *Hop Diary på nettet*). Backup-filen herunder gælder kun samlingen **På telefonen**.
+
 Synkroniseringen bruger den samme fil som den automatiske backup:
 1. Opret backup-filen på den første telefon, fx på Google Drive.
 2. På den anden telefon: **⋮ → Indstillinger → Brug eksisterende fil**, og vælg den samme fil.
@@ -138,6 +140,16 @@ Logget ind som administrator i web-appen opretter du derefter medlemmerne og sam
 - oprette og rette medlemmer og samlinger under Administration (kun administratorer)
 
 Web-appen kræver forbindelse til serveren. Alt, du gemmer, ligger straks i den fælles database.
+
+**Telefonen og serveren:** på telefonen logger du ind under **⋮ → Indstillinger → Server** med serverens adresse og dit brugernavn og din adgangskode.
+
+- Har telefonen øl i forvejen, tilbyder appen at uploade dem til en samling. Øl, der allerede findes dér (samme navn og bryggeri), får bare din smagning lagt på. Øllene på telefonen bliver liggende urørt i samlingen **På telefonen**.
+- Titlen øverst i listen er en vælger: **På telefonen** eller en af logens samlinger.
+- I en fælles samling viser listen gennemsnittet og din egen bedømmelse. Når du retter en øl, er navn, bryggeri, stil og billeder fælles, mens bedømmelse, dato, sted, pris og noter er din egen smagning. De andres smagninger står nederst. Statistik, kort, kalender og achievements kan vise dine egne øl eller hele samlingen.
+- Du kan rette uden net. Ændringerne sendes, når der er forbindelse igen. Har en anden imens rettet et andet felt i samme øl, står begge rettelser bagefter.
+- En øl, som andre har smagt, kan kun slettes af en administrator. Du kan altid fjerne din egen smagning.
+- Import og eksport i menuen virker på den valgte samling. I en fælles samling eksporterer du dine egne øl og ønsker.
+- **Log ud** sender først, hvad der mangler. Er der ændringer, der ikke kan sendes, spørger appen, før de slettes. Samlingen **På telefonen** røres aldrig.
 
 **Ny version:** kør `bash tools/web/package.sh` igen, og upload hele `build/hopdiary/` igen, undtagen `install.php`. Lad `config.php` og `data/` blive, hvor de er: `config.php` findes ikke i pakken, og `data/` indeholder billederne.
 
