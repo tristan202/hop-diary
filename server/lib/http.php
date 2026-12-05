@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/admin.php';
+require_once __DIR__ . '/sync.php';
 
 final class ApiError extends Exception {
     public function __construct(public int $status, public string $error) { parent::__construct($error); }
@@ -42,5 +43,7 @@ function routes(): array {
         'GET admin/collections' => 'route_admin_collections',
         'POST admin/collections' => 'route_admin_create_collection',
         'POST admin/collection' => 'route_admin_update_collection',
+        'GET sync' => 'route_pull',
+        'POST sync' => 'route_push',
     ];
 }
