@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/auth.php';
 
 final class ApiError extends Exception {
     public function __construct(public int $status, public string $error) { parent::__construct($error); }
@@ -29,5 +30,10 @@ function handle(PDO $db, string $method, string $route, array $query, $body, arr
 
 /** "METHOD route" => handler */
 function routes(): array {
-    return [];
+    return [
+        'POST login' => 'route_login',
+        'POST logout' => 'route_logout',
+        'GET me' => 'route_me',
+        'POST password' => 'route_password',
+    ];
 }
