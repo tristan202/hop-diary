@@ -140,6 +140,13 @@
     <string name="key_deleted">Avain poistettu</string>
     <string name="key_is_saved">Avain tallennettu</string>
     <string name="key_saved">Avain on tallennettu</string>
+    <string name="label_bad_key">%1$s-API-avain on virheellinen</string>
+    <string name="label_failed">Etikettiä ei voitu lukea: %1$s</string>
+    <string name="label_no_key">Lisää ensin Gemini- tai Claude-avain asetuksiin</string>
+    <string name="label_nothing">Kuvasta ei löytynyt oluen tietoja</string>
+    <string name="label_offer_text">Viivakoodia %1$s ei löytynyt. Otetaanko kuva etiketistä, jotta %2$s täyttää tiedot?</string>
+    <string name="label_offer_title">Ei Open Food Factsissa</string>
+    <string name="label_quota">%1$s-kiintiö on käytetty. Yritä myöhemmin uudelleen.</string>
     <string name="list_empty">Ei vielä oluita.\n\nTuo kokoelmasi Beer Librarysta ylhäällä olevasta ⋮-valikosta tai napauta ”Lisää olut”.</string>
     <string name="list_no_match">Mikään kokoelmasi olut ei vastaa hakua.</string>
     <string name="locating">Etsitään paikkoja kartalle … %1$d/%2$d</string>
@@ -175,6 +182,7 @@
     <string name="pick_date">Valitse päivämäärä</string>
     <string name="rating">Arvosana</string>
     <string name="rating_stars">%1$s tähteä</string>
+    <string name="read_label">Lue etiketti</string>
     <string name="remove_photo">Poista kuva</string>
     <string name="reset">Nollaa</string>
     <string name="save">Tallenna</string>
@@ -203,6 +211,7 @@
     <string name="sync_turned_off">Varmuuskopio ja synkronointi poistettu käytöstä</string>
     <string name="synced_changes">Synkronoitu: %1$s</string>
     <string name="synced_status">Synkronoitu %1$s (%2$s)</string>
+    <string name="take_photo">Ota kuva</string>
     <string name="tasted_on">maistettu %1$s</string>
     <string name="theme_dark">Tumma</string>
     <string name="theme_light">Vaalea</string>
@@ -221,6 +230,8 @@
     <string name="use_existing_file">Käytä olemassa olevaa tiedostoa</string>
     <string name="use_my_location">Käytä sijaintiani</string>
     <string name="version">Versio %1$s</string>
+    <string name="vision_text" formatted="false">Hop Diary voi lukea kuvan etiketistä ja täyttää nimen, panimon, tyylin, alkoholin %, IBU:n ja koon. Valitse palvelu ja lisää oma API-avaimesi. Kuva lähetetään valitulle palvelulle (Google tai Anthropic). Geminillä on ilmainen kiintiö, Claude maksaa käytön mukaan. Avain tallennetaan vain puhelimeen.</string>
+    <string name="vision_title">Etikettien luku</string>
     <string name="wishlist">Toivelista</string>
     <string name="wishlist_empty">Toivelistasi on tyhjä.\n\nLisää oluita, joita haluat maistaa. Kun olet maistanut yhden, avaa se ja napauta ”Maistettu!” siirtääksesi sen kokoelmaan.</string>
     <string name="without_location">%1$s ilman paikkaa</string>

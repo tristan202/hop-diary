@@ -69,6 +69,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private const val NEW = 0L
+private const val SCAN = -1L
 // the defaults enableEdgeToEdge uses behind 3-button navigation
 private val LIGHT_SCRIM = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
 private val DARK_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
@@ -82,7 +83,8 @@ private fun App(vm: BeerViewModel) {
     val wishlist by vm.wishlist.collectAsStateWithLifecycle()
     val wishCount by vm.wishCount.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    var editingId by rememberSaveable { mutableStateOf<Long?>(null) } // NEW = new beer
+    var editingId by rememberSaveable { mutableStateOf<Long?>(null) } // NEW = new beer, SCAN = new beer, scanning first
+    var prefill by remember { mutableStateOf<Beer?>(null) } // a new beer filled in from Catalog.beer
     var settings by rememberSaveable { mutableStateOf(false) }
     var statsOpen by rememberSaveable { mutableStateOf(false) }
     var mapOpen by rememberSaveable { mutableStateOf(false) }
@@ -103,20 +105,22 @@ private fun App(vm: BeerViewModel) {
     val id = editingId
     val editing: Beer? = when {
         id == null -> null
-        id == NEW -> if (wishlist) Beer(wish = true) else Beer(date = LocalDate.now().toString())
+        id == NEW || id == SCAN -> (prefill ?: Beer()).let { if (wishlist) it.copy(wish = true) else it.copy(date = LocalDate.now().toString()) }
         else -> vm.beer(id)
     }
     // a beer opened from the map returns to the map, so editing comes first
-    if (editing != null) key(editing.id) { // fresh form state when jumping between beers
+    if (editing != null) key(editing.id, id) { // fresh form state when jumping between beers
+        fun close() { editingId = null; prefill = null }
         EditScreen(
+            startScan = id == SCAN,
             original = editing,
             imageFile = vm.library::imageFile,
             addPhoto = vm.library::addPhoto,
             byBarcode = vm::byBarcode,
-            onOpenOther = { other, draft -> vm.library.deleteImages(draft.images - editing.images.toSet()); editingId = other.id },
-            onSave = { vm.save(it, editing.takeIf { it.id != NEW }); editingId = null },
-            onCancel = { draft -> vm.library.deleteImages(draft.images - editing.images.toSet()); editingId = null },
-            onDelete = { vm.delete(editing); editingId = null },
+            onOpenOther = { other, draft -> vm.library.deleteImages(draft.images - editing.images.toSet()); prefill = null; editingId = other.id },
+            onSave = { vm.save(it, editing.takeIf { it.id != NEW }); close() },
+            onCancel = { draft -> vm.library.deleteImages(draft.images - editing.images.toSet()); close() },
+            onDelete = { vm.delete(editing); close() },
         )
     } else if (mapOpen) {
         val all by vm.tasted.collectAsStateWithLifecycle()
@@ -155,6 +159,11 @@ private fun App(vm: BeerViewModel) {
             snackbar = snackbar,
             onOpen = { editingId = it.id },
             onAdd = { editingId = NEW },
+            onScan = { editingId = SCAN },
+            onAddFrom = { h ->
+                prefill = Beer(name = h.name, brewery = h.brewer, style = h.style, abv = h.abv, ibu = h.ibu, notes = h.description)
+                editingId = NEW
+            },
             onImportFolder = { pickFolder.launch(null) },
             onImportFile = { pickFile.launch(arrayOf("application/zip", "text/xml", "application/xml", "application/octet-stream")) },
             onExport = { saveFile.launch("hopdiary-${LocalDate.now()}.zip") },

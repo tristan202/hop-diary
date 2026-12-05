@@ -141,6 +141,13 @@
     <string name="key_deleted">Key deleted</string>
     <string name="key_is_saved">Key saved</string>
     <string name="key_saved">The key has been saved</string>
+    <string name="label_bad_key">The %1$s API key is invalid</string>
+    <string name="label_failed">Could not read the label: %1$s</string>
+    <string name="label_no_key">Add a Gemini or Claude key in Settings first</string>
+    <string name="label_nothing">No beer details found on the photo</string>
+    <string name="label_offer_text">Barcode %1$s wasn\'t found. Take a photo of the label and let %2$s fill in the details?</string>
+    <string name="label_offer_title">Not in Open Food Facts</string>
+    <string name="label_quota">The %1$s quota is used up. Try again later.</string>
     <string name="list_empty">No beers yet.\n\nImport your collection from Beer Library via ⋮ at the top, or tap \"Add beer\".</string>
     <string name="list_no_match">No beers in your collection match the search.</string>
     <string name="locating">Finding places on the map … %1$d of %2$d</string>
@@ -176,6 +183,7 @@
     <string name="pick_date">Choose date</string>
     <string name="rating">Rating</string>
     <string name="rating_stars">%1$s stars</string>
+    <string name="read_label">Read label</string>
     <string name="remove_photo">Remove photo</string>
     <string name="reset">Reset</string>
     <string name="save">Save</string>
@@ -204,6 +212,7 @@
     <string name="sync_turned_off">Backup and sync turned off</string>
     <string name="synced_changes">Synced: %1$s</string>
     <string name="synced_status">Synced %1$s (%2$s)</string>
+    <string name="take_photo">Take photo</string>
     <string name="tasted_on">tasted %1$s</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_light">Light</string>
@@ -222,6 +231,8 @@
     <string name="use_existing_file">Use existing file</string>
     <string name="use_my_location">Use my location</string>
     <string name="version">Version %1$s</string>
+    <string name="vision_text" formatted="false">Hop Diary can read a photo of the label and fill in name, brewery, style, alcohol %, IBU and size. Choose a service and add your own API key. The photo is sent to the chosen service (Google or Anthropic). Gemini has a free quota; Claude is paid per use. The key is only stored on the phone.</string>
+    <string name="vision_title">Label reading</string>
     <string name="wishlist">Wishlist</string>
     <string name="wishlist_empty">Your wishlist is empty.\n\nAdd beers you want to try. When you have tasted one, open it and tap \"Tasted it!\" to move it to your collection.</string>
     <string name="without_location">%1$s without a location</string>

@@ -48,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import dk.hopdiary.data.CatalogBeer
+import dk.hopdiary.data.Vision
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -109,6 +110,9 @@ fun SettingsScreen(
             }
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            VisionSettings()
+
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
             Text(stringResource(R.string.backup_sync), style = MaterialTheme.typography.titleMedium)
             Text(
                 stringResource(R.string.backup_text),
@@ -128,5 +132,36 @@ fun SettingsScreen(
                 TextButton(onBackupOff) { Text(stringResource(R.string.turn_off)) }
             }
         }
+    }
+}
+
+@Composable
+private fun VisionSettings() {
+    val ctx = LocalContext.current
+    var provider by remember { mutableStateOf(Vision.provider(ctx)) }
+    var saved by remember(provider) { mutableStateOf(Vision.key(ctx, provider)) }
+    var key by remember(provider) { mutableStateOf(saved) }
+    fun save(v: String) {
+        Vision.setKey(ctx, provider, v); saved = v.trim(); key = saved
+        Toast.makeText(ctx, ctx.getString(if (saved.isEmpty()) R.string.key_deleted else R.string.key_saved), Toast.LENGTH_SHORT).show()
+    }
+    Text(stringResource(R.string.vision_title), style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.vision_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        Vision.Provider.entries.forEachIndexed { i, p ->
+            SegmentedButton(provider == p, { provider = p; Vision.setProvider(ctx, p) }, SegmentedButtonDefaults.itemShape(i, Vision.Provider.entries.size)) {
+                Text(p.label)
+            }
+        }
+    }
+    OutlinedTextField(
+        key, { key = it }, label = { Text("${provider.label} – ${stringResource(R.string.api_key)}") }, singleLine = true,
+        leadingIcon = { Icon(Icons.Filled.Key, null) }, modifier = Modifier.fillMaxWidth(),
+        supportingText = { Text(stringResource(if (saved.isEmpty()) R.string.no_key_saved else R.string.key_is_saved)) },
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button({ save(key) }, enabled = key.isNotBlank() && key.trim() != saved) { Text(stringResource(R.string.save)) }
+        if (saved.isNotEmpty()) OutlinedButton({ save("") }) { Text(stringResource(R.string.delete_key)) }
+        TextButton({ runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(provider.keyUrl))) } }) { Text(stringResource(R.string.get_key)) }
     }
 }

@@ -140,6 +140,13 @@
     <string name="key_deleted">Nøkkelen er slettet</string>
     <string name="key_is_saved">Nøkkel lagret</string>
     <string name="key_saved">Nøkkelen er lagret</string>
+    <string name="label_bad_key">%1$s-nøkkelen er ugyldig</string>
+    <string name="label_failed">Kunne ikke lese etiketten: %1$s</string>
+    <string name="label_no_key">Legg først til en Gemini- eller Claude-nøkkel i Innstillinger</string>
+    <string name="label_nothing">Fant ingen opplysninger om ølet på bildet</string>
+    <string name="label_offer_text">Strekkode %1$s ble ikke funnet. Vil du ta bilde av etiketten og la %2$s fylle ut resten?</string>
+    <string name="label_offer_title">Ikke i Open Food Facts</string>
+    <string name="label_quota">%1$s-kvoten er brukt opp. Prøv igjen senere.</string>
     <string name="list_empty">Ingen øl ennå.\n\nImporter samlingen din fra Beer Library via ⋮ øverst, eller trykk «Legg til øl».</string>
     <string name="list_no_match">Ingen øl i samlingen din passer til søket.</string>
     <string name="locating">Finner steder på kartet … %1$d av %2$d</string>
@@ -175,6 +182,7 @@
     <string name="pick_date">Velg dato</string>
     <string name="rating">Vurdering</string>
     <string name="rating_stars">%1$s stjerner</string>
+    <string name="read_label">Les etikett</string>
     <string name="remove_photo">Fjern bilde</string>
     <string name="reset">Nullstill</string>
     <string name="save">Lagre</string>
@@ -203,6 +211,7 @@
     <string name="sync_turned_off">Sikkerhetskopi og synkronisering er slått av</string>
     <string name="synced_changes">Synkronisert: %1$s</string>
     <string name="synced_status">Synkronisert %1$s (%2$s)</string>
+    <string name="take_photo">Ta bilde</string>
     <string name="tasted_on">smakt %1$s</string>
     <string name="theme_dark">Mørkt</string>
     <string name="theme_light">Lyst</string>
@@ -221,6 +230,8 @@
     <string name="use_existing_file">Bruk eksisterende fil</string>
     <string name="use_my_location">Bruk posisjonen min</string>
     <string name="version">Versjon %1$s</string>
+    <string name="vision_text" formatted="false">Hop Diary kan lese et bilde av etiketten og fylle ut navn, bryggeri, stil, alkohol %, IBU og størrelse. Velg en tjeneste og legg til din egen API-nøkkel. Bildet sendes til den valgte tjenesten (Google eller Anthropic). Gemini har en gratis kvote, Claude betales per bruk. Nøkkelen lagres bare på telefonen.</string>
+    <string name="vision_title">Lesing av etiketter</string>
     <string name="wishlist">Ønskeliste</string>
     <string name="wishlist_empty">Ønskelisten din er tom.\n\nLegg til øl du vil smake. Når du har smakt en, åpner du den og trykker «Smakt!» for å flytte den til samlingen.</string>
     <string name="without_location">%1$s uten sted</string>

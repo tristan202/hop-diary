@@ -140,6 +140,13 @@
     <string name="key_deleted">Klucz usunięty</string>
     <string name="key_is_saved">Klucz zapisany</string>
     <string name="key_saved">Klucz został zapisany</string>
+    <string name="label_bad_key">Klucz API %1$s jest nieprawidłowy</string>
+    <string name="label_failed">Nie udało się odczytać etykiety: %1$s</string>
+    <string name="label_no_key">Najpierw dodaj klucz Gemini lub Claude w Ustawieniach</string>
+    <string name="label_nothing">Nie znaleziono danych piwa na zdjęciu</string>
+    <string name="label_offer_text">Nie znaleziono kodu kreskowego %1$s. Zrobić zdjęcie etykiety, aby %2$s uzupełnił dane?</string>
+    <string name="label_offer_title">Brak w Open Food Facts</string>
+    <string name="label_quota">Limit %1$s został wyczerpany. Spróbuj później.</string>
     <string name="list_empty">Brak piw.\n\nZaimportuj kolekcję z Beer Library przez ⋮ u góry albo dotknij „Dodaj piwo”.</string>
     <string name="list_no_match">Żadne piwo w twojej kolekcji nie pasuje do wyszukiwania.</string>
     <string name="locating">Szukanie miejsc na mapie… %1$d z %2$d</string>
@@ -175,6 +182,7 @@
     <string name="pick_date">Wybierz datę</string>
     <string name="rating">Ocena</string>
     <string name="rating_stars">%1$s gwiazdek</string>
+    <string name="read_label">Odczytaj etykietę</string>
     <string name="remove_photo">Usuń zdjęcie</string>
     <string name="reset">Resetuj</string>
     <string name="save">Zapisz</string>
@@ -203,6 +211,7 @@
     <string name="sync_turned_off">Kopia zapasowa i synchronizacja wyłączone</string>
     <string name="synced_changes">Zsynchronizowano: %1$s</string>
     <string name="synced_status">Zsynchronizowano %1$s (%2$s)</string>
+    <string name="take_photo">Zrób zdjęcie</string>
     <string name="tasted_on">spróbowane %1$s</string>
     <string name="theme_dark">Ciemny</string>
     <string name="theme_light">Jasny</string>
@@ -221,6 +230,8 @@
     <string name="use_existing_file">Użyj istniejącego pliku</string>
     <string name="use_my_location">Użyj mojej lokalizacji</string>
     <string name="version">Wersja %1$s</string>
+    <string name="vision_text" formatted="false">Hop Diary może odczytać zdjęcie etykiety i uzupełnić nazwę, browar, styl, alkohol %, IBU i pojemność. Wybierz usługę i dodaj własny klucz API. Zdjęcie jest wysyłane do wybranej usługi (Google lub Anthropic). Gemini ma darmowy limit, Claude jest płatny za użycie. Klucz jest przechowywany tylko w telefonie.</string>
+    <string name="vision_title">Odczyt etykiet</string>
     <string name="wishlist">Do spróbowania</string>
     <string name="wishlist_empty">Twoja lista jest pusta.\n\nDodaj piwa, których chcesz spróbować. Gdy już spróbujesz, otwórz piwo i dotknij „Spróbowane!”, aby przenieść je do kolekcji.</string>
     <string name="without_location">%1$s bez miejsca</string>

@@ -12,7 +12,7 @@ LANGS = ['de', 'sv', 'nb', 'fi', 'nl', 'fr', 'es', 'it', 'pl']
 tables = {'en': {k: v[0] for k, v in base.items()}, 'da': {k: v[1] for k, v in base.items()}}
 for l in LANGS:
     tables[l] = load('t_' + l).T
-for extra in ('t_wish', 't_about', 't_theme'): # newer strings, kept one file per feature with all languages side by side
+for extra in ('t_wish', 't_about', 't_theme', 't_add'): # newer strings, kept one file per feature with all languages side by side
     m = load(extra)
     for k, v in m.W.items():
         for l in tables: tables[l][k] = v[l]

@@ -7,3 +7,4 @@ keystore.properties
 *.jks
 .kotlin/
 *.apk
+__pycache__/

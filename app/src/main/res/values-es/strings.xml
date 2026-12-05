@@ -140,6 +140,13 @@
     <string name="key_deleted">Clave eliminada</string>
     <string name="key_is_saved">Clave guardada</string>
     <string name="key_saved">La clave se ha guardado</string>
+    <string name="label_bad_key">La clave API de %1$s no es válida</string>
+    <string name="label_failed">No se pudo leer la etiqueta: %1$s</string>
+    <string name="label_no_key">Añade primero una clave de Gemini o Claude en Ajustes</string>
+    <string name="label_nothing">No se encontraron datos de la cerveza en la foto</string>
+    <string name="label_offer_text">No se encontró el código de barras %1$s. ¿Hacer una foto de la etiqueta y dejar que %2$s rellene los datos?</string>
+    <string name="label_offer_title">No está en Open Food Facts</string>
+    <string name="label_quota">Se ha agotado la cuota de %1$s. Inténtalo más tarde.</string>
     <string name="list_empty">Aún no hay cervezas.\n\nImporta tu colección de Beer Library desde ⋮ arriba, o toca «Añadir cerveza».</string>
     <string name="list_no_match">Ninguna cerveza de tu colección coincide con la búsqueda.</string>
     <string name="locating">Buscando lugares en el mapa… %1$d de %2$d</string>
@@ -175,6 +182,7 @@
     <string name="pick_date">Elegir fecha</string>
     <string name="rating">Valoración</string>
     <string name="rating_stars">%1$s estrellas</string>
+    <string name="read_label">Leer etiqueta</string>
     <string name="remove_photo">Quitar foto</string>
     <string name="reset">Restablecer</string>
     <string name="save">Guardar</string>
@@ -203,6 +211,7 @@
     <string name="sync_turned_off">Copia de seguridad y sincronización desactivadas</string>
     <string name="synced_changes">Sincronizado: %1$s</string>
     <string name="synced_status">Sincronizado %1$s (%2$s)</string>
+    <string name="take_photo">Hacer foto</string>
     <string name="tasted_on">probada el %1$s</string>
     <string name="theme_dark">Oscuro</string>
     <string name="theme_light">Claro</string>
@@ -221,6 +230,8 @@
     <string name="use_existing_file">Usar archivo existente</string>
     <string name="use_my_location">Usar mi ubicación</string>
     <string name="version">Versión %1$s</string>
+    <string name="vision_text" formatted="false">Hop Diary puede leer una foto de la etiqueta y rellenar nombre, cervecera, estilo, alcohol %, IBU y tamaño. Elige un servicio y añade tu propia clave API. La foto se envía al servicio elegido (Google o Anthropic). Gemini tiene una cuota gratuita; Claude se paga por uso. La clave solo se guarda en el teléfono.</string>
+    <string name="vision_title">Lectura de etiquetas</string>
     <string name="wishlist">Deseos</string>
     <string name="wishlist_empty">Tu lista de deseos está vacía.\n\nAñade cervezas que quieras probar. Cuando hayas probado una, ábrela y toca «¡Probada!» para pasarla a tu colección.</string>
     <string name="without_location">%1$s sin lugar</string>

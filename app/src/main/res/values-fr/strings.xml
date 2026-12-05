@@ -140,6 +140,13 @@
     <string name="key_deleted">Clé supprimée</string>
     <string name="key_is_saved">Clé enregistrée</string>
     <string name="key_saved">La clé a été enregistrée</string>
+    <string name="label_bad_key">La clé API %1$s n\'est pas valide</string>
+    <string name="label_failed">Impossible de lire l\'étiquette : %1$s</string>
+    <string name="label_no_key">Ajoutez d\'abord une clé Gemini ou Claude dans les Paramètres</string>
+    <string name="label_nothing">Aucune information sur la bière trouvée sur la photo</string>
+    <string name="label_offer_text">Le code-barres %1$s est introuvable. Photographier l\'étiquette et laisser %2$s remplir les informations ?</string>
+    <string name="label_offer_title">Absent d\'Open Food Facts</string>
+    <string name="label_quota">Le quota %1$s est épuisé. Réessayez plus tard.</string>
     <string name="list_empty">Aucune bière pour l\'instant.\n\nImportez votre collection depuis Beer Library via ⋮ en haut, ou appuyez sur « Ajouter une bière ».</string>
     <string name="list_no_match">Aucune bière de votre collection ne correspond à la recherche.</string>
     <string name="locating">Recherche des lieux sur la carte… %1$d sur %2$d</string>
@@ -175,6 +182,7 @@
     <string name="pick_date">Choisir la date</string>
     <string name="rating">Note</string>
     <string name="rating_stars">%1$s étoiles</string>
+    <string name="read_label">Lire l\'étiquette</string>
     <string name="remove_photo">Retirer la photo</string>
     <string name="reset">Réinitialiser</string>
     <string name="save">Enregistrer</string>
@@ -203,6 +211,7 @@
     <string name="sync_turned_off">Sauvegarde et synchronisation désactivées</string>
     <string name="synced_changes">Synchronisé : %1$s</string>
     <string name="synced_status">Synchronisé %1$s (%2$s)</string>
+    <string name="take_photo">Prendre une photo</string>
     <string name="tasted_on">goûtée le %1$s</string>
     <string name="theme_dark">Sombre</string>
     <string name="theme_light">Clair</string>
@@ -221,6 +230,8 @@
     <string name="use_existing_file">Utiliser un fichier existant</string>
     <string name="use_my_location">Utiliser ma position</string>
     <string name="version">Version %1$s</string>
+    <string name="vision_text" formatted="false">Hop Diary peut lire une photo de l\'étiquette et remplir le nom, la brasserie, le style, l\'alcool %, l\'IBU et la contenance. Choisissez un service et ajoutez votre propre clé API. La photo est envoyée au service choisi (Google ou Anthropic). Gemini a un quota gratuit, Claude est payant à l\'usage. La clé est enregistrée uniquement sur le téléphone.</string>
+    <string name="vision_title">Lecture des étiquettes</string>
     <string name="wishlist">Envies</string>
     <string name="wishlist_empty">Votre liste d\'envies est vide.\n\nAjoutez les bières que vous voulez goûter. Quand vous en avez goûté une, ouvrez-la et appuyez sur « Goûtée ! » pour la mettre dans votre collection.</string>
     <string name="without_location">%1$s sans lieu</string>

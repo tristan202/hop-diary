@@ -11,6 +11,12 @@ import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import dk.hopdiary.data.OpenFoodFacts
+import dk.hopdiary.data.Vision
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.FilledTonalButton
 import dk.hopdiary.data.Places
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -81,7 +87,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun EditScreen(
     original: Beer,
@@ -92,6 +98,7 @@ fun EditScreen(
     onSave: (Beer) -> Unit,
     onCancel: (Beer) -> Unit, // gets the draft so photos taken during editing can be cleaned up
     onDelete: () -> Unit,
+    startScan: Boolean = false, // opened from the list's scan button: scan right away
 ) {
     var b by remember { mutableStateOf(original) }
     val nums = remember {
@@ -115,8 +122,39 @@ fun EditScreen(
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(4)) { addUris(it) }
 
     var lookingUp by remember { mutableStateOf(false) }
-    var typeCode by remember { mutableStateOf<String?>(null) } // non-null: manual barcode dialog, holds the reason
     fun toast(msg: String) = Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
+    // label photo -> vision model -> fields; the photo is kept as the beer's picture when there's room
+    val labelCamera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        if (!ok) return@rememberLauncherForActivityResult
+        val provider = Vision.provider(ctx)
+        scope.launch {
+            lookingUp = true
+            runCatching {
+                val name = addPhoto(cameraUri)
+                val jpeg = imageFile(name).readBytes()
+                if (b.images.size < 4) b = b.copy(images = b.images + name) else imageFile(name).delete()
+                Vision.readLabel(provider, Vision.key(ctx, provider), jpeg)
+            }.onFailure {
+                toast(when (it) {
+                    is Vision.BadKey -> ctx.getString(R.string.label_bad_key, provider.label)
+                    is Vision.Quota -> ctx.getString(R.string.label_quota, provider.label)
+                    else -> ctx.getString(R.string.label_failed, it.message ?: it.javaClass.simpleName)
+                })
+            }.onSuccess { l ->
+                if (l == Vision.Label()) return@onSuccess toast(ctx.getString(R.string.label_nothing))
+                b = b.copy(name = l.name.ifBlank { b.name }, brewery = l.brewery.ifBlank { b.brewery }, style = l.style.ifBlank { b.style },
+                    country = l.country.ifBlank { b.country }, bottleSize = l.size.ifBlank { b.bottleSize })
+                l.abv?.let { nums["abv"] = fmt(it) }
+                l.ibu?.let { nums["ibu"] = fmt(it) }
+            }
+            lookingUp = false
+        }
+    }
+    fun readLabel() =
+        if (Vision.key(ctx, Vision.provider(ctx)).isBlank()) toast(ctx.getString(R.string.label_no_key)) else labelCamera.launch(cameraUri)
+    var offerLabel by remember { mutableStateOf<String?>(null) } // barcode not found: offer to read the label instead
+
+    var typeCode by remember { mutableStateOf<String?>(null) } // non-null: manual barcode dialog, holds the reason
     var duplicate by remember { mutableStateOf<Pair<Beer, String>?>(null) }
     fun lookup(code: String, checkDuplicate: Boolean = true) = scope.launch {
         if (checkDuplicate) byBarcode(code)?.takeIf { it.id != original.id }?.let { duplicate = it to code; return@launch }
@@ -125,7 +163,8 @@ fun EditScreen(
         runCatching { OpenFoodFacts.lookup(code) }
             .onFailure { toast(ctx.getString(R.string.lookup_failed, it.message ?: it.javaClass.simpleName)) }
             .onSuccess { p ->
-                if (p == null) return@onSuccess toast(ctx.getString(R.string.barcode_not_found, code))
+                if (p == null) return@onSuccess if (Vision.key(ctx, Vision.provider(ctx)).isNotBlank()) offerLabel = code
+                    else toast(ctx.getString(R.string.barcode_not_found, code))
                 b = b.copy(name = p.name.ifBlank { b.name }, brewery = p.brand.ifBlank { b.brewery }, bottleSize = p.quantity.ifBlank { b.bottleSize })
                 p.abv?.let { nums["abv"] = fmt(it) }
                 if (p.imageUrl.isNotBlank() && b.images.size < 4) runCatching {
@@ -136,7 +175,7 @@ fun EditScreen(
             }
         lookingUp = false
     }
-    fun scan() = GmsBarcodeScanning.getClient(
+    fun scan(closeOnCancel: Boolean = false) = GmsBarcodeScanning.getClient(
         ctx,
         GmsBarcodeScannerOptions.Builder()
             .setBarcodeFormats(Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8, Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E).build(),
@@ -144,6 +183,8 @@ fun EditScreen(
         .addOnSuccessListener { bc -> bc.rawValue?.let { lookup(it) } }
         // no Play Services, or the scanner module is still downloading: let the user type the digits instead
         .addOnFailureListener { typeCode = ctx.getString(R.string.scanner_not_ready) }
+        .addOnCanceledListener { if (closeOnCancel) onCancel(b) }
+    LaunchedEffect(Unit) { if (startScan) scan(closeOnCancel = true) }
 
     var locating by remember { mutableStateOf(false) }
     val locationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
@@ -206,12 +247,15 @@ fun EditScreen(
                     }
                 }
             }
-            if (b.images.size < 4) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (b.images.size < 4) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { camera.launch(cameraUri) }) {
                     Icon(Icons.Filled.PhotoCamera, null, Modifier.padding(end = 8.dp)); Text(stringResource(R.string.camera))
                 }
                 OutlinedButton(onClick = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
                     Icon(Icons.Filled.PhotoLibrary, null, Modifier.padding(end = 8.dp)); Text(stringResource(R.string.gallery))
+                }
+                FilledTonalButton({ readLabel() }) {
+                    Icon(Icons.Filled.AutoAwesome, null, Modifier.padding(end = 8.dp)); Text(stringResource(R.string.read_label))
                 }
             }
 
@@ -347,6 +391,16 @@ fun EditScreen(
             },
             confirmButton = { TextButton({ typeCode = null; lookup(code) }, enabled = code.length >= 8) { Text(stringResource(R.string.look_up)) } },
             dismissButton = { TextButton({ typeCode = null }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+    offerLabel?.let { code ->
+        AlertDialog(
+            onDismissRequest = { offerLabel = null },
+            icon = { Icon(Icons.Filled.AutoAwesome, null) },
+            title = { Text(stringResource(R.string.label_offer_title)) },
+            text = { Text(stringResource(R.string.label_offer_text, code, Vision.provider(ctx).label)) },
+            confirmButton = { TextButton({ offerLabel = null; readLabel() }) { Text(stringResource(R.string.take_photo)) } },
+            dismissButton = { TextButton({ offerLabel = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
     if (sharing) ShareDialog(draft(), imageFile) { sharing = false }

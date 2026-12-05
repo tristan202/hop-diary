@@ -26,15 +26,26 @@ Det sker gennem Androids egen filvælger, så appen behøver ikke Google-login e
 - **Åbn i browseren.** Søgningen på Untappd, BeerAdvocate, Catalog.beer og Google med bryggeri og navn udfyldt.
   Untappds API kræver godkendte app-nøgler, og BeerAdvocate har intet offentligt API.
 
-Fra listen giver "Søg online" kun browser-delen.
+Søger du i listen, er der en knap "Søg online efter …" under resultaterne. Når du trykker på et Catalog.beer-resultat dér, åbnes en ny øl med felterne udfyldt.
 
 ## Scan stregkode
 
-Stregkodeknappen øverst på redigeringsskærmen scanner EAN/UPC med Googles kodescanner. Den kræver Google Play-tjenester, men appen behøver ikke kameratilladelse.
+Scan-knappen over "Tilføj øl" på forsiden åbner en ny øl og starter scanneren med det samme. Stregkodeknappen øverst på redigeringsskærmen scanner EAN/UPC med Googles kodescanner. Den kræver Google Play-tjenester, men appen behøver ikke kameratilladelse.
 Koden slås op i [Open Food Facts](https://world.openfoodfacts.org), som er gratis og ikke kræver nøgle. Navn, bryggeri, alkohol %, størrelse og forsidebillede bliver udfyldt.
 Første gang henter Google Play scanner-modulet. Hvis scanneren ikke er klar, eller telefonen ikke har Google Play, kan du skrive cifrene ind i stedet.
 Stregkoden gemmes på øllen og kommer med i backuppen. Scanner du en øl, du allerede har, advarer appen og tilbyder at åbne den eksisterende, og du kan også søge på stregkoden i listen.
-Open Food Facts mangler mange øl. Hvis en øl ikke findes, så prøv 🌐-søgningen på navnet.
+Open Food Facts mangler mange øl. Hvis en øl ikke findes, så prøv 🌐-søgningen på navnet eller **Læs etiket**.
+
+## Læs etiket
+
+**Læs etiket** på redigeringsskærmen tager et billede af etiketten og lader en AI-model udfylde navn, bryggeri, stil, land, alkohol %, IBU og størrelse. Billedet gemmes også på øllen. Felter, som modellen ikke kan se, bliver ikke rørt.
+Finder scanneren ikke stregkoden i Open Food Facts, tilbyder appen selv at læse etiketten.
+Vælg tjeneste under **⋮ → Indstillinger → Læsning af etiketter**, og indsæt din egen API-nøgle:
+
+- **Gemini** (Google, `gemini-flash-latest`): nøgle fra [Google AI Studio](https://aistudio.google.com/apikey). Har en gratis kvote.
+- **Claude** (Anthropic, `claude-opus-5-5`): nøgle fra [Claude Console](https://platform.claude.com/settings/keys). Betales pr. brug.
+
+Billedet sendes direkte fra telefonen til den valgte tjeneste. Nøglerne gemmes kun på telefonen.
 
 ## Synkronisering mellem flere telefoner
 

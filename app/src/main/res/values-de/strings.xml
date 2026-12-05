@@ -140,6 +140,13 @@
     <string name="key_deleted">Schlüssel gelöscht</string>
     <string name="key_is_saved">Schlüssel gespeichert</string>
     <string name="key_saved">Der Schlüssel wurde gespeichert</string>
+    <string name="label_bad_key">Der %1$s-API-Schlüssel ist ungültig</string>
+    <string name="label_failed">Etikett konnte nicht gelesen werden: %1$s</string>
+    <string name="label_no_key">Füge zuerst in den Einstellungen einen Gemini- oder Claude-Schlüssel hinzu</string>
+    <string name="label_nothing">Keine Angaben zum Bier auf dem Foto gefunden</string>
+    <string name="label_offer_text">Barcode %1$s wurde nicht gefunden. Ein Foto vom Etikett machen und %2$s die Angaben ausfüllen lassen?</string>
+    <string name="label_offer_title">Nicht in Open Food Facts</string>
+    <string name="label_quota">Das %1$s-Kontingent ist aufgebraucht. Versuche es später erneut.</string>
     <string name="list_empty">Noch keine Biere.\n\nImportiere deine Sammlung aus Beer Library über ⋮ oben, oder tippe auf „Bier hinzufügen“.</string>
     <string name="list_no_match">Kein Bier in deiner Sammlung passt zur Suche.</string>
     <string name="locating">Orte auf der Karte werden gesucht … %1$d von %2$d</string>
@@ -175,6 +182,7 @@
     <string name="pick_date">Datum wählen</string>
     <string name="rating">Bewertung</string>
     <string name="rating_stars">%1$s Sterne</string>
+    <string name="read_label">Etikett lesen</string>
     <string name="remove_photo">Foto entfernen</string>
     <string name="reset">Zurücksetzen</string>
     <string name="save">Speichern</string>
@@ -203,6 +211,7 @@
     <string name="sync_turned_off">Sicherung und Synchronisierung ausgeschaltet</string>
     <string name="synced_changes">Synchronisiert: %1$s</string>
     <string name="synced_status">Synchronisiert %1$s (%2$s)</string>
+    <string name="take_photo">Foto aufnehmen</string>
     <string name="tasted_on">probiert am %1$s</string>
     <string name="theme_dark">Dunkel</string>
     <string name="theme_light">Hell</string>
@@ -221,6 +230,8 @@
     <string name="use_existing_file">Vorhandene Datei verwenden</string>
     <string name="use_my_location">Meinen Standort verwenden</string>
     <string name="version">Version %1$s</string>
+    <string name="vision_text" formatted="false">Hop Diary kann ein Foto des Etiketts lesen und Name, Brauerei, Stil, Alkohol %, IBU und Größe ausfüllen. Wähle einen Dienst und füge deinen eigenen API-Schlüssel hinzu. Das Foto wird an den gewählten Dienst gesendet (Google oder Anthropic). Gemini hat ein kostenloses Kontingent, Claude wird pro Nutzung bezahlt. Der Schlüssel wird nur auf dem Telefon gespeichert.</string>
+    <string name="vision_title">Etiketten lesen</string>
     <string name="wishlist">Wunschliste</string>
     <string name="wishlist_empty">Deine Wunschliste ist leer.\n\nFüge Biere hinzu, die du probieren möchtest. Wenn du eines probiert hast, öffne es und tippe auf „Probiert!“, um es in die Sammlung zu verschieben.</string>
     <string name="without_location">%1$s ohne Ort</string>

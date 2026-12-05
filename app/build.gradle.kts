@@ -16,8 +16,8 @@ android {
         applicationId = "dk.hopdiary"
         minSdk = 28 // ImageDecoder (applies EXIF rotation to camera photos)
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.2" // the GitHub release tag is v<versionName>; the in-app updater compares them
+        versionCode = 4
+        versionName = "1.3" // the GitHub release tag is v<versionName>; the in-app updater compares them
     }
 
     // keystore.properties + the .jks live in the project root and are not in git; keep them, or updates won't install

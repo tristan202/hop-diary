@@ -18,6 +18,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.TextButton
+import dk.hopdiary.data.CatalogBeer
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.EmojiEvents
@@ -86,6 +90,8 @@ fun ListScreen(
     snackbar: SnackbarHostState,
     onOpen: (Beer) -> Unit,
     onAdd: () -> Unit,
+    onScan: () -> Unit,
+    onAddFrom: (CatalogBeer.Hit) -> Unit, // a Catalog.beer result picked from the online search
     onImportFolder: () -> Unit,
     onImportFile: () -> Unit,
     onExport: () -> Unit,
@@ -100,7 +106,7 @@ fun ListScreen(
     var sortMenu by remember { mutableStateOf(false) }
     var moreMenu by remember { mutableStateOf(false) }
     var searchOnline by remember { mutableStateOf(false) }
-    if (searchOnline) OnlineSearchSheet(query) { searchOnline = false }
+    if (searchOnline) OnlineSearchSheet(query.trim(), onPick = onAddFrom) { searchOnline = false }
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         topBar = {
@@ -144,7 +150,10 @@ fun ListScreen(
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = onAdd, icon = { Icon(Icons.Filled.Add, null) }, text = { Text(stringResource(if (wishlist) R.string.add_wish else R.string.add_beer)) })
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                SmallFloatingActionButton(onScan) { Icon(Icons.Filled.QrCodeScanner, stringResource(R.string.scan_barcode)) }
+                ExtendedFloatingActionButton(onClick = onAdd, icon = { Icon(Icons.Filled.Add, null) }, text = { Text(stringResource(if (wishlist) R.string.add_wish else R.string.add_beer)) })
+            }
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { pad ->
@@ -198,10 +207,15 @@ fun ListScreen(
                     }
                 }
                 else -> LazyColumn(
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 160.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     items(beers, key = { it.id }) { b -> BeerRow(b, imageFile) { onOpen(b) } }
+                    if (query.isNotBlank()) item {
+                        TextButton({ searchOnline = true }, Modifier.fillMaxWidth()) {
+                            Icon(Icons.Filled.TravelExplore, null, Modifier.padding(end = 8.dp)); Text(stringResource(R.string.search_online_for, query.trim()))
+                        }
+                    }
                 }
             }
         }
