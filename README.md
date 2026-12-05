@@ -129,7 +129,17 @@ Logens fælles database ligger på webhotellet under `https://sideneksistererikk
 
 Logget ind som administrator i web-appen opretter du derefter medlemmerne og samlingerne: den fælles logesamling og Lord Puddis egen.
 
-**Ny version:** kør `bash tools/web/package.sh` igen, og upload `api/` og `lib/`. Lad `config.php` og `data/` blive, hvor de er. `data/` indeholder billederne.
+**Web-appen** ligger på `https://sideneksistererikke.dk/hopdiary/`. Log ind med det brugernavn og den adgangskode, administratoren har givet dig. Den virker i alle nyere browsere, også på telefonen, og kan:
+
+- vise og rette samlingen og ønskelisten, med billeder, din egen smagning og de andres smagninger
+- vise statistik, achievements, kalender og kort, for dine egne øl eller hele samlingen
+- importere en Beer Library-backup (.zip eller `_BeersDatabase.xml`) og eksportere dine øl i samme format, så telefon-appen kan læse filen
+- skifte sprog, tema og adgangskode under Indstillinger
+- oprette og rette medlemmer og samlinger under Administration (kun administratorer)
+
+Web-appen kræver forbindelse til serveren. Alt, du gemmer, ligger straks i den fælles database.
+
+**Ny version:** kør `bash tools/web/package.sh` igen, og upload hele `build/hopdiary/` igen, undtagen `install.php`. Lad `config.php` og `data/` blive, hvor de er: `config.php` findes ikke i pakken, og `data/` indeholder billederne.
 
 ## Byg
 

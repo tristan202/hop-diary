@@ -29,4 +29,4 @@ The tests use SQLite in memory. Set `HOPDIARY_TEST_DSN` (plus `HOPDIARY_TEST_USE
 bash tools/web/package.sh
 ```
 
-This writes `build/hopdiary/`, the folder to upload. It leaves out the tests, `config.php` and stored images. Upload steps are in the main README under "Hop Diary på nettet".
+This writes `build/hopdiary/`, the folder to upload: the web app from `web/` at its root (`index.html`, `css/`, `js/`, `i18n/`, `vendor/`) and the server beside it (`api/`, `lib/`, `install.php`). It leaves out the tests, `config.php` and stored images. Upload steps are in the main README under "Hop Diary på nettet".
