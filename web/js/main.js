@@ -1,27 +1,11 @@
-import { setLanguage, pickLanguage, t } from './core/i18n.js';
+import { t } from './core/i18n.js';
+import { prefs, loadLanguage, applyTheme } from './prefs.js';
 import { createApi } from './core/api.js';
 import { createStore } from './core/store.js';
 import { h, clear } from './ui/dom.js';
 import { createShell, toast, errorText } from './ui/shell.js';
 import { loginForm } from './ui/login.js';
 import { screens } from './ui/screens.js';
-
-export const prefs = {
-  get: (k) => localStorage.getItem(`hopdiary.${k}`),
-  set: (k, v) => (v === null || v === undefined ? localStorage.removeItem(`hopdiary.${k}`) : localStorage.setItem(`hopdiary.${k}`, v)),
-};
-
-export async function loadLanguage(choice) {
-  const lang = choice && choice !== 'auto' ? choice : pickLanguage(navigator.languages);
-  const table = await (await fetch(`i18n/${lang}.json`)).json();
-  setLanguage(lang, table);
-  document.documentElement.lang = lang;
-}
-
-export function applyTheme(theme) {
-  if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
-  else delete document.documentElement.dataset.theme;
-}
 
 const root = document.getElementById('app');
 const api = createApi({ getToken: () => prefs.get('token'), onUnauthorized: () => expired() });
@@ -78,7 +62,7 @@ async function start() {
     ...(store.state.me?.is_admin ? [{ href: '#/admin', label: t('admin') }] : []),
     { href: '#', label: t('log_out'), action: logout },
   ];
-  createShell({ root, store, api, screens, menu, onCollection: openCollection });
+  createShell({ root, store, api, screens, menu, onCollection: openCollection, logout });
   await openCollection(first, false);
 }
 

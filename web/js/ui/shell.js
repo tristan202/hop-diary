@@ -25,7 +25,7 @@ export const navigate = (hash) => { location.hash = hash; };
  * The frame around every screen: top bar with menu and collection picker, and a hash router.
  * A screen is ({...ctx}, ...args) => HTMLElement; one marked live re-renders when the store changes.
  */
-export function createShell({ root, store, api, screens, menu, onCollection }) {
+export function createShell({ root, store, api, screens, menu, onCollection, logout }) {
   const title = h('h1', { class: 'grow' });
   const picker = h('select', { 'aria-label': t('collection'), style: { width: 'auto', maxWidth: '45vw' }, onchange: () => onCollection(Number(picker.value)) });
   const nav = h('nav', { 'aria-label': t('menu') });
@@ -36,7 +36,7 @@ export function createShell({ root, store, api, screens, menu, onCollection }) {
   clear(root).append(bar, body, drawer);
 
   let current = null;
-  const ctx = { store, api, navigate, toast, setTitle: (s) => { title.textContent = s; }, rerender: () => render() };
+  const ctx = { store, api, navigate, toast, logout, setTitle: (s) => { title.textContent = s; }, rerender: () => render() };
 
   function renderMenu(name) {
     clear(nav);
