@@ -60,7 +60,8 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Server collections only: the beers with average, my tasting and the others'. Null for the phone's collection. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val rows = combine(source, server.signedIn) { s, u -> (s as? Source.Server)?.id?.let { it to u!!.id } }.flatMapLatest { sel ->
+    // source and signedIn update one after the other, so either may be ahead of the other here
+    val rows = combine(source, server.signedIn) { s, u -> if (s is Source.Server && u != null) s.id to u.id else null }.flatMapLatest { sel ->
         if (sel == null) flowOf(null)
         else combine(server.dao.beers(sel.first), server.dao.tastings(sel.first), server.collections) { b, t, cols ->
             ServerView.rows(b, t, sel.second, ServerView.members(cols.firstOrNull { it.id == sel.first }))
@@ -192,7 +193,9 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun syncServerNow(manual: Boolean) {
         val s = source.value as? Source.Server ?: return
         runCatching { server.sync(s.id) }
-            .onSuccess { o -> o.rejected.map { it.reason }.distinct().forEach { _messages.send(rejectedText(it)) } }
+            .onSuccess { o ->
+                dk.hopdiary.ui.photoVersion.intValue++
+                o.rejected.map { it.reason }.distinct().forEach { _messages.send(rejectedText(it)) } }
             .onFailure { e ->
                 when {
                     e is ApiError && e.status == 401 -> _messages.send(str(R.string.session_expired))
@@ -300,6 +303,7 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
         serverStatus.value = runCatching {
             server.refreshMe()
             val rejected = server.dao.collectionsNow().flatMap { server.sync(it.id).rejected }
+            dk.hopdiary.ui.photoVersion.intValue++
             rejected.map { it.reason }.distinct().forEach { _messages.send(rejectedText(it)) }
             str(R.string.synced_ok)
         }.getOrElse(::serverError)
