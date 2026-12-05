@@ -16,6 +16,12 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import dk.hopdiary.data.server.ApiError
+import dk.hopdiary.data.server.ServerRepo
+import dk.hopdiary.data.server.ServerView
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -28,15 +34,52 @@ enum class Sort(@androidx.annotation.StringRes val label: Int) { NEWEST(R.string
 
 data class Stats(val beers: Int, val countries: Int, val tastings: Int, val avgRating: Double?)
 
+/** Which collection the app shows: the phone's own, or one of the server's. */
+sealed interface Source {
+    data object Local : Source
+    data class Server(val id: Long) : Source
+}
+
 class BeerViewModel(app: Application) : AndroidViewModel(app) {
     val library = Library(app)
+    val server = ServerRepo(app, library)
     val query = MutableStateFlow("")
     val sort = MutableStateFlow(Sort.NEWEST)
-    val all = library.dao.all().stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    private val _source = MutableStateFlow(prefs.getLong("source", -1).let { if (it < 0) Source.Local else Source.Server(it) })
+    /** The phone's collection unless signed in and a server collection is chosen. */
+    val source = combine(_source, server.signedIn) { s, u -> if (u == null) Source.Local else s }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, Source.Local)
+    fun setSource(s: Source) {
+        _source.value = s
+        prefs.edit().putLong("source", (s as? Source.Server)?.id ?: -1).apply()
+        syncServer()
+    }
+    val collections = server.collections.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** Server collections only: the beers with average, my tasting and the others'. Null for the phone's collection. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val rows = combine(source, server.signedIn) { s, u -> (s as? Source.Server)?.id?.let { it to u!!.id } }.flatMapLatest { sel ->
+        if (sel == null) flowOf(null)
+        else combine(server.dao.beers(sel.first), server.dao.tastings(sel.first), server.collections) { b, t, cols ->
+            ServerView.rows(b, t, sel.second, ServerView.members(cols.firstOrNull { it.id == sel.first }))
+        }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Every beer of the chosen collection in the list's shape (for a server collection: shared facts + my tasting). */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val all = source.flatMapLatest { s -> if (s == Source.Local) library.dao.all() else rows.map { r -> r?.map { it.beer } } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Stats, map, calendar and achievements of a server collection: my tastings, or the whole collection's. */
+    val scopeAll = MutableStateFlow(prefs.getBoolean("scope_all", false))
+    fun setScopeAll(v: Boolean) { scopeAll.value = v; prefs.edit().putBoolean("scope_all", v).apply() }
+    fun row(id: Long) = rows.value?.firstOrNull { it.beer.id == id }
     private val collator = Collator.getInstance(Locale.getDefault())
     val wishlist = MutableStateFlow(false) // which list the main screen shows
     /** Tasted beers only: what stats, map, calendar and achievements are about. */
-    val tasted = all.map { l -> l?.filter { !it.wish } }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val tasted = combine(all, rows, scopeAll) { l, r, a -> if (r != null) ServerView.tasted(r, a) else l?.filter { !it.wish } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val wishCount = all.map { l -> l.orEmpty().count { it.wish } }.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
 
     /** null until the database has loaded. */
@@ -92,7 +135,7 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Gives beers that have a place name but no coordinates a position, one lookup per distinct place. */
     fun locatePlaces() {
-        if (locateJob?.isActive == true) return
+        if (locateJob?.isActive == true || source.value != Source.Local) return // shortcut: server beers are not geocoded on the phone
         locateJob = viewModelScope.launch {
             val list = all.filterNotNull().first()
             val todo = list.filter { it.lat == null && it.place.isNotBlank() }
@@ -115,11 +158,58 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
     val backup = MutableStateFlow(library.backupInfo())
     private var changed = false // since the last automatic backup
 
-    fun save(beer: Beer, before: Beer?) = viewModelScope.launch { library.save(beer, before); changed = true }
+    fun save(beer: Beer, before: Beer?) = viewModelScope.launch {
+        when (val s = source.value) {
+            Source.Local -> { library.save(beer, before); changed = true }
+            is Source.Server -> {
+                val row = before?.let { row(it.id) }
+                // like the web app: a tasting only when there is one already, the beer is new, it is a wish, or something was filled in
+                val withTasting = row?.mine != null || row == null || beer.wish ||
+                    beer.rating > 0 || beer.notes.isNotBlank() || beer.date.isNotEmpty() || beer.place.isNotBlank()
+                server.save(s.id, row, beer, withTasting)
+                syncSoon()
+            }
+        }
+    }
     fun delete(beer: Beer) = viewModelScope.launch {
-        library.delete(beer)
-        changed = true
+        if (source.value == Source.Local) { library.delete(beer); changed = true }
+        else { server.deleteBeer(beer.uid); syncSoon() }
         _messages.send(str(R.string.beer_deleted, beer.name))
+    }
+    fun removeMine(beer: Beer) = viewModelScope.launch { server.removeMine(beer.uid); syncSoon() }
+
+    private var syncJob: kotlinx.coroutines.Job? = null
+    /** After a save: wait a moment, so several quick edits go in one push. */
+    private fun syncSoon() {
+        syncJob?.cancel()
+        syncJob = viewModelScope.launch { kotlinx.coroutines.delay(3_000); syncServerNow(manual = false) }
+    }
+
+    /** Sync the chosen server collection; [manual] also reports network errors. */
+    fun syncServer(manual: Boolean = false) { viewModelScope.launch { syncServerNow(manual) } }
+
+    private suspend fun syncServerNow(manual: Boolean) {
+        val s = source.value as? Source.Server ?: return
+        runCatching { server.sync(s.id) }
+            .onSuccess { o -> o.rejected.map { it.reason }.distinct().forEach { _messages.send(rejectedText(it)) } }
+            .onFailure { e ->
+                when {
+                    e is ApiError && e.status == 401 -> _messages.send(str(R.string.session_expired))
+                    manual -> _messages.send(serverError(e))
+                }
+            }
+    }
+
+    private fun rejectedText(reason: String): String {
+        @Suppress("DiscouragedApi") val id = res.getIdentifier("rejected_$reason", "string", getApplication<Application>().packageName)
+        return if (id != 0) res.getString(id) else str(R.string.server_error, reason)
+    }
+    fun serverError(e: Throwable): String = when {
+        e is ApiError && e.status == 0 -> str(R.string.network_error)
+        e is ApiError && (e.code == "bad_login" || e.code == "too_many_attempts" || e.code == "session_expired") ->
+            str(if (e.code == "bad_login") R.string.bad_login else if (e.code == "too_many_attempts") R.string.too_many_attempts else R.string.session_expired)
+        e is ApiError -> str(R.string.server_error, e.code)
+        else -> str(R.string.error_prefix, e.message ?: e.javaClass.simpleName)
     }
 
     fun setBackupTarget(uri: Uri?) = report {
@@ -133,8 +223,9 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
     private val syncLock = kotlinx.coroutines.sync.Mutex()
     private suspend fun syncLocked() = syncLock.withLock { library.backupNow() }.also { backup.value = library.backupInfo() }
 
-    /** On returning to the app: pick up what other phones have written to the shared file. */
+    /** On returning to the app: pick up what other phones have written to the shared file, and the server's news. */
     fun syncOnStart() {
+        if (server.signedIn.value != null) viewModelScope.launch { runCatching { server.refreshMe() }; syncServerNow(manual = false) }
         if (library.backupTarget() == null) return
         viewModelScope.launch { syncLocked().changes?.let { _messages.send(str(R.string.synced_changes, it)) } }
     }
