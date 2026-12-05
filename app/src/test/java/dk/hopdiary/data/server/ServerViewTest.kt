@@ -1,0 +1,118 @@
+package dk.hopdiary.data.server
+
+import dk.hopdiary.data.Beer
+import dk.hopdiary.data.LegacyBackup
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ServerViewTest {
+    private val members = mapOf(1L to "Lord Allan", 2L to "Lord Puddi")
+    private fun beer(uid: String, name: String = uid, brewery: String = "B") = ServerBeer(id = uid.hashCode().toLong(), uid = uid, collectionId = 1, name = name, brewery = brewery)
+    private fun t(uid: String, user: Long, rating: Double = 0.0, date: String = "", wish: Boolean = false, count: Int = 1) =
+        ServerTasting(beerUid = uid, userId = user, collectionId = 1, rating = rating, date = date, wish = wish, count = count)
+
+    @Test fun rowShowsAverageAndMine() {
+        val r = ServerView.rows(listOf(beer("u")), listOf(t("u", 1, 4.0), t("u", 2, 3.0)), meId = 1, members = members).single()
+        assertEquals(3.5, r.avg!!, 0.0)
+        assertEquals(2, r.n)
+        assertEquals(4.0, r.beer.rating, 0.0)
+        assertEquals("u", r.beer.uid)
+        assertEquals(r.source.id, r.beer.id)
+        assertEquals(listOf("Lord Puddi"), r.others.map { it.name })
+    }
+
+    @Test fun beerWithoutMyTasting() {
+        val r = ServerView.rows(listOf(beer("u")), listOf(t("u", 2, 3.0)), 1, members).single()
+        assertNull(r.mine)
+        assertEquals(0.0, r.beer.rating, 0.0)
+        assertFalse(r.beer.wish)
+        assertNull(ServerView.rows(listOf(beer("u")), emptyList(), 1, members).single().avg)
+    }
+
+    @Test fun wishIsMine() {
+        val rows = ServerView.rows(listOf(beer("u"), beer("v")), listOf(t("u", 1, wish = true), t("v", 2, wish = true)), 1, members)
+        assertTrue(rows.first { it.beer.uid == "u" }.beer.wish)
+        assertFalse(rows.first { it.beer.uid == "v" }.beer.wish)
+    }
+
+    @Test fun pendingDeleteIsHidden() {
+        val rows = ServerView.rows(listOf(beer("u").copy(pendingDelete = true), beer("v")),
+            listOf(t("v", 1, 4.0).copy(pendingDelete = true), t("v", 2, 2.0)), 1, members)
+        assertEquals(listOf("v"), rows.map { it.beer.uid })
+        assertNull(rows[0].mine)
+        assertEquals(2.0, rows[0].avg!!, 0.0)
+    }
+
+    @Test fun mineScopeLeavesOutWishesAndOthers() {
+        val rows = ServerView.rows(listOf(beer("u"), beer("v"), beer("w")), listOf(t("u", 1, 4.0, "2024-01-01"), t("v", 1, wish = true), t("w", 2, 3.0)), 1, members)
+        assertEquals(listOf("u"), ServerView.tasted(rows, all = false).map { it.uid })
+    }
+
+    @Test fun allScopeUsesEarliestDate() {
+        val rows = ServerView.rows(listOf(beer("u")), listOf(t("u", 1, 4.0, "2024-05-01", count = 2), t("u", 2, 3.0, "2023-01-01")), 1, members)
+        val b = ServerView.tasted(rows, all = true).single()
+        assertEquals("2023-01-01", b.date)
+        assertEquals(3, b.count)
+        assertEquals(3.5, b.rating, 0.0)
+    }
+
+    private fun entry(name: String, brewery: String, rating: Double = 0.0, date: String = "", images: List<String> = emptyList(), count: Int = 1) =
+        LegacyBackup.Entry(Beer(name = name, brewery = brewery, rating = rating, date = date, count = count), images)
+
+    @Test fun importMatchesAndSkipsMine() {
+        val rows = ServerView.rows(listOf(beer("x", "Hoptimist", "Mikkeller"), beer("y", "Orval", "Orval")), listOf(t("y", 1, 5.0)), 1, members)
+        val p = ServerImport.plan(listOf(entry(" hoptimist ", "MIKKELLER", 4.0), entry("Orval", "Orval", 2.0), entry("Pils", "")), rows, meId = 1, collectionId = 1)
+        assertEquals(1, p.newBeers)
+        assertEquals(2, p.matched)
+        assertEquals(2, p.tastings) // Hoptimist (matched, no tasting of mine) and Pils (new); Orval already has mine
+        val x = p.items.first { it.uid == "x" }
+        assertFalse(x.isNew)
+        assertNull(x.beer)
+        assertEquals(4.0, x.tasting!!.rating, 0.0)
+        assertTrue("rating" in x.tasting!!.dirty.split(','))
+        assertNull(p.items.first { it.uid == "y" }.tasting)
+        val pils = p.items.first { it.isNew }
+        assertEquals("Pils", pils.beer!!.name)
+        assertTrue("bottle_size" in pils.beer!!.dirty.split(','))
+    }
+
+    @Test fun importTwiceAddsNothing() {
+        val entries = listOf(entry("A", "B", 3.0), entry("C", "D"))
+        val first = ServerImport.plan(entries, emptyList(), 1, 1)
+        val rows = ServerView.rows(first.items.map { it.beer!! }, first.items.map { it.tasting!! }, 1, members)
+        val again = ServerImport.plan(entries, rows, 1, 1)
+        assertEquals(0, again.newBeers)
+        assertEquals(0, again.tastings)
+    }
+
+    @Test fun sameBeerTwiceBecomesOneTasting() {
+        val p = ServerImport.plan(listOf(entry("A", "B", 3.0, "2024-02-01", count = 2), entry("a", "b", 4.0, "2023-01-01")), emptyList(), 1, 1)
+        val item = p.items.single()
+        assertEquals("2023-01-01", item.tasting!!.date)
+        assertEquals(4.0, item.tasting!!.rating, 0.0)
+        assertEquals(3, item.tasting!!.count)
+    }
+
+    @Test fun importOnlyNewBeersGetPhotos() {
+        val rows = ServerView.rows(listOf(beer("x", "A", "B")), emptyList(), 1, members)
+        val p = ServerImport.plan(listOf(entry("A", "B", images = listOf("old.jpg")), entry("C", "D", images = listOf("new.jpg"))), rows, 1, 1)
+        assertEquals(emptyList<String>(), p.items.first { it.uid == "x" }.images)
+        assertEquals(listOf("new.jpg"), p.items.first { it.isNew }.images)
+    }
+
+    @Test fun importMakesValuesValid() {
+        val b = Beer(name = "x".repeat(300), brewery = "", rating = 3.7, date = "2023-02-30", count = 0, barcode = "12-34", lat = 95.0)
+        val item = ServerImport.plan(listOf(LegacyBackup.Entry(b, emptyList())), emptyList(), 1, 1).items.single()
+        assertEquals(200, item.beer!!.name.length)
+        assertEquals(3.5, item.tasting!!.rating, 0.0)
+        assertEquals("", item.tasting!!.date)
+        assertEquals(1, item.tasting!!.count)
+        assertEquals("", item.beer!!.barcode)
+        assertNull(item.tasting!!.lat)
+    }
+
+    @Test fun normKeyIgnoresCaseAndSpacing() = assertEquals(ServerImport.normKey("  Hop  Tist ", "MIKKELLER"), ServerImport.normKey("hop tist", "mikkeller"))
+}
