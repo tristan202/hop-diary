@@ -5,6 +5,7 @@ require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/admin.php';
 require_once __DIR__ . '/sync.php';
+require_once __DIR__ . '/images.php';
 
 final class ApiError extends Exception {
     public function __construct(public int $status, public string $error) { parent::__construct($error); }
@@ -45,5 +46,7 @@ function routes(): array {
         'POST admin/collection' => 'route_admin_update_collection',
         'GET sync' => 'route_pull',
         'POST sync' => 'route_push',
+        'PUT image' => 'route_image_put',
+        'GET image' => 'route_image_get',
     ];
 }
