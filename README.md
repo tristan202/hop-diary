@@ -114,6 +114,23 @@ gh release create v1.2 app/build/outputs/apk/release/app-release.apk#HopDiary-1.
 
 APK'en skal være signeret med den samme nøgle. Ellers nægter Android at installere den oven på den gamle.
 
+## Hop Diary på nettet
+
+Logens fælles database ligger på webhotellet under `https://sideneksistererikke.dk/hopdiary/`. Serveren er almindelig PHP (8.1 eller nyere) med MySQL. Telefonerne og web-appen synkroniserer med den.
+
+**Sæt den op første gang:**
+
+1. Opret en MySQL-database og en databasebruger i webhotellets kontrolpanel. Skriv databasens navn, brugernavn og adgangskode ned.
+2. Byg upload-mappen med `bash tools/web/package.sh`. Den lægger alt i `build/hopdiary/`.
+3. Kopiér `build/hopdiary/config.example.php` til `config.php` i samme mappe, og udfyld databaseoplysningerne. `config.php` må aldrig lægges i git.
+4. Upload hele indholdet af `build/hopdiary/` til mappen `/hopdiary/` på webhotellet, også de skjulte `.htaccess`-filer.
+5. Åbn `https://sideneksistererikke.dk/hopdiary/install.php`. Siden tjekker PHP og databasen, opretter tabellerne og beder om den første administrator.
+6. Slet `install.php` fra webhotellet bagefter.
+
+Logget ind som administrator i web-appen opretter du derefter medlemmerne og samlingerne: den fælles logesamling og Lord Puddis egen.
+
+**Ny version:** kør `bash tools/web/package.sh` igen, og upload `api/` og `lib/`. Lad `config.php` og `data/` blive, hvor de er. `data/` indeholder billederne.
+
 ## Byg
 
 Kræver JDK 17+ (fx Temurin 21) og Android SDK 35.

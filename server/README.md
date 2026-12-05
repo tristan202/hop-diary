@@ -1,0 +1,32 @@
+# Hop Diary server
+
+Plain PHP 8.1+ and MySQL/MariaDB. No framework and no Composer. The phone app and the web app both talk to `api/index.php?r=<route>`.
+
+## Routes
+
+| Route | Method | What it does |
+|---|---|---|
+| `login` | POST | `{username, password}` gives `{token, user}` |
+| `logout`, `me`, `password` | POST, GET, POST | Session and own password |
+| `admin/users`, `admin/user` | GET/POST, POST | List, create, disable and reset members (admin only) |
+| `admin/collections`, `admin/collection` | GET/POST, POST | Collections and who is in them (admin only) |
+| `sync` | GET, POST | `?collection=&since=` pull, and push of beers and tastings |
+| `image` | PUT, GET | `?collection=&name=<sha256>.jpg`, raw JPEG body, at most 5 MB |
+
+Send the token as `Authorization: Bearer <token>`. Errors come back as `{"ok":false,"error":"<code>"}`.
+
+## Develop
+
+```
+php -d extension=pdo_sqlite server/tests/run.php
+```
+
+The tests use SQLite in memory. Set `HOPDIARY_TEST_DSN` (plus `HOPDIARY_TEST_USER` and `HOPDIARY_TEST_PASS`) to run them against a real MySQL database. The tables are emptied first.
+
+## Package
+
+```
+bash tools/web/package.sh
+```
+
+This writes `build/hopdiary/`, the folder to upload. It leaves out the tests, `config.php` and stored images. Upload steps are in the main README under "Hop Diary på nettet".
