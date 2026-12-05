@@ -1,0 +1,60 @@
+package dk.hopdiary.data
+
+import androidx.room.Room
+import androidx.room.testing.MigrationTestHelper
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import dk.hopdiary.data.server.ServerBeer
+import dk.hopdiary.data.server.ServerTasting
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class MigrationTest {
+    private val name = "migration-test.db"
+
+    @get:Rule val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), BeerDb::class.java)
+
+    @Test fun migrate5to6KeepsLocalBeers() {
+        helper.createDatabase(name, 5).use { db ->
+            db.execSQL(
+                """INSERT INTO beers (id, name, brewery, style, country, place, rating, date, abv, ibu, blg, ebc, price, currency, bottleSize,
+                   count, notes, images, barcode, lat, lng, created, uid, updated, wish)
+                   VALUES (7, 'Orval', 'Orval', 'Trappist', 'Belgien', 'Bar', 4.5, '2024-05-01', 6.2, 36, NULL, '', 35, 'DKK', '33 cl',
+                   2, 'god', 'a.jpg' || char(10) || 'b.jpg', '5410', 55.6, 12.5, 1000, 'u-1', 2000, 1)""",
+            )
+        }
+        helper.runMigrationsAndValidate(name, 6, true, BeerDb.ADD_SERVER).use { db ->
+            db.query("SELECT name, images, wish, lat, uid, updated, count FROM beers WHERE id = 7").use { c ->
+                c.moveToFirst()
+                assertEquals("Orval", c.getString(0))
+                assertEquals("a.jpg\nb.jpg", c.getString(1))
+                assertEquals(1, c.getInt(2))
+                assertEquals(55.6, c.getDouble(3), 0.0)
+                assertEquals("u-1", c.getString(4))
+                assertEquals(2000L, c.getLong(5))
+                assertEquals(2, c.getInt(6))
+            }
+            for (t in listOf("server_beers", "server_tastings", "server_collections")) {
+                db.query("SELECT COUNT(*) FROM $t").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+            }
+        }
+    }
+
+    @Test fun serverTablesAcceptRows() = runBlocking {
+        helper.createDatabase(name, 5).close()
+        helper.runMigrationsAndValidate(name, 6, true, BeerDb.ADD_SERVER).close()
+        val db = Room.databaseBuilder(InstrumentationRegistry.getInstrumentation().targetContext, BeerDb::class.java, name)
+            .addMigrations(BeerDb.ADD_SERVER).build()
+        try {
+            val dao = db.server()
+            dao.upsertBeer(ServerBeer(uid = "u", collectionId = 1, name = "Pils", images = listOf("x.jpg"), dirty = "name", edits = 1))
+            dao.upsertTasting(ServerTasting(beerUid = "u", userId = 2, collectionId = 1, rating = 3.5))
+            assertEquals(listOf("x.jpg"), dao.beer("u")!!.images)
+            assertEquals(3.5, dao.tasting("u", 2)!!.rating, 0.0)
+        } finally { db.close() }
+    }
+}

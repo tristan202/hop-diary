@@ -17,6 +17,10 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
+import dk.hopdiary.data.server.ServerBeer
+import dk.hopdiary.data.server.ServerCollection
+import dk.hopdiary.data.server.ServerDao
+import dk.hopdiary.data.server.ServerTasting
 
 /** One beer. Numbers are null when not filled in (the old app used -1). [images] are file names in filesDir/images. */
 @Entity(tableName = "beers")
@@ -69,10 +73,11 @@ interface BeerDao {
     @Query("SELECT * FROM beers WHERE uid = :uid") suspend fun byUid(uid: String): Beer?
 }
 
-@Database(entities = [Beer::class], version = 5)
+@Database(entities = [Beer::class, ServerCollection::class, ServerBeer::class, ServerTasting::class], version = 6)
 @TypeConverters(Converters::class)
 abstract class BeerDb : RoomDatabase() {
     abstract fun beers(): BeerDao
+    abstract fun server(): ServerDao
 
     companion object {
         @Volatile private var instance: BeerDb? = null
@@ -95,8 +100,22 @@ abstract class BeerDb : RoomDatabase() {
         private val ADD_BARCODE = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) = db.execSQL("ALTER TABLE beers ADD COLUMN barcode TEXT NOT NULL DEFAULT ''")
         }
+        // the server's collections live beside the phone's own beers; the beers table is not touched
+        internal val ADD_SERVER = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) = SERVER_TABLES.forEach(db::execSQL)
+        }
         fun get(ctx: Context) = instance ?: synchronized(this) {
-            instance ?: Room.databaseBuilder(ctx.applicationContext, BeerDb::class.java, "hopdiary.db").addMigrations(ADD_BARCODE, ADD_COORDS, ADD_SYNC, ADD_WISH).build().also { instance = it }
+            instance ?: Room.databaseBuilder(ctx.applicationContext, BeerDb::class.java, "hopdiary.db").addMigrations(ADD_BARCODE, ADD_COORDS, ADD_SYNC, ADD_WISH, ADD_SERVER).build().also { instance = it }
         }
     }
 }
+
+// copied from schemas/dk.hopdiary.data.BeerDb/6.json
+private val SERVER_TABLES = listOf(
+    "CREATE TABLE IF NOT EXISTS `server_collections` (`id` INTEGER NOT NULL, `name` TEXT NOT NULL, `rev` INTEGER NOT NULL, `members` TEXT NOT NULL, PRIMARY KEY(`id`))",
+    "CREATE TABLE IF NOT EXISTS `server_beers` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `uid` TEXT NOT NULL, `collectionId` INTEGER NOT NULL, `name` TEXT NOT NULL, `brewery` TEXT NOT NULL, `style` TEXT NOT NULL, `country` TEXT NOT NULL, `abv` REAL, `ibu` REAL, `blg` REAL, `ebc` TEXT NOT NULL, `bottleSize` TEXT NOT NULL, `barcode` TEXT NOT NULL, `images` TEXT NOT NULL, `createdBy` INTEGER NOT NULL, `rev` INTEGER NOT NULL, `dirty` TEXT NOT NULL, `pendingAdd` TEXT NOT NULL, `pendingRemove` TEXT NOT NULL, `pendingDelete` INTEGER NOT NULL, `edits` INTEGER NOT NULL)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS `index_server_beers_uid` ON `server_beers` (`uid`)",
+    "CREATE INDEX IF NOT EXISTS `index_server_beers_collectionId` ON `server_beers` (`collectionId`)",
+    "CREATE TABLE IF NOT EXISTS `server_tastings` (`beerUid` TEXT NOT NULL, `userId` INTEGER NOT NULL, `collectionId` INTEGER NOT NULL, `rating` REAL NOT NULL, `notes` TEXT NOT NULL, `date` TEXT NOT NULL, `place` TEXT NOT NULL, `lat` REAL, `lng` REAL, `count` INTEGER NOT NULL, `price` REAL, `currency` TEXT NOT NULL, `wish` INTEGER NOT NULL, `rev` INTEGER NOT NULL, `dirty` TEXT NOT NULL, `pendingDelete` INTEGER NOT NULL, `edits` INTEGER NOT NULL, PRIMARY KEY(`beerUid`, `userId`))",
+    "CREATE INDEX IF NOT EXISTS `index_server_tastings_collectionId` ON `server_tastings` (`collectionId`)",
+)
