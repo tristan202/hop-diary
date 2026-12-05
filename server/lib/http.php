@@ -1,0 +1,33 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/db.php';
+
+final class ApiError extends Exception {
+    public function __construct(public int $status, public string $error) { parent::__construct($error); }
+}
+
+function fail(int $status, string $code): never { throw new ApiError($status, $code); }
+
+/**
+ * One API request. Route handlers get (PDO, $req) and return the JSON fields to send besides "ok".
+ * $req: method, query, body (decoded JSON array, or the raw string for image uploads), server ($_SERVER), cfg.
+ * @return array{0:int,1:array} status and JSON
+ */
+function handle(PDO $db, string $method, string $route, array $query, $body, array $server, array $cfg = []): array {
+    $routes = routes();
+    $h = $routes["$method $route"] ?? null;
+    if ($h === null) return [404, ['ok' => false, 'error' => 'not_found']];
+    try {
+        $out = $h($db, ['method' => $method, 'query' => $query, 'body' => $body, 'server' => $server, 'cfg' => $cfg]);
+        return [200, ['ok' => true] + $out];
+    } catch (ApiError $e) {
+        if ($db->inTransaction()) $db->rollBack();
+        return [$e->status, ['ok' => false, 'error' => $e->error]];
+    }
+}
+
+/** "METHOD route" => handler */
+function routes(): array {
+    return [];
+}

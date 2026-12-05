@@ -1,0 +1,64 @@
+<?php
+declare(strict_types=1);
+
+function db_connect(array $cfg): PDO {
+    $db = new PDO($cfg['dsn'], $cfg['user'] ?? '', $cfg['pass'] ?? '', [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    ]);
+    if (is_mysql($db)) $db->exec('SET NAMES utf8mb4');
+    return $db;
+}
+
+function is_mysql(PDO $db): bool { return $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql'; }
+
+/** Creates the tables that don't exist yet. The same SQL serves MySQL (production) and SQLite (tests). */
+function migrate(PDO $db): void {
+    $my = is_mysql($db);
+    $id = $my ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+    $tail = $my ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
+    $s = fn(int $n) => "VARCHAR($n) NOT NULL DEFAULT ''";
+    $tables = [
+        'users' => "id $id, username VARCHAR(64) NOT NULL UNIQUE, display_name {$s(100)}, password_hash {$s(255)},
+            is_admin INT NOT NULL DEFAULT 0, disabled INT NOT NULL DEFAULT 0, created BIGINT NOT NULL DEFAULT 0",
+        'tokens' => "hash CHAR(64) NOT NULL PRIMARY KEY, user_id INT NOT NULL, label {$s(100)},
+            created BIGINT NOT NULL DEFAULT 0, last_used BIGINT NOT NULL DEFAULT 0",
+        'login_attempts' => "id $id, k VARCHAR(190) NOT NULL, at BIGINT NOT NULL",
+        'collections' => "id $id, name {$s(100)}, created BIGINT NOT NULL DEFAULT 0",
+        'members' => "collection_id INT NOT NULL, user_id INT NOT NULL, PRIMARY KEY (collection_id, user_id)",
+        'beers' => "uid CHAR(36) NOT NULL PRIMARY KEY, collection_id INT NOT NULL, name {$s(200)}, brewery {$s(200)},
+            style {$s(100)}, country {$s(100)}, abv DOUBLE NULL, ibu DOUBLE NULL, blg DOUBLE NULL, ebc {$s(50)},
+            bottle_size {$s(50)}, barcode {$s(20)}, images TEXT NULL, created_by INT NOT NULL DEFAULT 0,
+            updated_by INT NOT NULL DEFAULT 0, created BIGINT NOT NULL DEFAULT 0, deleted INT NOT NULL DEFAULT 0,
+            rev BIGINT NOT NULL DEFAULT 0",
+        'tastings' => "beer_uid CHAR(36) NOT NULL, user_id INT NOT NULL, rating DOUBLE NOT NULL DEFAULT 0, notes TEXT NULL,
+            date {$s(10)}, place {$s(200)}, lat DOUBLE NULL, lng DOUBLE NULL, count INT NOT NULL DEFAULT 1,
+            price DOUBLE NULL, currency {$s(10)}, wish INT NOT NULL DEFAULT 0, deleted INT NOT NULL DEFAULT 0,
+            rev BIGINT NOT NULL DEFAULT 0, PRIMARY KEY (beer_uid, user_id)",
+        'images' => "name CHAR(68) NOT NULL, collection_id INT NOT NULL, created BIGINT NOT NULL DEFAULT 0,
+            PRIMARY KEY (collection_id, name)",
+        'meta' => "k VARCHAR(32) NOT NULL PRIMARY KEY, v BIGINT NOT NULL DEFAULT 0",
+    ];
+    foreach ($tables as $t => $cols) $db->exec("CREATE TABLE IF NOT EXISTS $t ($cols)$tail");
+    foreach (['login_attempts' => 'k, at', 'beers' => 'collection_id, rev', 'tastings' => 'rev'] as $t => $cols) {
+        $name = "ix_$t";
+        if ($my) {
+            $exists = $db->query("SHOW INDEX FROM $t WHERE Key_name = '$name'")->fetch();
+            if (!$exists) $db->exec("CREATE INDEX $name ON $t ($cols)");
+        } else {
+            $db->exec("CREATE INDEX IF NOT EXISTS $name ON $t ($cols)");
+        }
+    }
+    $db->exec(($my ? 'INSERT IGNORE' : 'INSERT OR IGNORE') . " INTO meta (k, v) VALUES ('rev', 0)");
+}
+
+/**
+ * The next change number. Call inside a transaction. The UPDATE locks the counter row until commit, so writers are
+ * serialized and changes become visible in rev order: a client that has seen rev N never misses a later commit of N-1.
+ */
+function next_rev(PDO $db): int {
+    $db->exec("UPDATE meta SET v = v + 1 WHERE k = 'rev'");
+    return (int)$db->query("SELECT v FROM meta WHERE k = 'rev'")->fetchColumn();
+}
+
+function now_ms(): int { return (int)floor(microtime(true) * 1000); }

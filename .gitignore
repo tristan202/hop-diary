@@ -8,3 +8,10 @@ keystore.properties
 .kotlin/
 *.apk
 __pycache__/
+
+# web server
+server/config.php
+server/data/*
+!server/data/.htaccess
+.superpowers/
+build/
