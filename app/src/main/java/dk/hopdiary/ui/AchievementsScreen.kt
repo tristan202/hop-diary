@@ -38,7 +38,7 @@ import dk.hopdiary.data.Achievement
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AchievementsScreen(list: List<Achievement>, onBack: () -> Unit) {
+fun AchievementsScreen(list: List<Achievement>, onBack: () -> Unit, scope: (@Composable () -> Unit)? = null) {
     BackHandler(onBack = onBack)
     val done = list.filter { it.done }
     Scaffold(
@@ -54,6 +54,7 @@ fun AchievementsScreen(list: List<Achievement>, onBack: () -> Unit) {
                     }
                 },
                 navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
+                actions = { scope?.invoke() },
             )
         },
     ) { pad ->

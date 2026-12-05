@@ -31,6 +31,7 @@
     <string name="back">Wstecz</string>
     <string name="backup_failed">Kopia zapasowa nie powiodła się %1$s: %2$s</string>
     <string name="backup_file">plik kopii</string>
+    <string name="backup_local_only">Dotyczy kolekcji Na telefonie</string>
     <string name="backup_saved">Kopia zapasowa zapisana: %1$s</string>
     <string name="backup_sync">Kopia zapasowa i synchronizacja</string>
     <string name="backup_text">Wybierz, gdzie ma być kopia zapasowa, np. na Dysku Google. Hop Diary zapisuje tam plik .zip ze wszystkimi piwami i zdjęciami, gdy wychodzisz z aplikacji po zmianach. Możesz ją przywrócić przez ⋮ → Importuj plik kopii.\n\nKilka telefonów: utwórz plik na pierwszym telefonie, a na pozostałych wybierz ten sam plik przez „Użyj istniejącego pliku”. Wtedy piwa z pozostałych telefonów są pobierane przy każdym otwarciu aplikacji.</string>
@@ -62,6 +63,7 @@
     <string name="chart_styles">Style</string>
     <string name="chart_top_sub">najwięcej piw</string>
     <string name="check_updates">Sprawdź aktualizacje</string>
+    <string name="choose_collection">Wybierz kolekcję</string>
     <string name="choose_file">Wybierz plik</string>
     <string name="clear_search">Wyczyść wyszukiwanie</string>
     <string name="close">Zamknij</string>
@@ -180,6 +182,8 @@
     <string name="locked">Zablokowane</string>
     <string name="log_in">Zaloguj</string>
     <string name="log_out">Wyloguj</string>
+    <string name="log_out_delete">Wyloguj i usuń</string>
+    <string name="logged_in_as">Zalogowano jako %1$s na %2$s</string>
     <string name="login_title">Zaloguj się do Hop Diary</string>
     <string name="look_up">Wyszukaj</string>
     <string name="lookup_failed">Wyszukiwanie nie powiodło się: %1$s</string>
@@ -211,8 +215,10 @@
     <string name="no_xml_in_folder">Nie znaleziono %1$s w folderze</string>
     <string name="no_xml_in_zip">Plik zip nie zawiera %1$s</string>
     <string name="not_a_backup">Plik nie jest kopią zapasową Hop Diary</string>
+    <string name="not_now">Nie teraz</string>
     <string name="off">Wył.</string>
     <string name="old_password">Obecne hasło</string>
+    <string name="on_phone">Na telefonie</string>
     <string name="on_wishlist_text">„%1$s” jest na twojej liście. Otwórz je, aby oznaczyć jako spróbowane.</string>
     <string name="on_wishlist_title">Na twojej liście</string>
     <string name="open_in_browser">Otwórz w przeglądarce</string>
@@ -250,7 +256,10 @@
     <string name="search_hint">Szukaj nazwy, browaru, stylu, kraju…</string>
     <string name="search_online">Szukaj w sieci</string>
     <string name="search_online_for">Szukaj „%1$s” w sieci</string>
+    <string name="server">Serwer</string>
+    <string name="server_address">Adres serwera</string>
     <string name="server_error">Serwer odpowiedział: %1$s</string>
+    <string name="server_text">Zaloguj się, aby dzielić kolekcje z lożą. Bez serwera aplikacja działa dalej z kolekcją na telefonie.</string>
     <string name="session_expired">Wylogowano cię. Zaloguj się ponownie.</string>
     <string name="settings">Ustawienia</string>
     <string name="share">Udostępnij</string>
@@ -269,6 +278,7 @@
     <string name="sync_now">Synchronizuj teraz</string>
     <string name="sync_turned_off">Kopia zapasowa i synchronizacja wyłączone</string>
     <string name="synced_changes">Zsynchronizowano: %1$s</string>
+    <string name="synced_ok">Zsynchronizowano</string>
     <string name="synced_status">Zsynchronizowano %1$s (%2$s)</string>
     <string name="take_photo">Zrób zdjęcie</string>
     <string name="tasted_on">spróbowane %1$s</string>
@@ -280,6 +290,8 @@
     <string name="turn_off">Wyłącz</string>
     <string name="unknown_place">Nieznane miejsce</string>
     <string name="unlocked">Odblokowane</string>
+    <string name="unsent_text">%1$s zmian nie dotarło do serwera. Jeśli wylogujesz się teraz, zostaną utracone.</string>
+    <string name="unsent_title">Niewysłane zmiany</string>
     <string name="untitled">(bez nazwy)</string>
     <string name="update_available_text">Wersja %1$s Hop Diary jest gotowa. Pobrać i zainstalować teraz?</string>
     <string name="update_available_title">Dostępna aktualizacja</string>
@@ -288,6 +300,10 @@
     <string name="update_later">Później</string>
     <string name="update_none">Masz najnowszą wersję</string>
     <string name="update_now">Aktualizuj</string>
+    <string name="upload">Wyślij</string>
+    <string name="upload_phone">Wyślij piwa z telefonu</string>
+    <string name="upload_text">Wysłać piwa z telefonu do %1$s? Piwa, które już tam są (ta sama nazwa i browar), dostaną Twoją degustację. Piwa na telefonie zostają bez zmian.</string>
+    <string name="upload_title">Wysłać piwa z telefonu?</string>
     <string name="use_existing_file">Użyj istniejącego pliku</string>
     <string name="use_my_location">Użyj mojej lokalizacji</string>
     <string name="username">Nazwa użytkownika</string>

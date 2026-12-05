@@ -55,6 +55,7 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -99,6 +100,7 @@ fun EditScreen(
     onCancel: (Beer) -> Unit, // gets the draft so photos taken during editing can be cleaned up
     onDelete: () -> Unit,
     startScan: Boolean = false, // opened from the list's scan button: scan right away
+    server: ServerEdit? = null, // a beer of a server collection
 ) {
     var b by remember { mutableStateOf(original) }
     val nums = remember {
@@ -106,6 +108,7 @@ fun EditScreen(
             "price" to fmt(original.price), "count" to original.count.toString())
     }
     var confirmDelete by remember { mutableStateOf(false) }
+    var confirmRemoveMine by remember { mutableStateOf(false) }
     var sharing by remember { mutableStateOf(false) }
     var pickDate by remember { mutableStateOf(false) }
     var searchOnline by remember { mutableStateOf(false) }
@@ -155,7 +158,7 @@ fun EditScreen(
     var offerLabel by remember { mutableStateOf<String?>(null) } // barcode not found: offer to read the label instead
 
     var typeCode by remember { mutableStateOf<String?>(null) } // non-null: manual barcode dialog, holds the reason
-    var duplicate by remember { mutableStateOf<Pair<Beer, String>?>(null) }
+    var duplicate by remember { mutableStateOf<Pair<Beer, String?>?>(null) } // second: the scanned barcode; null when found by name
     fun lookup(code: String, checkDuplicate: Boolean = true) = scope.launch {
         if (checkDuplicate) byBarcode(code)?.takeIf { it.id != original.id }?.let { duplicate = it to code; return@launch }
         lookingUp = true
@@ -220,8 +223,12 @@ fun EditScreen(
                     if (lookingUp) CircularProgressIndicator(Modifier.padding(12.dp).size(24.dp), strokeWidth = 2.dp)
                     else IconButton({ scan() }) { Icon(Icons.Filled.QrCodeScanner, stringResource(R.string.scan_barcode)) }
                     if (original.id != 0L) IconButton({ sharing = true }) { Icon(Icons.Filled.Share, stringResource(R.string.share)) }
-                    if (original.id != 0L) IconButton({ confirmDelete = true }) { Icon(Icons.Filled.Delete, stringResource(R.string.delete)) }
-                    TextButton(onClick = { onSave(draft()) }, enabled = b.name.isNotBlank()) { Text(stringResource(R.string.save)) }
+                    if (original.id != 0L && server?.canDelete != false) IconButton({ confirmDelete = true }) { Icon(Icons.Filled.Delete, stringResource(R.string.delete)) }
+                    TextButton(onClick = {
+                        // a new beer in a shared collection: warn when someone already added it (same name and brewery)
+                        val same = if (server != null && original.id == 0L) server.byName(b.name, b.brewery) else null
+                        if (same != null) duplicate = same to null else onSave(draft())
+                    }, enabled = b.name.isNotBlank()) { Text(stringResource(R.string.save)) }
                 },
             )
         },
@@ -272,30 +279,34 @@ fun EditScreen(
                 Field(stringResource(R.string.field_style), b.style, Modifier.weight(1f)) { b = b.copy(style = it) }
             }
 
-            Text(stringResource(R.string.rating), style = MaterialTheme.typography.labelLarge)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                for (i in 1..5) IconButton({
-                    // tap a star to set it; tap the same star again for a half star
-                    b = b.copy(rating = if (b.rating == i.toDouble()) i - 0.5 else i.toDouble())
-                }) { Icon(starIcon(b.rating, i), pluralStringResource(R.plurals.stars, i, i), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp)) }
-                Text(if (b.rating > 0) fmt(b.rating) else "", style = MaterialTheme.typography.titleMedium)
-                if (b.rating > 0) TextButton({ b = b.copy(rating = 0.0) }) { Text(stringResource(R.string.reset)) }
+            // the fields one by one, so a server beer can show the shared ones first and "your tasting" below
+            val rating: @Composable () -> Unit = {
+                Text(stringResource(R.string.rating), style = MaterialTheme.typography.labelLarge)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    for (i in 1..5) IconButton({
+                        // tap a star to set it; tap the same star again for a half star
+                        b = b.copy(rating = if (b.rating == i.toDouble()) i - 0.5 else i.toDouble())
+                    }) { Icon(starIcon(b.rating, i), pluralStringResource(R.plurals.stars, i, i), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp)) }
+                    Text(if (b.rating > 0) fmt(b.rating) else "", style = MaterialTheme.typography.titleMedium)
+                    if (b.rating > 0) TextButton({ b = b.copy(rating = 0.0) }) { Text(stringResource(R.string.reset)) }
+                }
             }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = b.date, onValueChange = {}, readOnly = true, label = { Text(stringResource(R.string.field_date)) },
-                    trailingIcon = { IconButton({ pickDate = true }) { Icon(Icons.Filled.CalendarMonth, stringResource(R.string.pick_date)) } },
-                    modifier = Modifier.weight(1f),
-                )
-                Field(stringResource(R.string.field_count), nums["count"]!!, Modifier.weight(1f), KeyboardType.Number) { nums["count"] = it }
+            val dateAndCount: @Composable () -> Unit = {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = b.date, onValueChange = {}, readOnly = true, label = { Text(stringResource(R.string.field_date)) },
+                        trailingIcon = { IconButton({ pickDate = true }) { Icon(Icons.Filled.CalendarMonth, stringResource(R.string.pick_date)) } },
+                        modifier = Modifier.weight(1f),
+                    )
+                    Field(stringResource(R.string.field_count), nums["count"]!!, Modifier.weight(1f), KeyboardType.Number) { nums["count"] = it }
+                }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Field(stringResource(R.string.field_country), b.country, Modifier.weight(1f)) { b = b.copy(country = it) }
+            val country: @Composable (Modifier) -> Unit = { m -> Field(stringResource(R.string.field_country), b.country, m) { b = b.copy(country = it) } }
+            val place: @Composable (Modifier) -> Unit = { m ->
                 OutlinedTextField(
                     // typing a place drops old coordinates, so the map looks the new name up instead
                     value = b.place, onValueChange = { b = b.copy(place = it, lat = null, lng = null) }, label = { Text(stringResource(R.string.field_place)) },
-                    singleLine = true, modifier = Modifier.weight(1f),
+                    singleLine = true, modifier = m,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     trailingIcon = {
                         if (locating) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
@@ -305,25 +316,68 @@ fun EditScreen(
                     },
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Field(stringResource(R.string.field_abv), nums["abv"]!!, Modifier.weight(1f), KeyboardType.Decimal) { nums["abv"] = it }
-                Field(stringResource(R.string.field_ibu), nums["ibu"]!!, Modifier.weight(1f), KeyboardType.Decimal) { nums["ibu"] = it }
+            val abvIbuBlgEbc: @Composable () -> Unit = {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Field(stringResource(R.string.field_abv), nums["abv"]!!, Modifier.weight(1f), KeyboardType.Decimal) { nums["abv"] = it }
+                    Field(stringResource(R.string.field_ibu), nums["ibu"]!!, Modifier.weight(1f), KeyboardType.Decimal) { nums["ibu"] = it }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Field(stringResource(R.string.field_blg), nums["blg"]!!, Modifier.weight(1f), KeyboardType.Decimal) { nums["blg"] = it }
+                    Field(stringResource(R.string.field_ebc), b.ebc, Modifier.weight(1f)) { b = b.copy(ebc = it) }
+                }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Field(stringResource(R.string.field_blg), nums["blg"]!!, Modifier.weight(1f), KeyboardType.Decimal) { nums["blg"] = it }
-                Field(stringResource(R.string.field_ebc), b.ebc, Modifier.weight(1f)) { b = b.copy(ebc = it) }
+            val price: @Composable (Modifier) -> Unit = { m -> Field(stringResource(R.string.field_price), nums["price"]!!, m, KeyboardType.Decimal) { nums["price"] = it } }
+            val currency: @Composable (Modifier) -> Unit = { m -> Field(stringResource(R.string.field_currency), b.currency, m) { b = b.copy(currency = it) } }
+            val size: @Composable (Modifier) -> Unit = { m -> Field(stringResource(R.string.field_size), b.bottleSize, m) { b = b.copy(bottleSize = it) } }
+            val barcode: @Composable () -> Unit = {
+                Field(stringResource(R.string.field_barcode), b.barcode, keyboard = KeyboardType.Number) { v -> b = b.copy(barcode = v.filter { it.isDigit() }) }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Field(stringResource(R.string.field_price), nums["price"]!!, Modifier.weight(1f), KeyboardType.Decimal) { nums["price"] = it }
-                Field(stringResource(R.string.field_currency), b.currency, Modifier.weight(1f)) { b = b.copy(currency = it) }
-                Field(stringResource(R.string.field_size), b.bottleSize, Modifier.weight(1f)) { b = b.copy(bottleSize = it) }
+            val notes: @Composable () -> Unit = {
+                OutlinedTextField(
+                    value = b.notes, onValueChange = { b = b.copy(notes = it) }, label = { Text(stringResource(R.string.field_notes)) },
+                    minLines = 4, modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                )
             }
-            Field(stringResource(R.string.field_barcode), b.barcode, keyboard = KeyboardType.Number) { v -> b = b.copy(barcode = v.filter { it.isDigit() }) }
-            OutlinedTextField(
-                value = b.notes, onValueChange = { b = b.copy(notes = it) }, label = { Text(stringResource(R.string.field_notes)) },
-                minLines = 4, modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-            )
+
+            if (server == null) {
+                rating()
+                dateAndCount()
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { country(Modifier.weight(1f)); place(Modifier.weight(1f)) }
+                abvIbuBlgEbc()
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { price(Modifier.weight(1f)); currency(Modifier.weight(1f)); size(Modifier.weight(1f)) }
+                barcode()
+                notes()
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { country(Modifier.weight(1f)); size(Modifier.weight(1f)) }
+                abvIbuBlgEbc()
+                barcode()
+                HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                Text(stringResource(R.string.your_tasting), style = MaterialTheme.typography.titleMedium)
+                rating()
+                dateAndCount()
+                place(Modifier.fillMaxWidth())
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { price(Modifier.weight(1f)); currency(Modifier.weight(1f)) }
+                notes()
+                if (server.hasMine) TextButton({ confirmRemoveMine = true }) { Text(stringResource(R.string.remove_my_tasting)) }
+                if (server.others.isNotEmpty()) {
+                    HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                    Text(stringResource(R.string.others_tastings), style = MaterialTheme.typography.titleMedium)
+                    server.others.forEach { o ->
+                        val t = o.tasting
+                        Column {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(o.name ?: stringResource(R.string.member_n, t.userId), style = MaterialTheme.typography.labelLarge)
+                                if (t.wish) Text(stringResource(R.string.wishlist), style = MaterialTheme.typography.bodySmall)
+                                else Stars(t.rating)
+                            }
+                            val line = listOf(t.date, t.place).filter { it.isNotBlank() }.joinToString(" · ")
+                            if (line.isNotEmpty()) Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (t.notes.isNotBlank()) Text(t.notes, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -373,7 +427,7 @@ fun EditScreen(
                 )
             },
             confirmButton = { TextButton({ duplicate = null; onOpenOther(other, draft()) }) { Text(stringResource(R.string.open_it)) } },
-            dismissButton = { TextButton({ duplicate = null; lookup(code, checkDuplicate = false) }) { Text(stringResource(R.string.create_anyway)) } },
+            dismissButton = { TextButton({ duplicate = null; if (code == null) onSave(draft()) else lookup(code, checkDuplicate = false) }) { Text(stringResource(R.string.create_anyway)) } },
         )
     }
     typeCode?.let { reason ->
@@ -404,6 +458,12 @@ fun EditScreen(
         )
     }
     if (sharing) ShareDialog(draft(), imageFile) { sharing = false }
+    if (confirmRemoveMine) AlertDialog(
+        onDismissRequest = { confirmRemoveMine = false },
+        title = { Text(stringResource(R.string.remove_my_tasting)) },
+        confirmButton = { TextButton({ confirmRemoveMine = false; server?.onRemoveMine?.invoke() }) { Text(stringResource(R.string.remove_my_tasting)) } },
+        dismissButton = { TextButton({ confirmRemoveMine = false }) { Text(stringResource(R.string.cancel)) } },
+    )
     if (confirmDelete) AlertDialog(
         onDismissRequest = { confirmDelete = false },
         icon = { Icon(Icons.Filled.Delete, null) },
@@ -427,3 +487,12 @@ private fun Field(
 )
 
 private fun String.toDecimal() = trim().replace(',', '.').toDoubleOrNull()
+
+/** A beer of a server collection: the others' tastings (read only), who may delete it, and the name + brewery duplicate check. */
+class ServerEdit(
+    val others: List<dk.hopdiary.data.server.Other>,
+    val hasMine: Boolean,
+    val canDelete: Boolean,
+    val byName: (name: String, brewery: String) -> Beer?,
+    val onRemoveMine: () -> Unit,
+)

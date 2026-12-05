@@ -31,6 +31,7 @@
     <string name="back">Atrás</string>
     <string name="backup_failed">La copia de seguridad falló %1$s: %2$s</string>
     <string name="backup_file">archivo de copia</string>
+    <string name="backup_local_only">Se aplica a la colección En el teléfono</string>
     <string name="backup_saved">Copia de seguridad guardada con %1$s</string>
     <string name="backup_sync">Copia de seguridad y sincronización</string>
     <string name="backup_text">Elige dónde guardar la copia de seguridad, p. ej. en Google Drive. Hop Diary escribe allí un .zip con todas las cervezas y fotos cuando sales de la app tras hacer cambios. Puedes restaurarla con ⋮ → Importar archivo de copia.\n\nVarios teléfonos: crea el archivo en el primer teléfono y elige el mismo archivo con «Usar archivo existente» en los demás. Así se traen las cervezas de los demás cada vez que abres la app.</string>
@@ -62,6 +63,7 @@
     <string name="chart_styles">Estilos</string>
     <string name="chart_top_sub">más cervezas</string>
     <string name="check_updates">Buscar actualizaciones</string>
+    <string name="choose_collection">Elegir colección</string>
     <string name="choose_file">Elegir archivo</string>
     <string name="clear_search">Borrar búsqueda</string>
     <string name="close">Cerrar</string>
@@ -180,6 +182,8 @@
     <string name="locked">Bloqueado</string>
     <string name="log_in">Entrar</string>
     <string name="log_out">Cerrar sesión</string>
+    <string name="log_out_delete">Cerrar sesión y borrar</string>
+    <string name="logged_in_as">Sesión iniciada como %1$s en %2$s</string>
     <string name="login_title">Iniciar sesión en Hop Diary</string>
     <string name="look_up">Buscar</string>
     <string name="lookup_failed">La búsqueda falló: %1$s</string>
@@ -211,8 +215,10 @@
     <string name="no_xml_in_folder">No se encontró %1$s en la carpeta</string>
     <string name="no_xml_in_zip">El archivo zip no contiene %1$s</string>
     <string name="not_a_backup">El archivo no es una copia de seguridad de Hop Diary</string>
+    <string name="not_now">Ahora no</string>
     <string name="off">Desactivado</string>
     <string name="old_password">Contraseña actual</string>
+    <string name="on_phone">En el teléfono</string>
     <string name="on_wishlist_text">«%1$s» está en tu lista de deseos. Ábrela para marcarla como probada.</string>
     <string name="on_wishlist_title">En tu lista de deseos</string>
     <string name="open_in_browser">Abrir en el navegador</string>
@@ -250,7 +256,10 @@
     <string name="search_hint">Buscar nombre, cervecería, estilo, país…</string>
     <string name="search_online">Buscar en línea</string>
     <string name="search_online_for">Buscar «%1$s» en línea</string>
+    <string name="server">Servidor</string>
+    <string name="server_address">Dirección del servidor</string>
     <string name="server_error">El servidor respondió: %1$s</string>
+    <string name="server_text">Inicia sesión para compartir colecciones con la logia. Sin servidor, la app sigue funcionando con la colección del teléfono.</string>
     <string name="session_expired">Se ha cerrado tu sesión. Vuelve a iniciarla.</string>
     <string name="settings">Ajustes</string>
     <string name="share">Compartir</string>
@@ -269,6 +278,7 @@
     <string name="sync_now">Sincronizar ahora</string>
     <string name="sync_turned_off">Copia de seguridad y sincronización desactivadas</string>
     <string name="synced_changes">Sincronizado: %1$s</string>
+    <string name="synced_ok">Sincronizado</string>
     <string name="synced_status">Sincronizado %1$s (%2$s)</string>
     <string name="take_photo">Hacer foto</string>
     <string name="tasted_on">probada el %1$s</string>
@@ -280,6 +290,8 @@
     <string name="turn_off">Desactivar</string>
     <string name="unknown_place">Lugar desconocido</string>
     <string name="unlocked">Desbloqueado</string>
+    <string name="unsent_text">%1$s cambios no han llegado al servidor. Si cierras sesión ahora, se perderán.</string>
+    <string name="unsent_title">Cambios sin enviar</string>
     <string name="untitled">(sin nombre)</string>
     <string name="update_available_text">La versión %1$s de Hop Diary está lista. ¿Descargarla e instalarla ahora?</string>
     <string name="update_available_title">Actualización disponible</string>
@@ -288,6 +300,10 @@
     <string name="update_later">Más tarde</string>
     <string name="update_none">Tienes la versión más reciente</string>
     <string name="update_now">Actualizar</string>
+    <string name="upload">Subir</string>
+    <string name="upload_phone">Subir las cervezas del teléfono</string>
+    <string name="upload_text">¿Subir las cervezas del teléfono a %1$s? Las que ya están (mismo nombre y cervecería) reciben tu cata. Las cervezas del teléfono quedan como están.</string>
+    <string name="upload_title">¿Subir las cervezas del teléfono?</string>
     <string name="use_existing_file">Usar archivo existente</string>
     <string name="use_my_location">Usar mi ubicación</string>
     <string name="username">Usuario</string>

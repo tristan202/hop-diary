@@ -82,6 +82,21 @@ private fun App(vm: BeerViewModel) {
     val sort by vm.sort.collectAsStateWithLifecycle()
     val wishlist by vm.wishlist.collectAsStateWithLifecycle()
     val wishCount by vm.wishCount.collectAsStateWithLifecycle()
+    val source by vm.source.collectAsStateWithLifecycle()
+    val rows by vm.rows.collectAsStateWithLifecycle()
+    val collections by vm.collections.collectAsStateWithLifecycle()
+    val user by vm.server.signedIn.collectAsStateWithLifecycle()
+    val scopeAll by vm.scopeAll.collectAsStateWithLifecycle()
+    val res = androidx.compose.ui.platform.LocalContext.current.resources
+    // statistics, map, calendar and achievements of a server collection: mine or the whole collection's
+    val scopeChip: (@androidx.compose.runtime.Composable () -> Unit)? = if (source is Source.Server) {
+        {
+            androidx.compose.material3.AssistChip(
+                onClick = { vm.setScopeAll(!scopeAll) },
+                label = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(if (scopeAll) R.string.scope_all else R.string.scope_mine)) },
+            )
+        }
+    } else null
     val snackbar = remember { SnackbarHostState() }
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) } // NEW = new beer, SCAN = new beer, scanning first
     var prefill by remember { mutableStateOf<Beer?>(null) } // a new beer filled in from Catalog.beer
@@ -111,33 +126,45 @@ private fun App(vm: BeerViewModel) {
     // a beer opened from the map returns to the map, so editing comes first
     if (editing != null) key(editing.id, id) { // fresh form state when jumping between beers
         fun close() { editingId = null; prefill = null }
+        val row = if (source is Source.Server && editing.id != NEW && editing.id != SCAN) vm.row(editing.id) else null
         EditScreen(
             startScan = id == SCAN,
             original = editing,
             imageFile = vm.library::imageFile,
-            addPhoto = vm.library::addPhoto,
+            addPhoto = { uri -> vm.library.addPhoto(uri, sha = source is Source.Server) },
             byBarcode = vm::byBarcode,
             onOpenOther = { other, draft -> vm.library.deleteImages(draft.images - editing.images.toSet()); prefill = null; editingId = other.id },
             onSave = { vm.save(it, editing.takeIf { it.id != NEW }); close() },
             onCancel = { draft -> vm.library.deleteImages(draft.images - editing.images.toSet()); close() },
             onDelete = { vm.delete(editing); close() },
+            server = if (source !is Source.Server) null else dk.hopdiary.ui.ServerEdit(
+                others = row?.others.orEmpty(),
+                hasMine = row?.mine != null,
+                // the server refuses while another member has a tasting, unless you are an administrator
+                canDelete = row == null || row.others.isEmpty() || user?.isAdmin == true,
+                byName = { n, br ->
+                    val k = dk.hopdiary.data.server.ServerImport.normKey(n, br)
+                    rows?.firstOrNull { dk.hopdiary.data.server.ServerImport.normKey(it.beer.name, it.beer.brewery) == k }?.beer
+                },
+                onRemoveMine = { vm.removeMine(editing); close() },
+            ),
         )
     } else if (mapOpen) {
         val all by vm.tasted.collectAsStateWithLifecycle()
         val locating by vm.locating.collectAsStateWithLifecycle()
         LaunchedEffect(Unit) { vm.locatePlaces() }
-        MapScreen(all.orEmpty(), locating, imageFile = vm.library::imageFile, onOpen = { editingId = it.id }, onBack = { mapOpen = false })
+        MapScreen(all.orEmpty(), locating, imageFile = vm.library::imageFile, onOpen = { editingId = it.id }, onBack = { mapOpen = false }, scope = scopeChip)
     } else if (calendarOpen) {
         val all by vm.tasted.collectAsStateWithLifecycle()
-        CalendarScreen(all.orEmpty(), imageFile = vm.library::imageFile, onOpen = { editingId = it.id }, onBack = { calendarOpen = false })
+        CalendarScreen(all.orEmpty(), imageFile = vm.library::imageFile, onOpen = { editingId = it.id }, onBack = { calendarOpen = false }, scope = scopeChip)
     } else if (aboutOpen) {
         AboutScreen(onCheckUpdate = { vm.checkForUpdate(manual = true) }, snackbar = snackbar, onBack = { aboutOpen = false })
     } else if (achievementsOpen) {
         val list by vm.achievements.collectAsStateWithLifecycle()
-        list?.let { AchievementsScreen(it, onBack = { achievementsOpen = false }) }
+        list?.let { AchievementsScreen(it, onBack = { achievementsOpen = false }, scope = scopeChip) }
     } else if (statsOpen) {
         val collection by vm.collection.collectAsStateWithLifecycle()
-        collection?.let { StatsScreen(it, onBack = { statsOpen = false }) }
+        collection?.let { StatsScreen(it, onBack = { statsOpen = false }, scope = scopeChip) }
     } else if (settings) {
         val backup by vm.backup.collectAsStateWithLifecycle()
         val theme by vm.theme.collectAsStateWithLifecycle()
@@ -173,6 +200,19 @@ private fun App(vm: BeerViewModel) {
             onAchievements = { achievementsOpen = true },
             onCalendar = { calendarOpen = true },
             onAbout = { aboutOpen = true },
+            collections = if (user == null) emptyList() else listOf(null to res.getString(R.string.on_phone)) + collections.map { it.id to it.name },
+            selected = (source as? Source.Server)?.id,
+            onCollection = { vm.setSource(if (it == null) Source.Local else Source.Server(it)) },
+            ratingLine = rows?.associateBy { it.beer.id }?.let { byId ->
+                { b: Beer ->
+                    byId[b.id]?.let { r ->
+                        listOfNotNull(
+                            r.avg?.let { res.getString(R.string.rating_line, dk.hopdiary.ui.fmt(it), r.n.toString()) },
+                            r.mine?.rating?.takeIf { it > 0 }?.let { res.getString(R.string.rating_mine, dk.hopdiary.ui.fmt(it)) },
+                        ).joinToString(" · ").ifEmpty { null }
+                    }
+                }
+            },
         )
     }
 }

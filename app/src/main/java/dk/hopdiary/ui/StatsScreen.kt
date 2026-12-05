@@ -47,13 +47,14 @@ import dk.hopdiary.data.CollectionStats
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StatsScreen(s: CollectionStats, onBack: () -> Unit) {
+fun StatsScreen(s: CollectionStats, onBack: () -> Unit, scope: (@Composable () -> Unit)? = null) {
     BackHandler(onBack = onBack)
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.stats)) },
                 navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
+                actions = { scope?.invoke() },
             )
         },
     ) { pad ->

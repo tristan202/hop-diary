@@ -31,6 +31,7 @@
     <string name="back">Indietro</string>
     <string name="backup_failed">Backup non riuscito %1$s: %2$s</string>
     <string name="backup_file">file di backup</string>
+    <string name="backup_local_only">Vale per la raccolta Sul telefono</string>
     <string name="backup_saved">Backup salvato con %1$s</string>
     <string name="backup_sync">Backup e sincronizzazione</string>
     <string name="backup_text">Scegli dove salvare il backup, ad es. su Google Drive. Hop Diary vi scrive un .zip con tutte le birre e le foto quando esci dall\'app dopo delle modifiche. Puoi ripristinarlo con ⋮ → Importa file di backup.\n\nPiù telefoni: crea il file sul primo telefono e scegli lo stesso file con «Usa file esistente» sugli altri. Così le birre degli altri vengono recuperate ogni volta che apri l\'app.</string>
@@ -62,6 +63,7 @@
     <string name="chart_styles">Stili</string>
     <string name="chart_top_sub">più birre</string>
     <string name="check_updates">Cerca aggiornamenti</string>
+    <string name="choose_collection">Scegli raccolta</string>
     <string name="choose_file">Scegli file</string>
     <string name="clear_search">Cancella ricerca</string>
     <string name="close">Chiudi</string>
@@ -180,6 +182,8 @@
     <string name="locked">Bloccato</string>
     <string name="log_in">Accedi</string>
     <string name="log_out">Esci</string>
+    <string name="log_out_delete">Esci ed elimina</string>
+    <string name="logged_in_as">Accesso come %1$s su %2$s</string>
     <string name="login_title">Accedi a Hop Diary</string>
     <string name="look_up">Cerca</string>
     <string name="lookup_failed">Ricerca non riuscita: %1$s</string>
@@ -211,8 +215,10 @@
     <string name="no_xml_in_folder">Nessun %1$s trovato nella cartella</string>
     <string name="no_xml_in_zip">Il file zip non contiene %1$s</string>
     <string name="not_a_backup">Il file non è un backup di Hop Diary</string>
+    <string name="not_now">Non ora</string>
     <string name="off">Disattivato</string>
     <string name="old_password">Password attuale</string>
+    <string name="on_phone">Sul telefono</string>
     <string name="on_wishlist_text">«%1$s» è nella tua lista dei desideri. Aprila per segnarla come assaggiata.</string>
     <string name="on_wishlist_title">Nella tua lista dei desideri</string>
     <string name="open_in_browser">Apri nel browser</string>
@@ -250,7 +256,10 @@
     <string name="search_hint">Cerca nome, birrificio, stile, paese…</string>
     <string name="search_online">Cerca online</string>
     <string name="search_online_for">Cerca «%1$s» online</string>
+    <string name="server">Server</string>
+    <string name="server_address">Indirizzo del server</string>
     <string name="server_error">Il server ha risposto: %1$s</string>
+    <string name="server_text">Accedi per condividere raccolte con la loggia. Senza server l’app continua a funzionare con la raccolta sul telefono.</string>
     <string name="session_expired">Sei stato disconnesso. Accedi di nuovo.</string>
     <string name="settings">Impostazioni</string>
     <string name="share">Condividi</string>
@@ -269,6 +278,7 @@
     <string name="sync_now">Sincronizza ora</string>
     <string name="sync_turned_off">Backup e sincronizzazione disattivati</string>
     <string name="synced_changes">Sincronizzato: %1$s</string>
+    <string name="synced_ok">Sincronizzato</string>
     <string name="synced_status">Sincronizzato %1$s (%2$s)</string>
     <string name="take_photo">Scatta foto</string>
     <string name="tasted_on">assaggiata il %1$s</string>
@@ -280,6 +290,8 @@
     <string name="turn_off">Disattiva</string>
     <string name="unknown_place">Luogo sconosciuto</string>
     <string name="unlocked">Sbloccato</string>
+    <string name="unsent_text">%1$s modifiche non sono arrivate al server. Se esci ora, andranno perse.</string>
+    <string name="unsent_title">Modifiche non inviate</string>
     <string name="untitled">(senza nome)</string>
     <string name="update_available_text">La versione %1$s di Hop Diary è pronta. Scaricarla e installarla ora?</string>
     <string name="update_available_title">Aggiornamento disponibile</string>
@@ -288,6 +300,10 @@
     <string name="update_later">Più tardi</string>
     <string name="update_none">Hai la versione più recente</string>
     <string name="update_now">Aggiorna</string>
+    <string name="upload">Carica</string>
+    <string name="upload_phone">Carica le birre del telefono</string>
+    <string name="upload_text">Caricare le birre del telefono in %1$s? Quelle già presenti (stesso nome e birrificio) ricevono la tua degustazione. Le birre sul telefono restano come sono.</string>
+    <string name="upload_title">Caricare le birre del telefono?</string>
     <string name="use_existing_file">Usa file esistente</string>
     <string name="use_my_location">Usa la mia posizione</string>
     <string name="username">Nome utente</string>

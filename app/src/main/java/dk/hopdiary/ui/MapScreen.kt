@@ -67,7 +67,7 @@ private fun spots(beers: List<Beer>) = beers.filter { it.lat != null && it.lng !
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MapScreen(all: List<Beer>, locating: String?, imageFile: (String) -> File, onOpen: (Beer) -> Unit, onBack: () -> Unit) {
+fun MapScreen(all: List<Beer>, locating: String?, imageFile: (String) -> File, onOpen: (Beer) -> Unit, onBack: () -> Unit, scope: (@Composable () -> Unit)? = null) {
     BackHandler(onBack = onBack)
     val ctx = LocalContext.current
     val spots = remember(all) { spots(all) }
@@ -114,6 +114,7 @@ fun MapScreen(all: List<Beer>, locating: String?, imageFile: (String) -> File, o
                     }
                 },
                 navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
+                actions = { scope?.invoke() },
             )
         },
     ) { pad ->

@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.TextButton
@@ -101,6 +102,10 @@ fun ListScreen(
     onAchievements: () -> Unit,
     onCalendar: () -> Unit,
     onAbout: () -> Unit,
+    collections: List<Pair<Long?, String>> = emptyList(), // shown as a picker when signed in; null id = the phone's own
+    selected: Long? = null,
+    onCollection: (Long?) -> Unit = {},
+    ratingLine: ((Beer) -> String?)? = null, // server collections: "★ 3,5 (2) · yours: 4"
 ) {
     val scroll = TopAppBarDefaults.enterAlwaysScrollBehavior()
     var sortMenu by remember { mutableStateOf(false) }
@@ -111,7 +116,23 @@ fun ListScreen(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.app_name)) },
+                title = {
+                    if (collections.size < 2) Text(stringResource(R.string.app_name))
+                    else Box {
+                        var open by remember { mutableStateOf(false) }
+                        TextButton({ open = true }) {
+                            Text(collections.firstOrNull { it.first == selected }?.second ?: stringResource(R.string.on_phone),
+                                style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Icon(Icons.Filled.ArrowDropDown, stringResource(R.string.choose_collection))
+                        }
+                        DropdownMenu(open, { open = false }) {
+                            collections.forEach { (id, name) ->
+                                DropdownMenuItem({ Text(name) }, { open = false; onCollection(id) },
+                                    trailingIcon = { if (id == selected) Icon(Icons.Filled.Check, null) })
+                            }
+                        }
+                    }
+                },
                 scrollBehavior = scroll,
                 actions = {
                     IconButton(onClick = onMap) { Icon(Icons.Filled.Map, stringResource(R.string.map)) }
@@ -210,7 +231,7 @@ fun ListScreen(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 160.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(beers, key = { it.id }) { b -> BeerRow(b, imageFile) { onOpen(b) } }
+                    items(beers, key = { it.id }) { b -> BeerRow(b, imageFile, ratingLine) { onOpen(b) } }
                     if (query.isNotBlank()) item {
                         TextButton({ searchOnline = true }, Modifier.fillMaxWidth()) {
                             Icon(Icons.Filled.TravelExplore, null, Modifier.padding(end = 8.dp)); Text(stringResource(R.string.search_online_for, query.trim()))
@@ -223,7 +244,7 @@ fun ListScreen(
 }
 
 @Composable
-private fun BeerRow(b: Beer, imageFile: (String) -> File, onClick: () -> Unit) {
+private fun BeerRow(b: Beer, imageFile: (String) -> File, ratingLine: ((Beer) -> String?)?, onClick: () -> Unit) {
     ElevatedCard(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         ListItem(
             colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -233,7 +254,9 @@ private fun BeerRow(b: Beer, imageFile: (String) -> File, onClick: () -> Unit) {
                 Column {
                     val sub = listOf(b.brewery, b.style, b.country).filter { it.isNotBlank() }.joinToString(" · ")
                     if (sub.isNotEmpty()) Text(sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    val shared = ratingLine?.invoke(b)
+                    if (shared != null) Text(listOfNotNull(shared, b.date.ifBlank { null }).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+                    else Row(verticalAlignment = Alignment.CenterVertically) {
                         Stars(b.rating)
                         Text(
                             listOfNotNull(fmt(b.rating).takeIf { b.rating > 0 }, b.date.ifBlank { null }, "×${b.count}".takeIf { b.count > 1 })

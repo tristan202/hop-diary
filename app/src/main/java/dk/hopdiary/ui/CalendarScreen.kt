@@ -74,7 +74,7 @@ private fun String.cap() = replaceFirstChar { it.uppercase() }
 /** "Your Activity" from the old app: every month with the days you tasted beer, or just the active days. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CalendarScreen(all: List<Beer>, imageFile: (String) -> File, onOpen: (Beer) -> Unit, onBack: () -> Unit) {
+fun CalendarScreen(all: List<Beer>, imageFile: (String) -> File, onOpen: (Beer) -> Unit, onBack: () -> Unit, scope: (@Composable () -> Unit)? = null) {
     BackHandler(onBack = onBack)
     val days = remember(all) {
         all.mapNotNull { b -> runCatching { LocalDate.parse(b.date) }.getOrNull()?.let { it to b } }.groupBy({ it.first }, { it.second })
@@ -94,6 +94,7 @@ fun CalendarScreen(all: List<Beer>, imageFile: (String) -> File, onOpen: (Beer) 
                 },
                 navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
                 actions = {
+                    scope?.invoke()
                     IconButton({ onlyActive = !onlyActive }) {
                         if (onlyActive) Icon(Icons.Filled.CalendarMonth, stringResource(R.string.show_all_days))
                         else Icon(Icons.AutoMirrored.Filled.ViewList, stringResource(R.string.show_active_days))

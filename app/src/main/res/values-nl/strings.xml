@@ -31,6 +31,7 @@
     <string name="back">Terug</string>
     <string name="backup_failed">Back-up mislukt %1$s: %2$s</string>
     <string name="backup_file">back-upbestand</string>
+    <string name="backup_local_only">Geldt voor de collectie Op de telefoon</string>
     <string name="backup_saved">Back-up opgeslagen met %1$s</string>
     <string name="backup_sync">Back-up en synchronisatie</string>
     <string name="backup_text">Kies waar de back-up moet staan, bijv. op Google Drive. Hop Diary schrijft daar een .zip met alle bieren en foto\'s naartoe als je de app na wijzigingen verlaat. Je kunt hem terugzetten met ⋮ → Back-upbestand importeren.\n\nMeerdere telefoons: maak het bestand aan op de eerste telefoon en kies op de andere hetzelfde bestand met \"Bestaand bestand gebruiken\". Dan worden de bieren van de anderen opgehaald telkens als je de app opent.</string>
@@ -62,6 +63,7 @@
     <string name="chart_styles">Stijlen</string>
     <string name="chart_top_sub">meeste bieren</string>
     <string name="check_updates">Controleren op updates</string>
+    <string name="choose_collection">Kies collectie</string>
     <string name="choose_file">Bestand kiezen</string>
     <string name="clear_search">Zoekopdracht wissen</string>
     <string name="close">Sluiten</string>
@@ -180,6 +182,8 @@
     <string name="locked">Niet ontgrendeld</string>
     <string name="log_in">Inloggen</string>
     <string name="log_out">Uitloggen</string>
+    <string name="log_out_delete">Uitloggen en verwijderen</string>
+    <string name="logged_in_as">Ingelogd als %1$s op %2$s</string>
     <string name="login_title">Inloggen bij Hop Diary</string>
     <string name="look_up">Opzoeken</string>
     <string name="lookup_failed">Opzoeken mislukt: %1$s</string>
@@ -211,8 +215,10 @@
     <string name="no_xml_in_folder">Geen %1$s gevonden in de map</string>
     <string name="no_xml_in_zip">Het zipbestand bevat geen %1$s</string>
     <string name="not_a_backup">Het bestand is geen Hop Diary-back-up</string>
+    <string name="not_now">Niet nu</string>
     <string name="off">Uit</string>
     <string name="old_password">Huidig wachtwoord</string>
+    <string name="on_phone">Op de telefoon</string>
     <string name="on_wishlist_text">\"%1$s\" staat op je verlanglijst. Open hem om hem als geproefd te markeren.</string>
     <string name="on_wishlist_title">Op je verlanglijst</string>
     <string name="open_in_browser">Openen in de browser</string>
@@ -250,7 +256,10 @@
     <string name="search_hint">Zoek naam, brouwerij, stijl, land…</string>
     <string name="search_online">Online zoeken</string>
     <string name="search_online_for">Online zoeken naar \"%1$s\"</string>
+    <string name="server">Server</string>
+    <string name="server_address">Serveradres</string>
     <string name="server_error">De server antwoordde: %1$s</string>
+    <string name="server_text">Log in om collecties met de loge te delen. Zonder server blijft de app werken met de collectie op de telefoon.</string>
     <string name="session_expired">Je bent uitgelogd. Log opnieuw in.</string>
     <string name="settings">Instellingen</string>
     <string name="share">Delen</string>
@@ -269,6 +278,7 @@
     <string name="sync_now">Nu synchroniseren</string>
     <string name="sync_turned_off">Back-up en synchronisatie uitgeschakeld</string>
     <string name="synced_changes">Gesynchroniseerd: %1$s</string>
+    <string name="synced_ok">Gesynchroniseerd</string>
     <string name="synced_status">Gesynchroniseerd %1$s (%2$s)</string>
     <string name="take_photo">Foto maken</string>
     <string name="tasted_on">geproefd op %1$s</string>
@@ -280,6 +290,8 @@
     <string name="turn_off">Uitschakelen</string>
     <string name="unknown_place">Onbekende plek</string>
     <string name="unlocked">Ontgrendeld</string>
+    <string name="unsent_text">%1$s wijzigingen hebben de server niet bereikt. Als je nu uitlogt, gaan ze verloren.</string>
+    <string name="unsent_title">Niet-verzonden wijzigingen</string>
     <string name="untitled">(zonder naam)</string>
     <string name="update_available_text">Versie %1$s van Hop Diary is klaar. Nu downloaden en installeren?</string>
     <string name="update_available_title">Update beschikbaar</string>
@@ -288,6 +300,10 @@
     <string name="update_later">Later</string>
     <string name="update_none">Je hebt de nieuwste versie</string>
     <string name="update_now">Bijwerken</string>
+    <string name="upload">Uploaden</string>
+    <string name="upload_phone">Bieren van de telefoon uploaden</string>
+    <string name="upload_text">De bieren op de telefoon uploaden naar %1$s? Bieren die er al zijn (zelfde naam en brouwerij) krijgen jouw proeverij erbij. De bieren op de telefoon blijven zoals ze zijn.</string>
+    <string name="upload_title">Bieren van de telefoon uploaden?</string>
     <string name="use_existing_file">Bestaand bestand gebruiken</string>
     <string name="use_my_location">Mijn locatie gebruiken</string>
     <string name="username">Gebruikersnaam</string>

@@ -31,6 +31,7 @@
     <string name="back">Takaisin</string>
     <string name="backup_failed">Varmuuskopiointi epäonnistui %1$s: %2$s</string>
     <string name="backup_file">varmuuskopio</string>
+    <string name="backup_local_only">Koskee kokoelmaa Puhelimessa</string>
     <string name="backup_saved">Varmuuskopio tallennettu: %1$s</string>
     <string name="backup_sync">Varmuuskopio ja synkronointi</string>
     <string name="backup_text">Valitse, minne varmuuskopio tallennetaan, esim. Google Driveen. Hop Diary kirjoittaa sinne .zip-tiedoston kaikista oluista ja kuvista, kun poistut sovelluksesta muutosten jälkeen. Voit palauttaa sen kohdasta ⋮ → Tuo varmuuskopio.\n\nUseampi puhelin: luo tiedosto ensimmäisellä puhelimella ja valitse sama tiedosto muilla kohdasta ”Käytä olemassa olevaa tiedostoa”. Silloin muiden oluet haetaan aina, kun avaat sovelluksen.</string>
@@ -62,6 +63,7 @@
     <string name="chart_styles">Tyylit</string>
     <string name="chart_top_sub">eniten oluita</string>
     <string name="check_updates">Tarkista päivitykset</string>
+    <string name="choose_collection">Valitse kokoelma</string>
     <string name="choose_file">Valitse tiedosto</string>
     <string name="clear_search">Tyhjennä haku</string>
     <string name="close">Sulje</string>
@@ -180,6 +182,8 @@
     <string name="locked">Ei avattu</string>
     <string name="log_in">Kirjaudu</string>
     <string name="log_out">Kirjaudu ulos</string>
+    <string name="log_out_delete">Kirjaudu ulos ja poista</string>
+    <string name="logged_in_as">Kirjautunut: %1$s, %2$s</string>
     <string name="login_title">Kirjaudu Hop Diaryyn</string>
     <string name="look_up">Hae</string>
     <string name="lookup_failed">Haku epäonnistui: %1$s</string>
@@ -211,8 +215,10 @@
     <string name="no_xml_in_folder">Kansiosta ei löytynyt tiedostoa %1$s</string>
     <string name="no_xml_in_zip">Zip-tiedosto ei sisällä tiedostoa %1$s</string>
     <string name="not_a_backup">Tiedosto ei ole Hop Diaryn varmuuskopio</string>
+    <string name="not_now">Ei nyt</string>
     <string name="off">Pois</string>
     <string name="old_password">Nykyinen salasana</string>
+    <string name="on_phone">Puhelimessa</string>
     <string name="on_wishlist_text">”%1$s” on toivelistallasi. Avaa se merkitäksesi sen maistetuksi.</string>
     <string name="on_wishlist_title">Toivelistallasi</string>
     <string name="open_in_browser">Avaa selaimessa</string>
@@ -250,7 +256,10 @@
     <string name="search_hint">Hae nimeä, panimoa, tyyliä, maata…</string>
     <string name="search_online">Hae verkosta</string>
     <string name="search_online_for">Hae verkosta ”%1$s”</string>
+    <string name="server">Palvelin</string>
+    <string name="server_address">Palvelimen osoite</string>
     <string name="server_error">Palvelin vastasi: %1$s</string>
+    <string name="server_text">Kirjaudu jakaaksesi kokoelmia loosin kanssa. Ilman palvelinta sovellus toimii edelleen puhelimen kokoelmalla.</string>
     <string name="session_expired">Sinut on kirjattu ulos. Kirjaudu uudelleen.</string>
     <string name="settings">Asetukset</string>
     <string name="share">Jaa</string>
@@ -269,6 +278,7 @@
     <string name="sync_now">Synkronoi nyt</string>
     <string name="sync_turned_off">Varmuuskopio ja synkronointi poistettu käytöstä</string>
     <string name="synced_changes">Synkronoitu: %1$s</string>
+    <string name="synced_ok">Synkronoitu</string>
     <string name="synced_status">Synkronoitu %1$s (%2$s)</string>
     <string name="take_photo">Ota kuva</string>
     <string name="tasted_on">maistettu %1$s</string>
@@ -280,6 +290,8 @@
     <string name="turn_off">Poista käytöstä</string>
     <string name="unknown_place">Tuntematon paikka</string>
     <string name="unlocked">Avattu</string>
+    <string name="unsent_text">%1$s muutosta ei ole saapunut palvelimelle. Jos kirjaudut ulos nyt, ne menetetään.</string>
+    <string name="unsent_title">Lähettämättömiä muutoksia</string>
     <string name="untitled">(nimetön)</string>
     <string name="update_available_text">Hop Diaryn versio %1$s on valmis. Ladataanko ja asennetaanko se nyt?</string>
     <string name="update_available_title">Päivitys saatavilla</string>
@@ -288,6 +300,10 @@
     <string name="update_later">Myöhemmin</string>
     <string name="update_none">Sinulla on uusin versio</string>
     <string name="update_now">Päivitä</string>
+    <string name="upload">Lataa</string>
+    <string name="upload_phone">Lataa puhelimen oluet</string>
+    <string name="upload_text">Ladataanko puhelimen oluet kokoelmaan %1$s? Jo siellä oleviin oluisiin (sama nimi ja panimo) lisätään maistelusi. Puhelimen oluet pysyvät ennallaan.</string>
+    <string name="upload_title">Ladataanko puhelimen oluet?</string>
     <string name="use_existing_file">Käytä olemassa olevaa tiedostoa</string>
     <string name="use_my_location">Käytä sijaintiani</string>
     <string name="username">Käyttäjätunnus</string>

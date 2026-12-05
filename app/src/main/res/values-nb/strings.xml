@@ -31,6 +31,7 @@
     <string name="back">Tilbake</string>
     <string name="backup_failed">Sikkerhetskopiering mislyktes %1$s: %2$s</string>
     <string name="backup_file">sikkerhetskopi</string>
+    <string name="backup_local_only">Gjelder samlingen På telefonen</string>
     <string name="backup_saved">Sikkerhetskopi lagret med %1$s</string>
     <string name="backup_sync">Sikkerhetskopi og synkronisering</string>
     <string name="backup_text">Velg hvor sikkerhetskopien skal ligge, f.eks. på Google Drive. Hop Diary skriver en .zip med alle øl og bilder dit når du forlater appen etter endringer. Du kan hente den igjen med ⋮ → Importer sikkerhetskopi.\n\nFlere telefoner: opprett filen på den første telefonen, og velg den samme filen med «Bruk eksisterende fil» på de andre. Da hentes de andres øl hver gang du åpner appen.</string>
@@ -62,6 +63,7 @@
     <string name="chart_styles">Stiler</string>
     <string name="chart_top_sub">flest øl</string>
     <string name="check_updates">Se etter oppdateringer</string>
+    <string name="choose_collection">Velg samling</string>
     <string name="choose_file">Velg fil</string>
     <string name="clear_search">Tøm søk</string>
     <string name="close">Lukk</string>
@@ -180,6 +182,8 @@
     <string name="locked">Ikke låst opp</string>
     <string name="log_in">Logg inn</string>
     <string name="log_out">Logg ut</string>
+    <string name="log_out_delete">Logg ut og slett</string>
+    <string name="logged_in_as">Logget inn som %1$s på %2$s</string>
     <string name="login_title">Logg inn på Hop Diary</string>
     <string name="look_up">Slå opp</string>
     <string name="lookup_failed">Oppslaget mislyktes: %1$s</string>
@@ -211,8 +215,10 @@
     <string name="no_xml_in_folder">Fant ingen %1$s i mappen</string>
     <string name="no_xml_in_zip">Zip-filen inneholder ingen %1$s</string>
     <string name="not_a_backup">Filen er ikke en sikkerhetskopi fra Hop Diary</string>
+    <string name="not_now">Ikke nå</string>
     <string name="off">Av</string>
     <string name="old_password">Nåværende passord</string>
+    <string name="on_phone">På telefonen</string>
     <string name="on_wishlist_text">«%1$s» er på ønskelisten din. Åpne den for å merke den som smakt.</string>
     <string name="on_wishlist_title">På ønskelisten din</string>
     <string name="open_in_browser">Åpne i nettleseren</string>
@@ -250,7 +256,10 @@
     <string name="search_hint">Søk navn, bryggeri, stil, land…</string>
     <string name="search_online">Søk på nett</string>
     <string name="search_online_for">Søk på nett etter «%1$s»</string>
+    <string name="server">Server</string>
+    <string name="server_address">Serveradresse</string>
     <string name="server_error">Serveren svarte: %1$s</string>
+    <string name="server_text">Logg inn for å dele samlinger med losjen. Uten server virker appen videre med samlingen på telefonen.</string>
     <string name="session_expired">Du er logget ut. Logg inn igjen.</string>
     <string name="settings">Innstillinger</string>
     <string name="share">Del</string>
@@ -269,6 +278,7 @@
     <string name="sync_now">Synkroniser nå</string>
     <string name="sync_turned_off">Sikkerhetskopi og synkronisering er slått av</string>
     <string name="synced_changes">Synkronisert: %1$s</string>
+    <string name="synced_ok">Synkronisert</string>
     <string name="synced_status">Synkronisert %1$s (%2$s)</string>
     <string name="take_photo">Ta bilde</string>
     <string name="tasted_on">smakt %1$s</string>
@@ -280,6 +290,8 @@
     <string name="turn_off">Slå av</string>
     <string name="unknown_place">Ukjent sted</string>
     <string name="unlocked">Låst opp</string>
+    <string name="unsent_text">%1$s endringer har ikke nådd serveren. Logger du ut nå, går de tapt.</string>
+    <string name="unsent_title">Ikke sendte endringer</string>
     <string name="untitled">(uten navn)</string>
     <string name="update_available_text">Versjon %1$s av Hop Diary er klar. Vil du laste ned og installere den nå?</string>
     <string name="update_available_title">Oppdatering tilgjengelig</string>
@@ -288,6 +300,10 @@
     <string name="update_later">Senere</string>
     <string name="update_none">Du har den nyeste versjonen</string>
     <string name="update_now">Oppdater</string>
+    <string name="upload">Last opp</string>
+    <string name="upload_phone">Last opp telefonens øl</string>
+    <string name="upload_text">Laste opp ølene på telefonen til %1$s? Øl som allerede finnes der (samme navn og bryggeri), får smakingen din lagt til. Ølene på telefonen blir som de er.</string>
+    <string name="upload_title">Laste opp telefonens øl?</string>
     <string name="use_existing_file">Bruk eksisterende fil</string>
     <string name="use_my_location">Bruk posisjonen min</string>
     <string name="username">Brukernavn</string>
