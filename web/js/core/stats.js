@@ -1,4 +1,5 @@
 // Port of data/CollectionStats.kt.
+import { FLAVORS, parseTags } from './flavors.js';
 const ABV_BUCKETS = [['< 4', 4], ['4–5', 5], ['5–6', 6], ['6–7', 7], ['7–8', 8], ['8–10', 10], ['10+', Infinity]];
 
 export function collectionStats(beers, top = 8) {
@@ -57,4 +58,26 @@ export function collectionStats(beers, top = 8) {
     topBreweries: breweries.slice(0, top),
     topStyles: topBy('style').slice(0, top),
   };
+}
+
+/**
+ * The [top] most used flavor words with how many tastings have them and their average rating (rated tastings only, else null),
+ * and "would buy again": yes out of those who answered. Keys this version does not know are not counted.
+ */
+export function flavorStats(tastes, top = 8) {
+  const by = new Map(FLAVORS.map((k) => [k, { count: 0, sum: 0, rated: 0 }]));
+  let yes = 0, answers = 0;
+  for (const t of tastes) {
+    for (const k of new Set(parseTags(t.tags))) {
+      const s = by.get(k);
+      if (!s) continue;
+      s.count++;
+      if (t.rating > 0) { s.sum += t.rating; s.rated++; }
+    }
+    if (t.buy_again === true || t.buy_again === false) { answers++; if (t.buy_again) yes++; }
+  }
+  const tags = FLAVORS.map((key) => ({ key, ...by.get(key) })).filter((s) => s.count)
+    .map((s) => ({ key: s.key, count: s.count, avg: s.rated ? s.sum / s.rated : null }))
+    .sort((a, b) => b.count - a.count || (b.avg ?? -1) - (a.avg ?? -1) || FLAVORS.indexOf(a.key) - FLAVORS.indexOf(b.key));
+  return { tags: tags.slice(0, top), yes, answers };
 }

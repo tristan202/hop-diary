@@ -58,3 +58,13 @@ test('removing a vote deletes that member\'s tasting', () => {
 test('removing a vote keeps a tasting that has more than the vote', () => {
   assert.deepEqual(buildVote(7, 'u', 2, 0, { rating: 4, notes: 'theirs' }, '2026-12-06').tastings, [{ beer_uid: 'u', user_id: 2, set: { rating: 0 } }]);
 });
+
+test('buy_again keeps null apart from false', () => {
+  const t = { rating: 3, buy_again: null, tags: '' };
+  assert.deepEqual(diffTasting(t, { buy_again: null }), {});
+  assert.deepEqual(diffTasting(t, { buy_again: false }), { buy_again: false });
+  assert.deepEqual(diffTasting({ ...t, buy_again: true }, { buy_again: null }), { buy_again: null });
+  assert.deepEqual(diffTasting({ rating: 3 }, { buy_again: null, tags: '' }), {}); // an old row without the fields
+  assert.deepEqual(diffTasting(t, { tags: 'citrus,dry' }), { tags: 'citrus,dry' });
+  assert.deepEqual(diffTasting(null, { rating: 4, buy_again: null }), { rating: 4, buy_again: null });
+});

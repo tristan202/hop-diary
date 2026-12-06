@@ -3,7 +3,8 @@ import { language } from './i18n.js';
 
 export const BEER_TEXT = ['name', 'brewery', 'style', 'country', 'ebc', 'bottle_size', 'barcode'];
 export const BEER_NUM = ['abv', 'ibu', 'blg'];
-const TASTING_TYPE = { rating: 'num', notes: 'raw', date: 'text', place: 'text', lat: 'num', lng: 'num', count: 'int', price: 'num', currency: 'text', wish: 'bool' };
+const TASTING_TYPE = { rating: 'num', notes: 'raw', date: 'text', place: 'text', lat: 'num', lng: 'num', count: 'int', price: 'num', currency: 'text', wish: 'bool',
+  tags: 'text', buy_again: 'bool?' };
 
 /** '4,6' → 4.6, '' → null, anything else → NaN (the form shows it as an error). */
 export function parseNum(v) {
@@ -19,6 +20,7 @@ const norm = {
   num: parseNum,
   int: (v) => { const n = parseNum(v); return n === null ? 1 : n; },
   bool: (v) => Boolean(v),
+  'bool?': (v) => (v === null || v === undefined ? null : Boolean(v)), // null: not answered
 };
 
 function diff(before, form, types) {
@@ -27,8 +29,8 @@ function diff(before, form, types) {
     if (!(k in form)) continue;
     const v = norm[type](form[k]);
     if (before === null) { set[k] = v; continue; }
-    const old = before[k] ?? (type === 'num' ? null : type === 'bool' ? false : '');
-    if (type === 'bool' ? Boolean(old) !== v : old !== v) set[k] = v;
+    const old = before[k] ?? (type === 'num' || type === 'bool?' ? null : type === 'bool' ? false : '');
+    if (type === 'bool' ? Boolean(old) !== v : type === 'bool?' ? norm['bool?'](old) !== v : old !== v) set[k] = v;
   }
   return set;
 }
@@ -52,7 +54,8 @@ export function buildPush(collection, uid, beerSet, imagesAdd, imagesRemove, tas
 }
 
 /** A tasting with more in it than a vote: removing the vote must keep the rest. */
-const hasMore = (x) => Boolean(x.notes?.trim() || x.place?.trim() || x.price != null || x.lat != null || x.currency?.trim() || x.wish || (x.count ?? 1) > 1);
+const hasMore = (x) => Boolean(x.notes?.trim() || x.place?.trim() || x.price != null || x.lat != null || x.currency?.trim() || x.wish || (x.count ?? 1) > 1
+  || Boolean(x.tags?.trim()) || (x.buy_again ?? null) !== null);
 
 /**
  * Another member's vote: a new one gets the rating and [date]; on an existing tasting only the rating changes. 0 removes the

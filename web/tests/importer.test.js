@@ -81,3 +81,15 @@ test("an existing beer's photos are left alone; only new beers get the backup's 
   assert.equal(payload.beers.length, 1);
   assert.deepEqual(payload.beers[0].images_add, ['b'.repeat(64) + '.jpg']);
 });
+
+test('tags and buy again travel through import and export', () => {
+  const p = planImport([entry('A', 'B', { rating: 3, tags: 'citrus', buy_again: false }), entry('C', 'D')], [], 1);
+  assert.equal(p.items[0].tastingSet.tags, 'citrus');
+  assert.equal(p.items[0].tastingSet.buy_again, false);
+  assert.equal(p.items[1].tastingSet.tags, '');
+  assert.equal(p.items[1].tastingSet.buy_again, null);
+  const out = exportRows([row('x', 'A', 'B', { rating: 3, tags: 'dry', buy_again: true })]);
+  assert.equal(out[0].tags, 'dry');
+  assert.equal(out[0].buy_again, true);
+  assert.equal(exportRows([row('y', 'C', 'D', { rating: 3 })])[0].buy_again, null);
+});

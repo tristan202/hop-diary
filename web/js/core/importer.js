@@ -24,6 +24,7 @@ const tasting = (b, count) => ({
   notes: [...String(b.notes ?? '')].slice(0, 10000).join(''), date: isoOrEmpty(b.date), place: cut(b.place, 200),
   lat: inRange(b.lat, 90), lng: inRange(b.lng, 180), count: Math.min(100000, Math.max(1, Math.trunc(count) || 1)),
   price: finite(b.price), currency: cut(b.currency, 10), wish: Boolean(b.wish),
+  tags: cut(b.tags, 500), buy_again: typeof b.buy_again === 'boolean' ? b.buy_again : null,
 });
 
 /** entries from legacy.parse; rows from toRows. Returns the plan the preview shows and the import sends. */
@@ -80,6 +81,7 @@ export function exportRows(rows) {
     return { name: r.name, brewery: r.brewery, style: r.style, country: r.country, abv: r.abv, ibu: r.ibu, blg: r.blg, ebc: r.ebc,
       bottle_size: r.bottle_size, barcode: r.barcode, images: r.images, uid: r.uid, updated: null,
       rating: t.rating ?? 0, date: t.date ?? '', place: t.place ?? '', lat: t.lat ?? null, lng: t.lng ?? null, count: t.count || 1,
-      price: t.price ?? null, currency: t.currency ?? '', notes: t.notes ?? '', wish: Boolean(t.wish) };
+      price: t.price ?? null, currency: t.currency ?? '', notes: t.notes ?? '', wish: Boolean(t.wish),
+      tags: t.tags ?? '', buy_again: t.buy_again ?? null };
   });
 }

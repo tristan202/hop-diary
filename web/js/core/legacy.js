@@ -52,6 +52,7 @@ export function parse(xml) {
         bottle_size: text('bottlesize'), count: Number.isFinite(count) ? Math.max(1, count) : 1,
         notes: decode(get('notes')?.replaceAll('!@#', '\n')), barcode: (get('barcode') ?? '').trim(), lat: coord('lat'), lng: coord('lng'),
         uid: (get('uid') ?? '').trim() || null, updated: Number.parseInt(get('updated') ?? '', 10) || null, wish: (get('wish') ?? '').trim() === '1',
+        tags: (get('flavors') ?? '').trim(), buy_again: { 1: true, 0: false }[(get('buyagain') ?? '').trim()] ?? null,
       },
       imageNames: [get('image1', 'imagename'), get('image2', 'label'), get('image3'), get('image4')]
         .filter((n) => n && n.trim()).map((n) => n.trim().split('/').pop()),
@@ -77,6 +78,7 @@ export function write(beers) {
     // ours; the old app reads only the tags it knows
     tag('barcode', b.barcode); tag('lat', b.lat); tag('lng', b.lng); tag('uid', b.uid); tag('updated', b.updated);
     if (b.wish) tag('wish', '1');
+    tag('flavors', b.tags); if (b.buy_again === true || b.buy_again === false) tag('buyagain', b.buy_again ? '1' : '0');
     s += '</beer>';
   }
   return `${s}</beers>`;

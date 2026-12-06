@@ -52,3 +52,10 @@ export function tasted(rows, scope) {
   }
   return out;
 }
+
+/** Tastings for the flavor stats: mine, or every member's in the whole collection; wishes left out. */
+export function tastes(rows, scope) {
+  const pick = (t) => ({ tags: t.tags ?? '', buy_again: t.buy_again ?? null, rating: t.rating ?? 0 });
+  const ts = scope === 'mine' ? rows.map((r) => r.mine).filter(Boolean) : rows.flatMap((r) => r.tastings);
+  return ts.filter((t) => !t.wish).map(pick);
+}

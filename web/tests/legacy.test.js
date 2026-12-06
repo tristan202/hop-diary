@@ -53,3 +53,13 @@ test('entities and self-closing tags', () => {
   assert.equal(beer.name, 'A&Bø');
   assert.equal(beer.style, '');
 });
+
+test('tags and buy again round trip; missing means none and unanswered', () => {
+  const base = { name: 'A', brewery: 'B', rating: 4, count: 1 };
+  const [a, b, c] = parse(write([{ ...base, tags: 'citrus,coffee', buy_again: false }, { ...base, buy_again: true }, base])).map((e) => e.beer);
+  assert.equal(a.tags, 'citrus,coffee');
+  assert.equal(a.buy_again, false);
+  assert.equal(b.buy_again, true);
+  assert.equal(c.tags, '');
+  assert.equal(c.buy_again, null);
+});
