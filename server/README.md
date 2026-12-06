@@ -8,9 +8,9 @@ Plain PHP 8.1+ and MySQL/MariaDB. No framework and no Composer. The phone app an
 |---|---|---|
 | `login` | POST | `{username, password}` gives `{token, user}` |
 | `logout`, `me`, `password` | POST, GET, POST | Session and own password |
-| `admin/users`, `admin/user` | GET/POST, POST | List, create, disable and reset members (admin only) |
+| `admin/users`, `admin/user` | GET/POST, POST | List, create, disable and reset members, and set `is_admin` and `can_proxy` (admin only) |
 | `admin/collections`, `admin/collection` | GET/POST, POST | Collections and who is in them (admin only) |
-| `sync` | GET, POST | `?collection=&since=` pull, and push of beers and tastings |
+| `sync` | GET, POST | `?collection=&since=` pull, and push of beers and tastings. A tasting may carry `user_id`: another member's vote, allowed for administrators and users with `can_proxy` when that member is in the collection; otherwise it is rejected with `forbidden` |
 | `image` | PUT, GET | `?collection=&name=<sha256>.jpg`, raw JPEG body, at most 5 MB |
 
 Send the token as `Authorization: Bearer <token>`. Errors come back as `{"ok":false,"error":"<code>"}`.

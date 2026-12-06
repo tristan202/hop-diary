@@ -140,6 +140,7 @@ Logget ind som administrator i web-appen opretter du derefter medlemmerne og sam
 - importere en Beer Library-backup (.zip eller `_BeersDatabase.xml`) og eksportere dine øl i samme format, så telefon-appen kan læse filen
 - skifte sprog, tema og adgangskode under Indstillinger
 - oprette og rette medlemmer og samlinger under Administration (kun administratorer)
+- sætte de andre medlemmers stemmer under **Stemmer** på øl-siden, hvis du må indtaste for andre
 
 Web-appen kræver forbindelse til serveren. Alt, du gemmer, ligger straks i den fælles database.
 
@@ -147,11 +148,15 @@ Web-appen kræver forbindelse til serveren. Alt, du gemmer, ligger straks i den 
 
 - Har telefonen øl i forvejen, tilbyder appen at uploade dem til en samling. Øl, der allerede findes dér (samme navn og bryggeri), får bare din smagning lagt på. Øllene på telefonen bliver liggende urørt i samlingen **På telefonen**.
 - Titlen øverst i listen er en vælger: **På telefonen** eller en af logens samlinger.
-- I en fælles samling viser listen gennemsnittet og din egen bedømmelse. Når du retter en øl, er navn, bryggeri, stil og billeder fælles, mens bedømmelse, dato, sted, pris og noter er din egen smagning. De andres smagninger står nederst. Statistik, kort, kalender og achievements kan vise dine egne øl eller hele samlingen.
+- I en fælles samling viser stjernerne i listen logens karakter: gennemsnittet af alle stemmer, rundet til nærmeste halve stjerne. Linjen ved siden af viser antal stemmer og din egen. Når du retter en øl, er navn, bryggeri, stil og billeder fælles, mens bedømmelse, dato, sted, pris og noter er din egen smagning. De andres smagninger står nederst. Statistik, kort, kalender og achievements kan vise dine egne øl eller hele samlingen.
 - Du kan rette uden net. Ændringerne sendes, når der er forbindelse igen. Har en anden imens rettet et andet felt i samme øl, står begge rettelser bagefter.
+- **Stemmer** på øl-siden viser alle medlemmers stemmer. Har du retten **Må indtaste for andre** (sættes af administratoren under Administration), kan du sætte og fjerne de andres stemmer dér, på telefonen og i web-appen. En ny stemme får dagens dato, og medlemmets egne noter røres ikke. Din egen stemme sætter du under din smagning.
+- Når du opretter en ny øl på telefonen, henter appen selv stedet. Første gang spørger telefonen om lov til at bruge placeringen.
 - En øl, som andre har smagt, kan kun slettes af en administrator. Du kan altid fjerne din egen smagning.
 - Import og eksport i menuen virker på den valgte samling. I en fælles samling eksporterer du dine egne øl og ønsker.
 - **Log ud** sender først, hvad der mangler. Er der ændringer, der ikke kan sendes, spørger appen, før de slettes. Samlingen **På telefonen** røres aldrig.
+
+**Opgradering fra 2.0 til 2.1:** importér `build/hopdiary-upgrade-2.1.sql` i phpMyAdmin i den database, Hop Diary bruger, én gang. Den tilføjer retten **Må indtaste for andre**. Upload derefter den nye pakke som nedenfor.
 
 **Ny version:** kør `bash tools/web/package.sh` igen, og upload hele `build/hopdiary/` igen, undtagen `install.php`. Lad `config.php` og `data/` blive, hvor de er: `config.php` findes ikke i pakken, og `data/` indeholder billederne.
 
