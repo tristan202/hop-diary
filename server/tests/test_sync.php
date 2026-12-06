@@ -290,3 +290,40 @@ function test_proxy_vote_takes_it_off_the_wishlist(): void {
     push($db, $p, $l, [], [['beer_uid' => U1, 'user_id' => $aid, 'set' => ['rating' => 4]]]);
     eq(false, tasting_of($db, $a, $l, $aid)['wish']);
 }
+
+function test_tags_and_buy_again_round_trip(): void {
+    [$db, $l, $a] = sync_setup();
+    $aid = uid_of($db, $a);
+    push($db, $a, $l, [['uid' => U1, 'set' => ['name' => 'Pils']]], [['beer_uid' => U1, 'set' => ['rating' => 4]]]);
+    $t = tasting_of($db, $a, $l, $aid);
+    eq('', $t['tags']);
+    eq(null, $t['buy_again']);
+    push($db, $a, $l, [], [['beer_uid' => U1, 'set' => ['tags' => 'citrus,coffee', 'buy_again' => true]]]);
+    $t = tasting_of($db, $a, $l, $aid);
+    eq('citrus,coffee', $t['tags']);
+    eq(true, $t['buy_again']);
+    push($db, $a, $l, [], [['beer_uid' => U1, 'set' => ['buy_again' => false]]]);
+    eq(false, tasting_of($db, $a, $l, $aid)['buy_again']);
+    push($db, $a, $l, [], [['beer_uid' => U1, 'set' => ['buy_again' => null]]]);
+    eq(null, tasting_of($db, $a, $l, $aid)['buy_again']);
+}
+
+function test_tags_and_buy_again_validation(): void {
+    [$db, $l, $a] = sync_setup();
+    $beer = [['uid' => U1, 'set' => ['name' => 'Pils']]];
+    eq([400, ['ok' => false, 'error' => 'bad_value']], push($db, $a, $l, $beer, [['beer_uid' => U1, 'set' => ['buy_again' => 'ja']]]));
+    eq([400, ['ok' => false, 'error' => 'too_long']], push($db, $a, $l, $beer, [['beer_uid' => U1, 'set' => ['tags' => str_repeat('x', 501)]]]));
+    eq(200, push($db, $a, $l, $beer, [['beer_uid' => U1, 'set' => ['tags' => str_repeat('x', 500), 'buy_again' => 1]]])[0]);
+}
+
+function test_proxy_drops_tags_and_buy_again(): void {
+    [$db, $l, $a, $p] = proxy_setup(true);
+    $aid = uid_of($db, $a);
+    [$s, $j] = push($db, $p, $l, [], [['beer_uid' => U1, 'user_id' => $aid, 'set' => ['rating' => 4, 'tags' => 'citrus', 'buy_again' => false]]]);
+    eq(200, $s);
+    eq([], $j['rejected']);
+    $t = tasting_of($db, $a, $l, $aid);
+    eq(4.0, $t['rating']);
+    eq('', $t['tags']);
+    eq(null, $t['buy_again']);
+}

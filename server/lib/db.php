@@ -49,7 +49,7 @@ function migrate(PDO $db): void {
             rev BIGINT NOT NULL DEFAULT 0",
         'tastings' => "beer_uid CHAR(36) NOT NULL, user_id INT NOT NULL, rating DOUBLE NOT NULL DEFAULT 0, notes TEXT NULL,
             date {$s(10)}, place {$s(200)}, lat DOUBLE NULL, lng DOUBLE NULL, count INT NOT NULL DEFAULT 1,
-            price DOUBLE NULL, currency {$s(10)}, wish INT NOT NULL DEFAULT 0, deleted INT NOT NULL DEFAULT 0,
+            price DOUBLE NULL, currency {$s(10)}, wish INT NOT NULL DEFAULT 0, tags {$s(500)}, buy_again INT NULL, deleted INT NOT NULL DEFAULT 0,
             rev BIGINT NOT NULL DEFAULT 0, PRIMARY KEY (beer_uid, user_id)",
         'images' => "name CHAR(68) NOT NULL, collection_id INT NOT NULL, created BIGINT NOT NULL DEFAULT 0,
             PRIMARY KEY (collection_id, name)",
@@ -57,9 +57,9 @@ function migrate(PDO $db): void {
     ];
     foreach ($tables as $t => $cols) $db->exec("CREATE TABLE IF NOT EXISTS $t ($cols)$tail");
     // columns added after 2.0: a database made then gets them here
-    $hasProxy = $my ? (bool)$db->query("SHOW COLUMNS FROM users LIKE 'can_proxy'")->fetch()
-        : in_array('can_proxy', array_column($db->query('PRAGMA table_info(users)')->fetchAll(), 'name'), true);
-    if (!$hasProxy) $db->exec('ALTER TABLE users ADD COLUMN can_proxy INT NOT NULL DEFAULT 0');
+    add_column($db, 'users', 'can_proxy', 'INT NOT NULL DEFAULT 0');
+    add_column($db, 'tastings', 'tags', $s(500));
+    add_column($db, 'tastings', 'buy_again', 'INT NULL');
     foreach (['login_attempts' => 'k, at', 'beers' => 'collection_id, rev', 'tastings' => 'rev'] as $t => $cols) {
         $name = "ix_$t";
         if ($my) {
@@ -70,6 +70,12 @@ function migrate(PDO $db): void {
         }
     }
     $db->exec(($my ? 'INSERT IGNORE' : 'INSERT OR IGNORE') . " INTO meta (k, v) VALUES ('rev', 0)");
+}
+
+function add_column(PDO $db, string $table, string $col, string $def): void {
+    $has = is_mysql($db) ? (bool)$db->query("SHOW COLUMNS FROM $table LIKE '$col'")->fetch()
+        : in_array($col, array_column($db->query("PRAGMA table_info($table)")->fetchAll(), 'name'), true);
+    if (!$has) $db->exec("ALTER TABLE $table ADD COLUMN $col $def");
 }
 
 /**

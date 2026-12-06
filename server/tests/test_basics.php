@@ -27,3 +27,17 @@ function test_migrate_adds_can_proxy_to_old_users_table(): void {
     migrate($db); // and again: no duplicate column
     eq(0, (int)$db->query("SELECT can_proxy FROM users")->fetchColumn());
 }
+
+function test_migrate_adds_tastings_columns(): void {
+    $db = db_connect(['dsn' => 'sqlite::memory:', 'user' => '', 'pass' => '']);
+    $db->exec("CREATE TABLE tastings (beer_uid CHAR(36) NOT NULL, user_id INT NOT NULL, rating DOUBLE NOT NULL DEFAULT 0, notes TEXT NULL,
+        date VARCHAR(10) NOT NULL DEFAULT '', place VARCHAR(200) NOT NULL DEFAULT '', lat DOUBLE NULL, lng DOUBLE NULL, count INT NOT NULL DEFAULT 1,
+        price DOUBLE NULL, currency VARCHAR(10) NOT NULL DEFAULT '', wish INT NOT NULL DEFAULT 0, deleted INT NOT NULL DEFAULT 0,
+        rev BIGINT NOT NULL DEFAULT 0, PRIMARY KEY (beer_uid, user_id))");
+    $db->exec("INSERT INTO tastings (beer_uid, user_id) VALUES ('x', 1)");
+    migrate($db);
+    migrate($db);
+    $r = $db->query("SELECT tags, buy_again FROM tastings")->fetch();
+    eq('', $r['tags']);
+    eq(null, $r['buy_again']);
+}
