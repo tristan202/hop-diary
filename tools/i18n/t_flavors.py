@@ -1,0 +1,48 @@
+# Flavor words, "would buy again" and searching the web with AI: key -> lang -> text. Order: en da de sv nb fi nl fr es it pl
+L = ['en', 'da', 'de', 'sv', 'nb', 'fi', 'nl', 'fr', 'es', 'it', 'pl']
+def row(*v): return dict(zip(L, v))
+
+W = {
+'flavor_citrus': row('Citrus', 'Citrus', 'Zitrus', 'Citrus', 'Sitrus', 'Sitrus', 'Citrus', 'Agrumes', 'Cítrico', 'Agrumi', 'Cytrusy'),
+'flavor_tropical': row('Tropical fruit', 'Tropisk frugt', 'Tropische Früchte', 'Tropisk frukt', 'Tropisk frukt', 'Trooppiset hedelmät',
+    'Tropisch fruit', 'Fruits tropicaux', 'Fruta tropical', 'Frutta tropicale', 'Owoce tropikalne'),
+'flavor_pine': row('Pine', 'Fyrrenål', 'Kiefer', 'Tall', 'Furu', 'Mänty', 'Den', 'Pin', 'Pino', 'Pino', 'Sosna'),
+'flavor_bitter': row('Hop bitter', 'Humlebitter', 'Hopfenbitter', 'Humlebeska', 'Humlebitter', 'Humalankatkera', 'Hopbitter',
+    'Amertume du houblon', 'Amargor de lúpulo', 'Amaro di luppolo', 'Chmielowa goryczka'),
+'flavor_caramel': row('Caramel', 'Karamel', 'Karamell', 'Kola', 'Karamell', 'Karamelli', 'Karamel', 'Caramel', 'Caramelo', 'Caramello', 'Karmel'),
+'flavor_roast': row('Roasted malt', 'Ristet malt', 'Röstmalz', 'Rostad malt', 'Ristet malt', 'Paahdettu mallas', 'Geroosterde mout',
+    'Malt torréfié', 'Malta tostada', 'Malto tostato', 'Palony słód'),
+'flavor_chocolate': row('Chocolate', 'Chokolade', 'Schokolade', 'Choklad', 'Sjokolade', 'Suklaa', 'Chocolade', 'Chocolat', 'Chocolate',
+    'Cioccolato', 'Czekolada'),
+'flavor_coffee': row('Coffee', 'Kaffe', 'Kaffee', 'Kaffe', 'Kaffe', 'Kahvi', 'Koffie', 'Café', 'Café', 'Caffè', 'Kawa'),
+'flavor_vanilla': row('Vanilla', 'Vanilje', 'Vanille', 'Vanilj', 'Vanilje', 'Vanilja', 'Vanille', 'Vanille', 'Vainilla', 'Vaniglia', 'Wanilia'),
+'flavor_sour': row('Sour', 'Syrlig', 'Sauer', 'Syrlig', 'Syrlig', 'Hapan', 'Zuur', 'Acide', 'Ácido', 'Acido', 'Kwaśne'),
+'flavor_berry': row('Berries', 'Bær', 'Beeren', 'Bär', 'Bær', 'Marjat', 'Bessen', 'Fruits rouges', 'Frutos rojos', 'Frutti di bosco', 'Owoce jagodowe'),
+'flavor_spicy': row('Spicy', 'Krydret', 'Würzig', 'Kryddig', 'Krydret', 'Mausteinen', 'Kruidig', 'Épicé', 'Especiado', 'Speziato', 'Korzenne'),
+'flavor_floral': row('Floral', 'Blomster', 'Blumig', 'Blommig', 'Blomster', 'Kukkainen', 'Bloemig', 'Floral', 'Floral', 'Floreale', 'Kwiatowe'),
+'flavor_bready': row('Bread & grain', 'Brød & korn', 'Brot & Getreide', 'Bröd & spannmål', 'Brød & korn', 'Leipä & vilja', 'Brood & graan',
+    'Pain & céréales', 'Pan y cereal', 'Pane e cereali', 'Chleb i zboże'),
+'flavor_dry': row('Dry', 'Tør', 'Trocken', 'Torr', 'Tørr', 'Kuiva', 'Droog', 'Sec', 'Seco', 'Secco', 'Wytrawne'),
+'flavor_creamy': row('Creamy', 'Cremet', 'Cremig', 'Krämig', 'Kremet', 'Kermainen', 'Romig', 'Crémeux', 'Cremoso', 'Cremoso', 'Kremowe'),
+'flavors': row('Flavours', 'Smage', 'Aromen', 'Smaker', 'Smaker', 'Maut', 'Smaken', 'Saveurs', 'Sabores', 'Sapori', 'Smaki'),
+'buy_again': row('Would buy again', 'Ville købe igen', 'Würde ich wieder kaufen', 'Skulle köpa igen', 'Ville kjøpt igjen', 'Ostaisin uudelleen',
+    'Zou ik weer kopen', 'Je la rachèterais', 'La volvería a comprar', 'La ricomprerei', 'Kupiłbym ponownie'),
+'answer_yes': row('Yes', 'Ja', 'Ja', 'Ja', 'Ja', 'Kyllä', 'Ja', 'Oui', 'Sí', 'Sì', 'Tak'),
+'answer_no': row('No', 'Nej', 'Nein', 'Nej', 'Nei', 'Ei', 'Nee', 'Non', 'No', 'No', 'Nie'),
+# %1$s is the share already formatted with its percent sign ("72 %"), %2$s the number of answers
+'buy_again_share': row('%1$s of %2$s say yes', '%1$s af %2$s siger ja', '%1$s von %2$s sagen ja', '%1$s av %2$s säger ja',
+    '%1$s av %2$s sier ja', '%1$s / %2$s sanoo kyllä', '%1$s van %2$s zegt ja', '%1$s sur %2$s disent oui', '%1$s de %2$s dicen sí',
+    '%1$s su %2$s dicono sì', '%1$s z %2$s mówi tak'),
+'search_web': row('Search the web', 'Søg på nettet', 'Im Netz suchen', 'Sök på nätet', 'Søk på nettet', 'Hae verkosta', 'Zoek op internet',
+    'Chercher sur le web', 'Buscar en la web', 'Cerca sul web', 'Szukaj w sieci'),
+'search_web_filled': row('Filled in from the web: %1$s', 'Udfyldt fra nettet: %1$s', 'Aus dem Netz ergänzt: %1$s', 'Ifyllt från nätet: %1$s',
+    'Fylt ut fra nettet: %1$s', 'Täytetty verkosta: %1$s', 'Ingevuld van internet: %1$s', 'Complété depuis le web : %1$s',
+    'Completado desde la web: %1$s', 'Compilato dal web: %1$s', 'Uzupełniono z sieci: %1$s'),
+'search_web_nothing': row('Nothing new found on the web', 'Intet nyt fundet på nettet', 'Nichts Neues im Netz gefunden',
+    'Inget nytt hittades på nätet', 'Ingenting nytt funnet på nettet', 'Verkosta ei löytynyt mitään uutta', 'Niets nieuws gevonden op internet',
+    'Rien de nouveau trouvé sur le web', 'No se encontró nada nuevo en la web', 'Niente di nuovo trovato sul web', 'Nie znaleziono nic nowego w sieci'),
+'search_web_failed': row('The search failed', 'Søgningen mislykkedes', 'Die Suche ist fehlgeschlagen', 'Sökningen misslyckades',
+    'Søket mislyktes', 'Haku epäonnistui', 'Het zoeken is mislukt', 'La recherche a échoué', 'La búsqueda falló', 'La ricerca non è riuscita',
+    'Wyszukiwanie nie powiodło się'),
+}
+P = {}
