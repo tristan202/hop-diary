@@ -2,6 +2,7 @@ package dk.hopdiary.ui
 
 import androidx.compose.ui.platform.LocalContext
 import dk.hopdiary.R
+import dk.hopdiary.data.FlavorStats
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
@@ -47,7 +48,7 @@ import dk.hopdiary.data.CollectionStats
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StatsScreen(s: CollectionStats, onBack: () -> Unit, scope: (@Composable () -> Unit)? = null) {
+fun StatsScreen(s: CollectionStats, f: FlavorStats?, onBack: () -> Unit, scope: (@Composable () -> Unit)? = null) {
     BackHandler(onBack = onBack)
     Scaffold(
         topBar = {
@@ -89,6 +90,20 @@ fun StatsScreen(s: CollectionStats, onBack: () -> Unit, scope: (@Composable () -
             if (s.topCountries.isNotEmpty()) item { ChartCard(R.string.chart_countries, R.string.chart_top_sub) { HBars(s.topCountries) } }
             if (s.topBreweries.isNotEmpty()) item { ChartCard(R.string.chart_breweries, R.string.chart_top_sub) { HBars(s.topBreweries) } }
             if (s.topStyles.isNotEmpty()) item { ChartCard(R.string.chart_styles, R.string.chart_top_sub) { HBars(s.topStyles) } }
+            // the label carries the average rating of the tastings with that word
+            if (f != null && f.tags.isNotEmpty()) item {
+                ChartCard(R.string.flavors, R.string.chart_top_sub) {
+                    HBars(f.tags.map { t -> Bar(stringResource(flavorLabel(t.key)!!) + (t.avg?.let { " · %.1f★".format(it) } ?: ""), t.count) })
+                }
+            }
+            if (f != null && f.answers > 0) item {
+                ElevatedCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.buy_again), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.buy_again_share, "${Math.round(100.0 * f.yes / f.answers)} %", f.answers))
+                    }
+                }
+            }
         }
     }
 }

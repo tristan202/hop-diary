@@ -355,6 +355,11 @@ fun EditScreen(
                 )
             }
 
+            val flavors: @Composable () -> Unit = {
+                FlavorChips(b.tags) { b = b.copy(tags = it) }
+                BuyAgainChips(b.buyAgain) { b = b.copy(buyAgain = it) }
+            }
+
             if (server == null) {
                 rating()
                 dateAndCount()
@@ -362,6 +367,7 @@ fun EditScreen(
                 abvIbuBlgEbc()
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { price(Modifier.weight(1f)); currency(Modifier.weight(1f)); size(Modifier.weight(1f)) }
                 barcode()
+                if (!b.wish) flavors()
                 notes()
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { country(Modifier.weight(1f)); size(Modifier.weight(1f)) }
@@ -373,6 +379,7 @@ fun EditScreen(
                 dateAndCount()
                 place(Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { price(Modifier.weight(1f)); currency(Modifier.weight(1f)) }
+                if (!b.wish) flavors()
                 notes()
                 if (server.hasMine) TextButton({ confirmRemoveMine = true }) { Text(stringResource(R.string.remove_my_tasting)) }
                 if (server.members.isNotEmpty()) {
@@ -392,6 +399,7 @@ fun EditScreen(
                             }
                             val line = listOf(t.date, t.place).filter { it.isNotBlank() }.joinToString(" · ")
                             if (line.isNotEmpty()) Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            flavorLine(t.tags, t.buyAgain).takeIf { it.isNotEmpty() }?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                             if (t.notes.isNotBlank()) Text(t.notes, style = MaterialTheme.typography.bodyMedium)
                         }
                     }

@@ -170,7 +170,8 @@ private fun App(vm: BeerViewModel) {
         list?.let { AchievementsScreen(it, onBack = { achievementsOpen = false }, scope = scopeChip) }
     } else if (statsOpen) {
         val collection by vm.collection.collectAsStateWithLifecycle()
-        collection?.let { StatsScreen(it, onBack = { statsOpen = false }, scope = scopeChip) }
+        val flavors by vm.flavors.collectAsStateWithLifecycle()
+        collection?.let { StatsScreen(it, flavors, onBack = { statsOpen = false }, scope = scopeChip) }
     } else if (settings) {
         val backup by vm.backup.collectAsStateWithLifecycle()
         val theme by vm.theme.collectAsStateWithLifecycle()

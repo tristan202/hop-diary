@@ -108,6 +108,12 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
     val collection = tasted.map { dk.hopdiary.data.collectionStats(it.orEmpty()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /** Flavor words and "would buy again" for the statistics screen; every member's tastings in the whole-collection view. */
+    val flavors = combine(all, rows, scopeAll) { l, r, a ->
+        dk.hopdiary.data.flavorStats(if (r != null) ServerView.tastes(r, a)
+            else l.orEmpty().filterNot { it.wish }.map { dk.hopdiary.data.Taste(it.tags, it.buyAgain, it.rating) })
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     private val _messages = Channel<String>(Channel.BUFFERED)
     val messages = _messages.receiveAsFlow()
 
@@ -167,7 +173,8 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
                 val row = before?.let { row(it.id) }
                 // like the web app: a tasting only when there is one already, the beer is new, it is a wish, or something was filled in
                 val withTasting = row?.mine != null || row == null || beer.wish ||
-                    beer.rating > 0 || beer.notes.isNotBlank() || beer.date.isNotEmpty() || beer.place.isNotBlank()
+                    beer.rating > 0 || beer.notes.isNotBlank() || beer.date.isNotEmpty() || beer.place.isNotBlank() ||
+                    beer.tags.isNotBlank() || beer.buyAgain != null
                 server.save(s.id, row, before, beer, withTasting)
                 syncSoon(s.id)
             }
