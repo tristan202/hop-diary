@@ -47,6 +47,14 @@ Vælg tjeneste under **⋮ → Indstillinger → Læsning af etiketter**, og ind
 
 Billedet sendes direkte fra telefonen til den valgte tjeneste. Nøglerne gemmes kun på telefonen.
 
+## Søg på nettet
+
+**Søg på nettet** på redigeringsskærmen lader samme AI-tjeneste og nøgle som **Læs etiket** søge efter øllen på nettet ud fra stregkode, navn og bryggeri: Gemini med Google-søgning, Claude med Anthropics web-søgning. Kun tomme felter udfyldes; det, du har skrevet, bliver stående. Finder scanneren ikke stregkoden i Open Food Facts, tilbyder appen både søgning og at læse etiketten. Søgningen kører kun, når du trykker.
+
+## Smage og "ville købe igen"
+
+Under din smagning kan du trykke på faste smagsord (citrus, kaffe, syrlig …) og svare **Ja** eller **Nej** til **Ville købe igen**. Et tryk på det valgte svar fjerner det igen. Statistikken viser de hyppigste smage med deres gennemsnitlige karakter og hvor mange der ville købe øllen igen. På telefonen og i web-appen; i en fælles samling er det din egen smagning, og de andres står under deres smagninger.
+
 ## Synkronisering mellem flere telefoner
 
 Logens fælles samlinger synkroniseres via serveren (se **Telefonen og serveren** under *Hop Diary på nettet*). Backup-filen herunder gælder kun samlingen **På telefonen**.
@@ -155,6 +163,8 @@ Web-appen kræver forbindelse til serveren. Alt, du gemmer, ligger straks i den 
 - En øl, som andre har smagt, kan kun slettes af en administrator. Du kan altid fjerne din egen smagning.
 - Import og eksport i menuen virker på den valgte samling. I en fælles samling eksporterer du dine egne øl og ønsker.
 - **Log ud** sender først, hvad der mangler. Er der ændringer, der ikke kan sendes, spørger appen, før de slettes. Samlingen **På telefonen** røres aldrig.
+
+**Opgradering fra 2.1 til 2.2:** upload den nye pakke som nedenfor; serveren tilføjer selv de nye felter første gang, den bruges (eller importér `build/hopdiary-upgrade-2.2.sql` i phpMyAdmin). Opgradér serveren før telefonerne: en telefon med 2.2 kan ikke synkronisere mod en server med 2.1, men dens ændringer venter og sendes, når serveren er opgraderet.
 
 **Opgradering fra 2.0 til 2.1:** importér `build/hopdiary-upgrade-2.1.sql` i phpMyAdmin i den database, Hop Diary bruger, én gang. Den tilføjer retten **Må indtaste for andre**. Upload derefter den nye pakke som nedenfor.
 
