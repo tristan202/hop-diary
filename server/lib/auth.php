@@ -31,12 +31,13 @@ function token_from(array $server): ?string {
 /** The logged-in user (without password hash), or 401. */
 function current_user(PDO $db, array $server): array {
     $t = token_from($server) ?? fail(401, 'unauthorized');
-    $q = $db->prepare('SELECT u.id, u.username, u.display_name, u.is_admin, u.disabled FROM tokens t JOIN users u ON u.id = t.user_id WHERE t.hash = ?');
+    $q = $db->prepare('SELECT u.id, u.username, u.display_name, u.is_admin, u.can_proxy, u.disabled FROM tokens t JOIN users u ON u.id = t.user_id WHERE t.hash = ?');
     $q->execute([hash('sha256', $t)]);
     $u = $q->fetch();
     if (!$u || $u['disabled']) fail(401, 'unauthorized');
     $db->prepare('UPDATE tokens SET last_used = ? WHERE hash = ?')->execute([now_ms(), hash('sha256', $t)]);
-    return ['id' => (int)$u['id'], 'username' => $u['username'], 'display_name' => $u['display_name'], 'is_admin' => (bool)$u['is_admin']];
+    return ['id' => (int)$u['id'], 'username' => $u['username'], 'display_name' => $u['display_name'], 'is_admin' => (bool)$u['is_admin'],
+        'can_proxy' => (bool)$u['can_proxy']];
 }
 
 function is_member(PDO $db, int $userId, int $collectionId): bool {

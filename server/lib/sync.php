@@ -117,7 +117,9 @@ function route_push(PDO $db, array $req): array {
     $tastings = [];
     foreach ($b['tastings'] ?? [] as $x) {
         if (!is_array($x)) fail(400, 'bad_request');
-        $tastings[] = ['uid' => clean_uid($x['beer_uid'] ?? null), 'set' => clean_set($x['set'] ?? null, TASTING_FIELDS), 'delete' => !empty($x['delete'])];
+        $who = $x['user_id'] ?? $u['id'];
+        if (!is_int($who)) fail(400, 'bad_request');
+        $tastings[] = ['uid' => clean_uid($x['beer_uid'] ?? null), 'user' => $who, 'set' => clean_set($x['set'] ?? null, TASTING_FIELDS), 'delete' => !empty($x['delete'])];
     }
 
     $db->beginTransaction();
@@ -170,16 +172,21 @@ function route_push(PDO $db, array $req): array {
         $getBeer->execute([$ch['uid']]);
         $beer = $getBeer->fetch() ?: null;
         if (!$beer || (int)$beer['collection_id'] !== $c) { $rejected[] = ['beer_uid' => $ch['uid'], 'reason' => 'unknown_beer']; continue; }
-        $getTasting->execute([$ch['uid'], $u['id']]);
+        // another member's vote: only with the right, and only for a member of this collection
+        $who = $ch['user'];
+        if ($who !== $u['id'] && (!($u['is_admin'] || $u['can_proxy']) || !is_member($db, $who, $c))) {
+            $rejected[] = ['beer_uid' => $ch['uid'], 'user_id' => $who, 'reason' => 'forbidden']; continue;
+        }
+        $getTasting->execute([$ch['uid'], $who]);
         $row = $getTasting->fetch() ?: null;
         if ($ch['delete']) {
-            if ($row && !$row['deleted']) $db->prepare('UPDATE tastings SET deleted = 1, rev = ? WHERE beer_uid = ? AND user_id = ?')->execute([$newRev(), $ch['uid'], $u['id']]);
+            if ($row && !$row['deleted']) $db->prepare('UPDATE tastings SET deleted = 1, rev = ? WHERE beer_uid = ? AND user_id = ?')->execute([$newRev(), $ch['uid'], $who]);
             continue;
         }
         if (!$ch['set']) continue;
         if (!$row) {
-            $db->prepare('INSERT INTO tastings (beer_uid, user_id, notes, rev) VALUES (?, ?, ?, ?)')->execute([$ch['uid'], $u['id'], '', $newRev()]);
-            $getTasting->execute([$ch['uid'], $u['id']]);
+            $db->prepare('INSERT INTO tastings (beer_uid, user_id, notes, rev) VALUES (?, ?, ?, ?)')->execute([$ch['uid'], $who, '', $newRev()]);
+            $getTasting->execute([$ch['uid'], $who]);
             $row = $getTasting->fetch();
         }
         $changes = [];
@@ -188,7 +195,7 @@ function route_push(PDO $db, array $req): array {
         if ($beer['deleted']) $db->prepare('UPDATE beers SET deleted = 0, rev = ? WHERE uid = ?')->execute([$newRev(), $ch['uid']]);
         if (!$changes) continue;
         $sets = implode(', ', array_map(fn($k) => "$k = ?", array_keys($changes)));
-        $db->prepare("UPDATE tastings SET $sets, rev = ? WHERE beer_uid = ? AND user_id = ?")->execute([...array_values($changes), $newRev(), $ch['uid'], $u['id']]);
+        $db->prepare("UPDATE tastings SET $sets, rev = ? WHERE beer_uid = ? AND user_id = ?")->execute([...array_values($changes), $newRev(), $ch['uid'], $who]);
     }
     $db->commit();
 

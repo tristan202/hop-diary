@@ -9,9 +9,9 @@ function require_admin(PDO $db, array $req): array {
 
 function route_admin_users(PDO $db, array $req): array {
     require_admin($db, $req);
-    $rows = $db->query('SELECT id, username, display_name, is_admin, disabled FROM users ORDER BY username')->fetchAll();
+    $rows = $db->query('SELECT id, username, display_name, is_admin, can_proxy, disabled FROM users ORDER BY username')->fetchAll();
     return ['users' => array_map(fn($r) => ['id' => (int)$r['id'], 'username' => $r['username'], 'display_name' => $r['display_name'],
-        'is_admin' => (bool)$r['is_admin'], 'disabled' => (bool)$r['disabled']], $rows)];
+        'is_admin' => (bool)$r['is_admin'], 'can_proxy' => (bool)$r['can_proxy'], 'disabled' => (bool)$r['disabled']], $rows)];
 }
 
 function route_admin_create_user(PDO $db, array $req): array {
@@ -30,6 +30,7 @@ function route_admin_update_user(PDO $db, array $req): array {
     if ($id === $me['id'] && ((array_key_exists('is_admin', $b) && !$b['is_admin']) || !empty($b['disabled']))) fail(400, 'cannot_demote_self');
     if (isset($b['display_name'])) $db->prepare('UPDATE users SET display_name = ? WHERE id = ?')->execute([short_text((string)$b['display_name']), $id]);
     if (array_key_exists('is_admin', $b)) $db->prepare('UPDATE users SET is_admin = ? WHERE id = ?')->execute([$b['is_admin'] ? 1 : 0, $id]);
+    if (array_key_exists('can_proxy', $b)) $db->prepare('UPDATE users SET can_proxy = ? WHERE id = ?')->execute([$b['can_proxy'] ? 1 : 0, $id]);
     if (array_key_exists('disabled', $b)) {
         $db->prepare('UPDATE users SET disabled = ? WHERE id = ?')->execute([$b['disabled'] ? 1 : 0, $id]);
         if ($b['disabled']) $db->prepare('DELETE FROM tokens WHERE user_id = ?')->execute([$id]);

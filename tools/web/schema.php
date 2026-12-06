@@ -10,7 +10,8 @@ final class Recorder extends PDO {
     public function getAttribute(int $a): mixed { return $a === PDO::ATTR_DRIVER_NAME ? 'mysql' : parent::getAttribute($a); }
     public function exec(string $s): int|false { $this->sql[] = $s; return 0; }
     public function query(string $s, ?int $mode = null, mixed ...$args): PDOStatement|false {
-        return parent::query('SELECT 1 WHERE 0'); // SHOW INDEX: "not there yet"
+        // SHOW INDEX: not there yet, so it is created; SHOW COLUMNS: there, since CREATE TABLE already has it
+        return parent::query(str_starts_with($s, 'SHOW COLUMNS') ? 'SELECT 1' : 'SELECT 1 WHERE 0');
     }
 }
 

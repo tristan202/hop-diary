@@ -203,3 +203,70 @@ function test_pull_reads_one_snapshot(): void {
     ok($db->began >= 1, 'pull ran outside a transaction');
     ok(!$db->inTransaction(), 'pull left a transaction open');
 }
+
+/** The user id behind a login, from "me". */
+function uid_of(PDO $db, array $as): int { return handle($db, 'GET', 'me', [], null, $as)[1]['user']['id']; }
+
+/** A beer U1 in L, made by allan; puddi gets can_proxy when [right]. */
+function proxy_setup(bool $right): array {
+    [$db, $l, $a, $p, $bo] = sync_setup();
+    push($db, $a, $l, [['uid' => U1, 'set' => ['name' => 'Hvede']]]);
+    if ($right) $db->exec("UPDATE users SET can_proxy = 1 WHERE username = 'puddi'");
+    return [$db, $l, $a, $p, $bo];
+}
+
+function tasting_of(PDO $db, array $as, int $l, int $user): ?array {
+    foreach (pull($db, $as, $l)['tastings'] as $t) if ($t['user_id'] === $user && !$t['deleted']) return $t;
+    return null;
+}
+
+function test_proxy_sets_others_rating(): void {
+    [$db, $l, $a, $p] = proxy_setup(true);
+    $aid = uid_of($db, $a);
+    [$s, $j] = push($db, $p, $l, [], [['beer_uid' => U1, 'user_id' => $aid, 'set' => ['rating' => 4, 'date' => '2026-12-06']]]);
+    eq(200, $s, json_encode($j));
+    eq([], $j['rejected']);
+    $t = tasting_of($db, $a, $l, $aid);
+    eq(4.0, $t['rating']);
+    eq('2026-12-06', $t['date']);
+    eq(null, tasting_of($db, $a, $l, uid_of($db, $p))); // nothing written for puddi himself
+}
+
+function test_proxy_without_right_is_forbidden(): void {
+    [$db, $l, $a, $p] = proxy_setup(false);
+    $aid = uid_of($db, $a);
+    [, $j] = push($db, $p, $l, [], [['beer_uid' => U1, 'user_id' => $aid, 'set' => ['rating' => 4]]]);
+    eq([['beer_uid' => U1, 'user_id' => $aid, 'reason' => 'forbidden']], $j['rejected']);
+    eq(null, tasting_of($db, $a, $l, $aid));
+}
+
+function test_proxy_target_must_be_member(): void {
+    [$db, $l, $a, $p, $bo] = proxy_setup(true);
+    $boid = (int)$db->query("SELECT id FROM users WHERE username = 'lordbo'")->fetchColumn();
+    [, $j] = push($db, $p, $l, [], [['beer_uid' => U1, 'user_id' => $boid, 'set' => ['rating' => 4]]]);
+    eq([['beer_uid' => U1, 'user_id' => $boid, 'reason' => 'forbidden']], $j['rejected']);
+}
+
+function test_admin_may_enter_for_others(): void {
+    [$db, $l, $a, $p] = proxy_setup(false);
+    $pid = uid_of($db, $p);
+    [, $j] = push($db, $a, $l, [], [['beer_uid' => U1, 'user_id' => $pid, 'set' => ['rating' => 2.5]]]);
+    eq([], $j['rejected']);
+    eq(2.5, tasting_of($db, $a, $l, $pid)['rating']);
+}
+
+function test_proxy_delete_removes_others_tasting(): void {
+    [$db, $l, $a, $p] = proxy_setup(true);
+    $aid = uid_of($db, $a);
+    push($db, $a, $l, [], [['beer_uid' => U1, 'set' => ['rating' => 3, 'notes' => 'min']]]);
+    [, $j] = push($db, $p, $l, [], [['beer_uid' => U1, 'user_id' => $aid, 'delete' => true]]);
+    eq([], $j['rejected']);
+    eq(null, tasting_of($db, $a, $l, $aid));
+}
+
+function test_push_without_user_id_is_mine(): void {
+    [$db, $l, $a, $p] = proxy_setup(true);
+    push($db, $p, $l, [], [['beer_uid' => U1, 'set' => ['rating' => 5]]]);
+    eq(5.0, tasting_of($db, $a, $l, uid_of($db, $p))['rating']);
+    eq(null, tasting_of($db, $a, $l, uid_of($db, $a)));
+}

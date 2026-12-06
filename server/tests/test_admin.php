@@ -65,3 +65,15 @@ function test_admin_overlong_display_name_rejected(): void {
     [$s, $j] = handle($db, 'POST', 'admin/user', [], ['id' => $pid, 'display_name' => str_repeat('🍺', 101)], $a);
     eq([400, 'too_long'], [$s, $j['error'] ?? null]);
 }
+
+function test_admin_sets_can_proxy(): void {
+    [$db, $a, $pid] = admin_setup();
+    $p = login_as($db, 'puddi');
+    eq(false, handle($db, 'GET', 'me', [], null, $p)[1]['user']['can_proxy']);
+    eq(200, handle($db, 'POST', 'admin/user', [], ['id' => $pid, 'can_proxy' => true], $a)[0]);
+    [, $j] = handle($db, 'GET', 'admin/users', [], null, $a);
+    eq([false, true], array_column($j['users'], 'can_proxy')); // allan, puddi
+    eq(true, handle($db, 'GET', 'me', [], null, $p)[1]['user']['can_proxy']);
+    eq(false, handle($db, 'GET', 'me', [], null, $p)[1]['user']['is_admin']);
+    eq(403, handle($db, 'POST', 'admin/user', [], ['id' => $pid, 'can_proxy' => false], $p)[0]);
+}

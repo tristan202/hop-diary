@@ -13,5 +13,7 @@ cp "$root/server/data/.htaccess" "$out/data/"
 [ -f "$root/server/README.md" ] && cp "$root/server/README.md" "$out/"
 # the tables as SQL for phpMyAdmin, next to the folder rather than in it: it is not for the web
 php -d extension=pdo_sqlite "$root/tools/web/schema.php" > "$root/build/hopdiary.sql"
+# upgrading a server from 2.0: run this once in phpMyAdmin
+cp "$root/tools/web/upgrade-2.1.sql" "$root/build/hopdiary-upgrade-2.1.sql"
 echo "$out"
 echo "$root/build/hopdiary.sql"

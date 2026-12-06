@@ -35,7 +35,8 @@ function migrate(PDO $db): void {
     $s = fn(int $n) => "VARCHAR($n) NOT NULL DEFAULT ''";
     $tables = [
         'users' => "id $id, username VARCHAR(64) NOT NULL UNIQUE, display_name {$s(100)}, password_hash {$s(255)},
-            is_admin INT NOT NULL DEFAULT 0, disabled INT NOT NULL DEFAULT 0, created BIGINT NOT NULL DEFAULT 0",
+            is_admin INT NOT NULL DEFAULT 0, disabled INT NOT NULL DEFAULT 0, created BIGINT NOT NULL DEFAULT 0,
+            can_proxy INT NOT NULL DEFAULT 0",
         'tokens' => "hash CHAR(64) NOT NULL PRIMARY KEY, user_id INT NOT NULL, label {$s(100)},
             created BIGINT NOT NULL DEFAULT 0, last_used BIGINT NOT NULL DEFAULT 0",
         'login_attempts' => "id $id, k VARCHAR(190) NOT NULL, at BIGINT NOT NULL",
@@ -55,6 +56,10 @@ function migrate(PDO $db): void {
         'meta' => "k VARCHAR(32) NOT NULL PRIMARY KEY, v BIGINT NOT NULL DEFAULT 0",
     ];
     foreach ($tables as $t => $cols) $db->exec("CREATE TABLE IF NOT EXISTS $t ($cols)$tail");
+    // columns added after 2.0: a database made then gets them here
+    $hasProxy = $my ? (bool)$db->query("SHOW COLUMNS FROM users LIKE 'can_proxy'")->fetch()
+        : in_array('can_proxy', array_column($db->query('PRAGMA table_info(users)')->fetchAll(), 'name'), true);
+    if (!$hasProxy) $db->exec('ALTER TABLE users ADD COLUMN can_proxy INT NOT NULL DEFAULT 0');
     foreach (['login_attempts' => 'k, at', 'beers' => 'collection_id, rev', 'tastings' => 'rev'] as $t => $cols) {
         $name = "ix_$t";
         if ($my) {
