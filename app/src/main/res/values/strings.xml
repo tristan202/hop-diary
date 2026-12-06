@@ -3,7 +3,7 @@
 <resources>
     <string name="app_name" translatable="false">Hop Diary</string>
     <string name="about">About</string>
-    <string name="about_dedication">Developed for the Magnum Opus Lodge in Zealand, Denmark.</string>
+    <string name="about_dedication">Magnum Opus\' official hop log</string>
     <string name="about_members">Members of the lodge</string>
     <string name="ach_age_details">Your collection is %1$s old</string>
     <string name="ach_best">The best beer</string>
