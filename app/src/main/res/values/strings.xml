@@ -238,6 +238,7 @@
     <string name="rating_mine">yours: %1$s</string>
     <string name="rating_stars">%1$s stars</string>
     <string name="read_label">Read label</string>
+    <string name="rejected_forbidden">You may not enter votes for that member</string>
     <string name="rejected_has_other_tastings">Other members have tasted this beer, so only an administrator can delete it. You can remove your own tasting.</string>
     <string name="rejected_missing_image">A photo did not reach the server. Try saving again.</string>
     <string name="rejected_too_many_images">A beer can have at most 100 photos</string>

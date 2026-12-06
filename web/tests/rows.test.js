@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { toRows, tasted } from '../js/core/rows.js';
+import { toRows, tasted, roundHalf } from '../js/core/rows.js';
 
 const B = (uid, extra = {}) => ({ uid, name: uid.toUpperCase(), brewery: 'Br', style: '', country: 'DK', abv: 5, ibu: null, blg: null, ebc: '',
   bottle_size: '', barcode: '', images: [], deleted: false, rev: 1, ...extra });
@@ -50,4 +50,15 @@ test('whole collection: average, sum of counts, earliest dated tasting', () => {
   const all = tasted(toRows(s), 'all');
   assert.equal(all.length, 1);
   assert.deepEqual([all[0].rating, all[0].count, all[0].date, all[0].place, all[0].lat], [3.5, 4, '2023-01-01', 'Home', 55]);
+});
+
+test('roundHalf rounds to the nearest half star, halves up', () => {
+  assert.deepEqual([3.25, 3.74, 3.75, 1, 4.24].map(roundHalf), [3.5, 3.5, 4, 1, 4]);
+});
+
+test('score is the average rounded to half a star; no votes, no score', () => {
+  const s = state([B('a'), B('b')], [T('a', 1, { rating: 4 }), T('a', 2, { rating: 3 }), T('a', 3, { rating: 3 }), T('b', 1, { wish: true })]);
+  const [a, b] = toRows(s);
+  assert.equal(a.score, 3.5); // 3.33
+  assert.equal(b.score, null);
 });

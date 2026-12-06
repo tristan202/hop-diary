@@ -237,6 +237,7 @@
     <string name="rating_mine">la tuya: %1$s</string>
     <string name="rating_stars">%1$s estrellas</string>
     <string name="read_label">Leer etiqueta</string>
+    <string name="rejected_forbidden">No puedes introducir por ese miembro</string>
     <string name="rejected_has_other_tastings">Otros miembros han probado esta cerveza, así que solo un administrador puede borrarla. Puedes quitar tu propia cata.</string>
     <string name="rejected_missing_image">Una foto no llegó al servidor. Intenta guardar de nuevo.</string>
     <string name="rejected_too_many_images">Una cerveza puede tener como máximo 100 fotos</string>

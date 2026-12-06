@@ -52,6 +52,8 @@ export function adminScreen(ctx) {
         h('div', { class: 'row' },
           h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: u.is_admin, disabled: u.id === me(),
             onchange: (e) => updateUser(u.id, { is_admin: e.target.checked }) }), t('is_admin')),
+          h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: u.can_proxy,
+            onchange: (e) => updateUser(u.id, { can_proxy: e.target.checked }).then(refreshMe) }), t('can_proxy')),
           h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: u.disabled, disabled: u.id === me(),
             onchange: (e) => updateUser(u.id, { disabled: e.target.checked }) }), t('disabled')),
           h('button', { class: 'text', onclick: async () => {

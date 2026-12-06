@@ -237,6 +237,7 @@
     <string name="rating_mine">la vôtre : %1$s</string>
     <string name="rating_stars">%1$s étoiles</string>
     <string name="read_label">Lire l\'étiquette</string>
+    <string name="rejected_forbidden">Vous ne pouvez pas saisir pour ce membre</string>
     <string name="rejected_has_other_tastings">D\'autres membres ont goûté cette bière, seul un administrateur peut donc la supprimer. Vous pouvez supprimer votre propre dégustation.</string>
     <string name="rejected_missing_image">Une photo n\'est pas arrivée au serveur. Réessayez d\'enregistrer.</string>
     <string name="rejected_too_many_images">Une bière peut avoir au maximum 100 photos</string>

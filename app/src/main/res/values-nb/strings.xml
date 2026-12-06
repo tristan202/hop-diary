@@ -237,6 +237,7 @@
     <string name="rating_mine">din: %1$s</string>
     <string name="rating_stars">%1$s stjerner</string>
     <string name="read_label">Les etikett</string>
+    <string name="rejected_forbidden">Du kan ikke registrere for det medlemmet</string>
     <string name="rejected_has_other_tastings">Andre medlemmer har smakt dette ølet, så bare en administrator kan slette det. Du kan fjerne din egen smaking.</string>
     <string name="rejected_missing_image">Et bilde kom ikke frem til serveren. Prøv å lagre igjen.</string>
     <string name="rejected_too_many_images">Et øl kan ha høyst 100 bilder</string>

@@ -237,6 +237,7 @@
     <string name="rating_mine">jouw: %1$s</string>
     <string name="rating_stars">%1$s sterren</string>
     <string name="read_label">Etiket lezen</string>
+    <string name="rejected_forbidden">Je mag niet voor dat lid invoeren</string>
     <string name="rejected_has_other_tastings">Andere leden hebben dit bier geproefd, dus alleen een beheerder kan het verwijderen. Je kunt je eigen proeverij verwijderen.</string>
     <string name="rejected_missing_image">Een foto is niet bij de server aangekomen. Probeer opnieuw op te slaan.</string>
     <string name="rejected_too_many_images">Een bier kan maximaal 100 foto’s hebben</string>

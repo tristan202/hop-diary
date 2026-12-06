@@ -1,7 +1,7 @@
 import { h } from './dom.js';
 import { t } from '../core/i18n.js';
-import { toRows } from '../core/rows.js';
-import { diffBeer, diffTasting, buildPush, findDuplicate, parseNum, BEER_TEXT, BEER_NUM } from '../core/edit.js';
+import { toRows, roundHalf } from '../core/rows.js';
+import { diffBeer, diffTasting, buildPush, buildVote, findDuplicate, parseNum, BEER_TEXT, BEER_NUM } from '../core/edit.js';
 import { prepareImage } from '../core/images.js';
 import { photo, stars, fmtNum, fmtDate, memberName, confirmDialog } from './common.js';
 import { errorText } from './shell.js';
@@ -24,6 +24,45 @@ function ratingInput(value, onChange) {
   };
   paint();
   return h('div', {}, shown, ' ', out, range);
+}
+
+/**
+ * Every member's vote on [row]. With the right (can_proxy or administrator) the others' votes can be set here; each change
+ * is sent at once. My own vote is set under "Your tasting", so it is only shown here.
+ */
+function votesSection(ctx, row, cid) {
+  const s = ctx.store.state;
+  const canProxy = s.me?.is_admin || s.me?.can_proxy;
+  const byUser = new Map(row.tastings.map((x) => [x.user_id, x]));
+  const msg = h('p', { class: 'error', role: 'alert' });
+  const list = h('div', { class: 'stack' });
+  const total = h('span', { class: 'stars' });
+  async function send(userId, v) {
+    msg.textContent = '';
+    try {
+      const res = await ctx.store.push(buildVote(cid, row.uid, userId, v, byUser.get(userId) ?? null, today()));
+      if (res.rejected?.length) { msg.textContent = res.rejected.map((r) => t(`rejected_${r.reason}`)).join(' '); return; }
+      if (v > 0) byUser.set(userId, { ...(byUser.get(userId) ?? {}), rating: v }); else byUser.delete(userId);
+      draw();
+    } catch (e) { msg.textContent = errorText(e); }
+  }
+  function draw() {
+    const given = [...byUser.values()].map((x) => x.rating).filter((x) => x > 0);
+    total.textContent = given.length ? ` ${stars(roundHalf(given.reduce((a, b) => a + b, 0) / given.length))}` : '';
+    list.replaceChildren(...[...s.members].map(([id, name]) => {
+      const v = byUser.get(id)?.rating ?? 0;
+      const label = h('b', {}, name ?? t('member_n', id));
+      if (id === s.me?.id) return h('div', {}, label, ' ', h('span', { class: 'stars' }, stars(v)), ' ', h('span', { class: 'muted small' }, t('own_vote_above')));
+      if (!canProxy) return h('div', {}, label, ' ', v > 0 ? h('span', { class: 'stars' }, stars(v)) : h('span', { class: 'muted small' }, t('no_vote')));
+      const input = ratingInput(v, () => {});
+      input.querySelector('input').addEventListener('change', (e) => send(id, Number(e.target.value)));
+      return h('div', { class: 'stack' }, h('div', { class: 'row' }, label, h('span', { class: 'grow' }),
+        v > 0 ? h('button', { type: 'button', class: 'text', onclick: () => send(id, 0) }, t('remove_vote')) : null), input);
+    }));
+  }
+  draw();
+  return h('section', { class: 'card stack' },
+    h('h2', {}, t('votes'), total), list, msg);
 }
 
 /** #/beer/<uid>, #/new and #/new-wish */
@@ -160,6 +199,7 @@ export function beerScreen(ctx, mode, uidArg) {
         h('label', { class: 'field' }, h('span', {}, t('field_currency')), tin.currency)),
       h('label', { class: 'field' }, h('span', {}, t('field_notes')), tin.notes),
       h('label', { class: 'row' }, tin.wish, t('wishlist'))),
+    row ? votesSection(ctx, row, cid) : null,
     row?.others.length ? h('section', { class: 'card stack' }, h('h2', {}, t('others_tastings')),
       ...row.others.map((o) => h('div', {},
         h('div', {}, h('b', {}, memberName(o)), ' ', h('span', { class: 'stars' }, stars(o.rating)), o.wish ? ` · ${t('wishlist')}` : ''),

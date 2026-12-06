@@ -237,6 +237,7 @@
     <string name="rating_mine">tuo: %1$s</string>
     <string name="rating_stars">%1$s stelle</string>
     <string name="read_label">Leggi etichetta</string>
+    <string name="rejected_forbidden">Non puoi inserire per quel membro</string>
     <string name="rejected_has_other_tastings">Altri membri hanno assaggiato questa birra, quindi solo un amministratore può eliminarla. Puoi rimuovere la tua degustazione.</string>
     <string name="rejected_missing_image">Una foto non è arrivata al server. Prova a salvare di nuovo.</string>
     <string name="rejected_too_many_images">Una birra può avere al massimo 100 foto</string>

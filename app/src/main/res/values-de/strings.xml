@@ -237,6 +237,7 @@
     <string name="rating_mine">deine: %1$s</string>
     <string name="rating_stars">%1$s Sterne</string>
     <string name="read_label">Etikett lesen</string>
+    <string name="rejected_forbidden">Du darfst für dieses Mitglied nichts eintragen</string>
     <string name="rejected_has_other_tastings">Andere Mitglieder haben dieses Bier probiert, daher kann nur ein Administrator es löschen. Du kannst deine eigene Verkostung entfernen.</string>
     <string name="rejected_missing_image">Ein Foto hat den Server nicht erreicht. Versuche erneut zu speichern.</string>
     <string name="rejected_too_many_images">Ein Bier kann höchstens 100 Fotos haben</string>

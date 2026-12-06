@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { diffBeer, diffTasting, buildPush, findDuplicate, normKey, parseNum } from '../js/core/edit.js';
+import { diffBeer, diffTasting, buildPush, buildVote, findDuplicate, normKey, parseNum } from '../js/core/edit.js';
 
 const before = { uid: 'u', name: 'Pils', brewery: 'Carlsberg', style: '', country: 'DK', abv: 4.6, ibu: null, blg: null, ebc: '', bottle_size: '33 cl', barcode: '', images: [] };
 const form = (o = {}) => ({ name: 'Pils', brewery: 'Carlsberg', style: '', country: 'DK', abv: '4,6', ibu: '', blg: '', ebc: '', bottle_size: '33 cl', barcode: '', ...o });
@@ -39,4 +39,18 @@ test('duplicates ignore case and spaces, and the beer itself', () => {
   assert.equal(findDuplicate(rows, 'Hoptimist', 'Mikkeller', 'h'), null);
   assert.equal(findDuplicate(rows, 'Hoptimist', 'Other'), null);
   assert.equal(normKey('  Ølfabrikken   IPA ', 'X'), normKey('ølfabrikken ipa', 'x'));
+});
+
+test('a new vote for someone else sends the rating and the date only', () => {
+  assert.deepEqual(buildVote(7, 'u', 2, 4, null, '2026-12-06'),
+    { collection: 7, beers: [], tastings: [{ beer_uid: 'u', user_id: 2, set: { rating: 4, date: '2026-12-06' } }] });
+});
+
+test('a vote on an existing tasting changes the rating only, so their notes and date stay', () => {
+  assert.deepEqual(buildVote(7, 'u', 2, 2.5, { rating: 4, notes: 'theirs' }, '2026-12-06').tastings,
+    [{ beer_uid: 'u', user_id: 2, set: { rating: 2.5 } }]);
+});
+
+test('removing a vote deletes that member\'s tasting', () => {
+  assert.deepEqual(buildVote(7, 'u', 2, 0, { rating: 4 }, '2026-12-06').tastings, [{ beer_uid: 'u', user_id: 2, delete: true }]);
 });

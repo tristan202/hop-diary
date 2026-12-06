@@ -18,5 +18,9 @@ W = {
     'Din egen sätter du under Din provning', 'Din egen setter du under Din smaking', 'Omasi asetat kohdassa Sinun maistelusi',
     'Die van jou zet je bij Jouw proeverij', 'La vôtre se règle sous Votre dégustation', 'La tuya se pone en Tu cata',
     'La tua si imposta in La tua degustazione', 'Swój ustawiasz w Twoja degustacja'),
+'rejected_forbidden': row('You may not enter votes for that member', 'Du må ikke indtaste for det medlem', 'Du darfst für dieses Mitglied nichts eintragen',
+    'Du får inte registrera åt den medlemmen', 'Du kan ikke registrere for det medlemmet', 'Et voi merkitä tämän jäsenen puolesta',
+    'Je mag niet voor dat lid invoeren', 'Vous ne pouvez pas saisir pour ce membre', 'No puedes introducir por ese miembro',
+    'Non puoi inserire per quel membro', 'Nie możesz wpisywać za tego członka'),
 }
 P = {}

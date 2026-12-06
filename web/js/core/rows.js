@@ -1,7 +1,14 @@
 // Turns the server's beers and tastings into what the screens show.
+
+/** To the nearest half star, halves up: 3.25 → 3.5, 3.75 → 4. */
+export const roundHalf = (x) => Math.round(x * 2) / 2;
+
+/** avg over the votes given; score is the lodge's rating, avg rounded to half a star. */
 const avgOf = (ts) => {
   const r = ts.map((t) => t.rating).filter((x) => x > 0);
-  return r.length ? { avg: r.reduce((a, b) => a + b, 0) / r.length, n: r.length } : { avg: null, n: 0 };
+  if (!r.length) return { avg: null, n: 0, score: null };
+  const avg = r.reduce((a, b) => a + b, 0) / r.length;
+  return { avg, n: r.length, score: roundHalf(avg) };
 };
 
 export function toRows(state) {
@@ -39,7 +46,7 @@ export function tasted(rows, scope) {
       const ts = r.tastings.filter((t) => !t.wish);
       if (!ts.length) continue;
       const first = [...ts].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'))[0];
-      out.push({ ...shared(r), rating: avgOf(ts).avg ?? 0, date: first.date ?? '', place: first.place ?? '', lat: first.lat, lng: first.lng,
+      out.push({ ...shared(r), rating: avgOf(ts).score ?? 0, date: first.date ?? '', place: first.place ?? '', lat: first.lat, lng: first.lng,
         count: ts.reduce((s, t) => s + (t.count || 1), 0), price: null, currency: '', notes: '', created: 0, wish: false });
     }
   }

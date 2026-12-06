@@ -51,6 +51,12 @@ export function buildPush(collection, uid, beerSet, imagesAdd, imagesRemove, tas
   return { collection, beers, tastings };
 }
 
+/** Another member's vote: a new one gets the rating and [date]; on an existing tasting only the rating changes. 0 removes it. */
+export function buildVote(collection, uid, userId, rating, existing, date) {
+  const t = rating > 0 ? { beer_uid: uid, user_id: userId, set: existing ? { rating } : { rating, date } } : { beer_uid: uid, user_id: userId, delete: true };
+  return { collection, beers: [], tastings: [t] };
+}
+
 /** Same beer: name and brewery, ignoring case and spacing. Import matches the same way. */
 export const normKey = (name, brewery) => [name, brewery].map((s) => String(s ?? '').trim().replace(/\s+/g, ' ').toLowerCase()).join('|');
 

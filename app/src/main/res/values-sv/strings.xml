@@ -237,6 +237,7 @@
     <string name="rating_mine">din: %1$s</string>
     <string name="rating_stars">%1$s stjärnor</string>
     <string name="read_label">Läs etikett</string>
+    <string name="rejected_forbidden">Du får inte registrera åt den medlemmen</string>
     <string name="rejected_has_other_tastings">Andra medlemmar har smakat det här ölet, så bara en administratör kan ta bort det. Du kan ta bort din egen provning.</string>
     <string name="rejected_missing_image">En bild nådde inte fram till servern. Försök spara igen.</string>
     <string name="rejected_too_many_images">Ett öl kan ha högst 100 bilder</string>

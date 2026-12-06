@@ -11,7 +11,7 @@ export const stars = (r) => (r > 0 ? '★'.repeat(Math.floor(r)) + (r % 1 ? '½'
 
 export function ratingLine(row) {
   const parts = [];
-  if (row.avg !== null) parts.push(t('rating_line', fmt1(row.avg), row.n));
+  if (row.score !== null) parts.push(`${stars(row.score)} ${t('votes_n', row.n)}`);
   if (row.mine?.rating > 0) parts.push(t('rating_mine', fmt1(row.mine.rating)));
   return parts.join(' · ');
 }

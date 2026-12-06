@@ -237,6 +237,7 @@
     <string name="rating_mine">sinun: %1$s</string>
     <string name="rating_stars">%1$s tähteä</string>
     <string name="read_label">Lue etiketti</string>
+    <string name="rejected_forbidden">Et voi merkitä tämän jäsenen puolesta</string>
     <string name="rejected_has_other_tastings">Muut jäsenet ovat maistaneet tätä olutta, joten vain ylläpitäjä voi poistaa sen. Voit poistaa oman maistelusi.</string>
     <string name="rejected_missing_image">Kuva ei päässyt palvelimelle. Yritä tallentaa uudelleen.</string>
     <string name="rejected_too_many_images">Oluella voi olla enintään 100 kuvaa</string>

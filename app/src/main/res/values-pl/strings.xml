@@ -237,6 +237,7 @@
     <string name="rating_mine">twoja: %1$s</string>
     <string name="rating_stars">%1$s gwiazdek</string>
     <string name="read_label">Odczytaj etykietę</string>
+    <string name="rejected_forbidden">Nie możesz wpisywać za tego członka</string>
     <string name="rejected_has_other_tastings">Inni członkowie próbowali tego piwa, więc tylko administrator może je usunąć. Możesz usunąć swoją degustację.</string>
     <string name="rejected_missing_image">Zdjęcie nie dotarło na serwer. Spróbuj zapisać ponownie.</string>
     <string name="rejected_too_many_images">Piwo może mieć najwyżej 100 zdjęć</string>
