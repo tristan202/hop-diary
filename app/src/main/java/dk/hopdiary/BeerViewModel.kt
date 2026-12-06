@@ -366,14 +366,13 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
     val update = MutableStateFlow<Updater.Release?>(null)
     val downloading = MutableStateFlow(false)
 
-    /** Automatic checks run at most once a day; [manual] (the About screen) always checks and reports the result. */
+    private var updateChecked = false
+    /** The automatic check runs once each time the app is started (not on coming back to it); [manual] (the About screen) always checks and reports the result. */
     fun checkForUpdate(manual: Boolean = false) = viewModelScope.launch {
-        val prefs = getApplication<Application>().getSharedPreferences("settings", 0)
-        val now = System.currentTimeMillis()
-        if (!manual && now - prefs.getLong("update_checked", 0) < 24 * 3600_000L) return@launch
+        if (!manual && updateChecked) return@launch
+        updateChecked = true
         runCatching { Updater.latest() }
             .onSuccess { r ->
-                prefs.edit().putLong("update_checked", now).apply()
                 if (r != null && Updater.isNewer(r.version, BuildConfig.VERSION_NAME)) update.value = r
                 else if (manual) _messages.send(str(R.string.update_none))
             }
