@@ -148,6 +148,11 @@ private fun App(vm: BeerViewModel) {
                     rows?.firstOrNull { dk.hopdiary.data.server.ServerImport.normKey(it.beer.name, it.beer.brewery) == k }?.beer
                 },
                 onRemoveMine = { vm.removeMine(editing); close() },
+                members = dk.hopdiary.data.server.ServerView.members(collections.firstOrNull { it.id == (source as Source.Server).id }).toList(),
+                votes = row?.tastings.orEmpty().filter { it.rating > 0 }.associate { it.userId to it.rating },
+                meId = user?.id ?: -1,
+                canProxy = row != null && (user?.isAdmin == true || user?.canProxy == true),
+                onVote = { userId, rating -> vm.setVote(editing, userId, rating) },
             ),
         )
     } else if (mapOpen) {
@@ -224,12 +229,13 @@ private fun App(vm: BeerViewModel) {
                 { b: Beer ->
                     byId[b.id]?.let { r ->
                         listOfNotNull(
-                            r.avg?.let { res.getString(R.string.rating_line, dk.hopdiary.ui.fmt(it), r.n.toString()) },
+                            res.getString(R.string.votes_n, r.n.toString()).takeIf { r.n > 0 },
                             r.mine?.rating?.takeIf { it > 0 }?.let { res.getString(R.string.rating_mine, dk.hopdiary.ui.fmt(it)) },
                         ).joinToString(" · ").ifEmpty { null }
                     }
                 }
             },
+            listRating = rows?.associateBy { it.beer.id }?.let { byId -> { b: Beer -> byId[b.id]?.score } },
         )
     }
 }

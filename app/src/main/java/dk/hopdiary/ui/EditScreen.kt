@@ -190,17 +190,32 @@ fun EditScreen(
     LaunchedEffect(Unit) { if (startScan) scan(closeOnCancel = true) }
 
     var locating by remember { mutableStateOf(false) }
+    var quietLocate by remember { mutableStateOf(false) } // the automatic fetch for a new beer: no messages, and never over a place typed meanwhile
+    fun locate() = scope.launch {
+        val quiet = quietLocate.also { quietLocate = false }
+        locating = true
+        val loc = Places.current(ctx)
+        if (loc == null) { if (!quiet) toast(ctx.getString(R.string.no_location)) }
+        else if (!quiet || (b.place.isBlank() && b.lat == null)) {
+            val name = if (b.place.isBlank()) Places.describe(ctx, loc.latitude, loc.longitude) else null
+            b = b.copy(lat = loc.latitude, lng = loc.longitude, place = name ?: b.place)
+        }
+        locating = false
+    }
     val locationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
-        if (granted.values.none { it }) return@rememberLauncherForActivityResult toast(ctx.getString(R.string.no_location_permission))
-        scope.launch {
-            locating = true
-            val loc = Places.current(ctx)
-            if (loc == null) toast(ctx.getString(R.string.no_location))
-            else {
-                val name = if (b.place.isBlank()) Places.describe(ctx, loc.latitude, loc.longitude) else null
-                b = b.copy(lat = loc.latitude, lng = loc.longitude, place = name ?: b.place)
-            }
-            locating = false
+        if (granted.values.none { it }) { if (!quietLocate) toast(ctx.getString(R.string.no_location_permission)); quietLocate = false }
+        else locate()
+    }
+    val locationPerms = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+    // a new beer (not a wish) gets its place by itself; while the scanner opens, only when no permission dialog is needed
+    LaunchedEffect(Unit) {
+        if (original.id != 0L || original.wish || original.place.isNotBlank() || original.lat != null) return@LaunchedEffect
+        quietLocate = true
+        val granted = locationPerms.any { androidx.core.content.ContextCompat.checkSelfPermission(ctx, it) == android.content.pm.PackageManager.PERMISSION_GRANTED }
+        when {
+            granted -> locate()
+            !startScan -> locationPermission.launch(locationPerms)
+            else -> quietLocate = false
         }
     }
 
@@ -310,7 +325,7 @@ fun EditScreen(
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     trailingIcon = {
                         if (locating) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                        else IconButton({ locationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }) {
+                        else IconButton({ quietLocate = false; locationPermission.launch(locationPerms) }) {
                             Icon(if (b.lat != null) Icons.Filled.LocationOn else Icons.Filled.MyLocation, stringResource(R.string.use_my_location))
                         }
                     },
@@ -360,6 +375,10 @@ fun EditScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { price(Modifier.weight(1f)); currency(Modifier.weight(1f)) }
                 notes()
                 if (server.hasMine) TextButton({ confirmRemoveMine = true }) { Text(stringResource(R.string.remove_my_tasting)) }
+                if (server.members.isNotEmpty()) {
+                    HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                    Votes(server)
+                }
                 if (server.others.isNotEmpty()) {
                     HorizontalDivider(Modifier.padding(vertical = 4.dp))
                     Text(stringResource(R.string.others_tastings), style = MaterialTheme.typography.titleMedium)
@@ -488,6 +507,36 @@ private fun Field(
 
 private fun String.toDecimal() = trim().replace(',', '.').toDoubleOrNull()
 
+/** Every member's vote; with [ServerEdit.canProxy] the others' can be set here. My own is set under "Your tasting". */
+@Composable
+private fun Votes(server: ServerEdit) {
+    val given = server.votes.values
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.votes), style = MaterialTheme.typography.titleMedium)
+        if (given.isNotEmpty()) Stars(dk.hopdiary.data.server.ServerView.roundHalf(given.average()))
+    }
+    server.members.forEach { (id, name) ->
+        val v = server.votes[id] ?: 0.0
+        Column {
+            Text(name, style = MaterialTheme.typography.labelLarge)
+            when {
+                id == server.meId -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Stars(v)
+                    Text(stringResource(R.string.own_vote_above), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                server.canProxy -> Row(verticalAlignment = Alignment.CenterVertically) {
+                    for (i in 1..5) IconButton({ server.onVote(id, if (v == i.toDouble()) i - 0.5 else i.toDouble()) }, Modifier.size(40.dp)) {
+                        Icon(starIcon(v, i), pluralStringResource(R.plurals.stars, i, i), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+                    }
+                    if (v > 0) TextButton({ server.onVote(id, 0.0) }) { Text(stringResource(R.string.remove_vote)) }
+                }
+                v > 0 -> Stars(v)
+                else -> Text(stringResource(R.string.no_vote), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
 /** A beer of a server collection: the others' tastings (read only), who may delete it, and the name + brewery duplicate check. */
 class ServerEdit(
     val others: List<dk.hopdiary.data.server.Other>,
@@ -495,4 +544,9 @@ class ServerEdit(
     val canDelete: Boolean,
     val byName: (name: String, brewery: String) -> Beer?,
     val onRemoveMine: () -> Unit,
+    val members: List<Pair<Long, String>> = emptyList(),
+    val votes: Map<Long, Double> = emptyMap(),
+    val meId: Long = -1,
+    val canProxy: Boolean = false, // may set the others' votes here
+    val onVote: (userId: Long, rating: Double) -> Unit = { _, _ -> },
 )

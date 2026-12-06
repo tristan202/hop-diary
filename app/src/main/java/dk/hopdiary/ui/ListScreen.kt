@@ -105,7 +105,8 @@ fun ListScreen(
     collections: List<Pair<Long?, String>> = emptyList(), // shown as a picker when signed in; null id = the phone's own
     selected: Long? = null,
     onCollection: (Long?) -> Unit = {},
-    ratingLine: ((Beer) -> String?)? = null, // server collections: "★ 3,5 (2) · yours: 4"
+    ratingLine: ((Beer) -> String?)? = null, // server collections: "votes: 2 · yours: 4"
+    listRating: ((Beer) -> Double?)? = null, // server collections: the lodge's rating, shown as the stars
 ) {
     val scroll = TopAppBarDefaults.enterAlwaysScrollBehavior()
     var sortMenu by remember { mutableStateOf(false) }
@@ -231,7 +232,7 @@ fun ListScreen(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 160.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(beers, key = { it.id }) { b -> BeerRow(b, imageFile, ratingLine) { onOpen(b) } }
+                    items(beers, key = { it.id }) { b -> BeerRow(b, imageFile, ratingLine, listRating) { onOpen(b) } }
                     if (query.isNotBlank()) item {
                         TextButton({ searchOnline = true }, Modifier.fillMaxWidth()) {
                             Icon(Icons.Filled.TravelExplore, null, Modifier.padding(end = 8.dp)); Text(stringResource(R.string.search_online_for, query.trim()))
@@ -244,7 +245,7 @@ fun ListScreen(
 }
 
 @Composable
-private fun BeerRow(b: Beer, imageFile: (String) -> File, ratingLine: ((Beer) -> String?)?, onClick: () -> Unit) {
+private fun BeerRow(b: Beer, imageFile: (String) -> File, ratingLine: ((Beer) -> String?)?, listRating: ((Beer) -> Double?)?, onClick: () -> Unit) {
     ElevatedCard(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         ListItem(
             colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -255,7 +256,10 @@ private fun BeerRow(b: Beer, imageFile: (String) -> File, ratingLine: ((Beer) ->
                     val sub = listOf(b.brewery, b.style, b.country).filter { it.isNotBlank() }.joinToString(" · ")
                     if (sub.isNotEmpty()) Text(sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val shared = ratingLine?.invoke(b)
-                    if (shared != null) Text(listOfNotNull(shared, b.date.ifBlank { null }).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+                    if (shared != null) Row(verticalAlignment = Alignment.CenterVertically) {
+                        listRating?.invoke(b)?.let { Stars(it); Text("  ", style = MaterialTheme.typography.bodySmall) }
+                        Text(listOfNotNull(shared, b.date.ifBlank { null }).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+                    }
                     else Row(verticalAlignment = Alignment.CenterVertically) {
                         Stars(b.rating)
                         Text(

@@ -179,6 +179,11 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
         _messages.send(str(R.string.beer_deleted, beer.name))
     }
     fun removeMine(beer: Beer) = viewModelScope.launch { server.removeMine(beer.uid); syncSoon() }
+    /** Another member's vote on [beer], entered for them; 0 removes it. */
+    fun setVote(beer: Beer, userId: Long, rating: Double) {
+        val c = (source.value as? Source.Server)?.id ?: return
+        viewModelScope.launch { server.setVote(c, beer.uid, userId, rating); syncSoon(c) }
+    }
 
     private var syncDelay: kotlinx.coroutines.Job? = null
     private val syncWaiting = mutableSetOf<Long>()
