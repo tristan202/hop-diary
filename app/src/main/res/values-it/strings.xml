@@ -46,6 +46,7 @@
     <string name="calendar">Calendario</string>
     <string name="calendar_empty">Ancora nessuna birra con data. Il calendario mostra i giorni in cui hai assaggiato una birra.</string>
     <string name="camera">Fotocamera</string>
+    <string name="can_proxy">Può inserire per altri</string>
     <string name="cancel">Annulla</string>
     <string name="cannot_demote_self">Non puoi disattivarti né rimuovere i tuoi diritti di amministratore</string>
     <string name="catalog_fetch">Recupera i dati automaticamente da Catalog.beer</string>
@@ -212,6 +213,7 @@
     <string name="no_key_saved">Nessuna chiave salvata</string>
     <string name="no_location">Impossibile trovare la tua posizione. La localizzazione è attiva?</string>
     <string name="no_location_permission">L\'app non ha accesso alla tua posizione</string>
+    <string name="no_vote">nessun voto</string>
     <string name="no_xml_in_folder">Nessun %1$s trovato nella cartella</string>
     <string name="no_xml_in_zip">Il file zip non contiene %1$s</string>
     <string name="not_a_backup">Il file non è un backup di Hop Diary</string>
@@ -225,6 +227,7 @@
     <string name="open_it">Aprilo</string>
     <string name="opens_in_browser">Si apre nel browser</string>
     <string name="others_tastings">Degustazioni degli altri</string>
+    <string name="own_vote_above">La tua si imposta in La tua degustazione</string>
     <string name="password">Password</string>
     <string name="password_changed">Password cambiata</string>
     <string name="passwords_differ">Le due nuove password non coincidono</string>
@@ -240,6 +243,7 @@
     <string name="rejected_wrong_collection">Questa birra appartiene a un’altra collezione</string>
     <string name="remove_my_tasting">Rimuovi la mia degustazione</string>
     <string name="remove_photo">Rimuovi foto</string>
+    <string name="remove_vote">Rimuovi voto</string>
     <string name="rename">Rinomina</string>
     <string name="repeat_password">Ripeti la nuova password</string>
     <string name="reset">Reimposta</string>
@@ -312,6 +316,8 @@
     <string name="version">Versione %1$s</string>
     <string name="vision_text" formatted="false">Hop Diary può leggere una foto dell\'etichetta e compilare nome, birrificio, stile, alcol %, IBU e formato. Scegli un servizio e aggiungi la tua chiave API. La foto viene inviata al servizio scelto (Google o Anthropic). Gemini ha una quota gratuita, Claude si paga a consumo. La chiave è salvata solo sul telefono.</string>
     <string name="vision_title">Lettura delle etichette</string>
+    <string name="votes">Voti</string>
+    <string name="votes_n">voti: %1$s</string>
     <string name="weak_password">La password deve avere almeno 8 caratteri</string>
     <string name="wishlist">Desideri</string>
     <string name="wishlist_empty">La tua lista dei desideri è vuota.\n\nAggiungi le birre che vuoi assaggiare. Quando ne hai assaggiata una, aprila e tocca «Assaggiata!» per spostarla nella collezione.</string>

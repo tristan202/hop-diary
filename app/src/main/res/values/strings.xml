@@ -47,6 +47,7 @@
     <string name="calendar">Calendar</string>
     <string name="calendar_empty">No beers with a date yet. The calendar shows the days you tasted beer.</string>
     <string name="camera">Camera</string>
+    <string name="can_proxy">May enter votes for others</string>
     <string name="cancel">Cancel</string>
     <string name="cannot_demote_self">You cannot disable yourself or remove your own administrator rights</string>
     <string name="catalog_fetch">Fetch data automatically from Catalog.beer</string>
@@ -213,6 +214,7 @@
     <string name="no_key_saved">No key saved</string>
     <string name="no_location">Couldn\'t find your location. Is location turned on?</string>
     <string name="no_location_permission">The app has no access to your location</string>
+    <string name="no_vote">no vote</string>
     <string name="no_xml_in_folder">Found no %1$s in the folder</string>
     <string name="no_xml_in_zip">The zip file contains no %1$s</string>
     <string name="not_a_backup">The file isn\'t a Hop Diary backup</string>
@@ -226,6 +228,7 @@
     <string name="open_it">Open it</string>
     <string name="opens_in_browser">Opens in the browser</string>
     <string name="others_tastings">The others\' tastings</string>
+    <string name="own_vote_above">Set yours under Your tasting</string>
     <string name="password">Password</string>
     <string name="password_changed">Password changed</string>
     <string name="passwords_differ">The two new passwords are not the same</string>
@@ -241,6 +244,7 @@
     <string name="rejected_wrong_collection">This beer belongs to another collection</string>
     <string name="remove_my_tasting">Remove my tasting</string>
     <string name="remove_photo">Remove photo</string>
+    <string name="remove_vote">Remove vote</string>
     <string name="rename">Rename</string>
     <string name="repeat_password">Repeat new password</string>
     <string name="reset">Reset</string>
@@ -313,6 +317,8 @@
     <string name="version">Version %1$s</string>
     <string name="vision_text" formatted="false">Hop Diary can read a photo of the label and fill in name, brewery, style, alcohol %, IBU and size. Choose a service and add your own API key. The photo is sent to the chosen service (Google or Anthropic). Gemini has a free quota; Claude is paid per use. The key is only stored on the phone.</string>
     <string name="vision_title">Label reading</string>
+    <string name="votes">Votes</string>
+    <string name="votes_n">votes: %1$s</string>
     <string name="weak_password">The password must be at least 8 characters</string>
     <string name="wishlist">Wishlist</string>
     <string name="wishlist_empty">Your wishlist is empty.\n\nAdd beers you want to try. When you have tasted one, open it and tap \"Tasted it!\" to move it to your collection.</string>

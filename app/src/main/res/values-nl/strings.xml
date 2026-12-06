@@ -46,6 +46,7 @@
     <string name="calendar">Kalender</string>
     <string name="calendar_empty">Nog geen bieren met een datum. De kalender toont de dagen waarop je bier hebt geproefd.</string>
     <string name="camera">Camera</string>
+    <string name="can_proxy">Mag voor anderen invoeren</string>
     <string name="cancel">Annuleren</string>
     <string name="cannot_demote_self">Je kunt jezelf niet uitschakelen of je eigen beheerdersrechten afnemen</string>
     <string name="catalog_fetch">Gegevens automatisch ophalen van Catalog.beer</string>
@@ -212,6 +213,7 @@
     <string name="no_key_saved">Geen sleutel opgeslagen</string>
     <string name="no_location">Je locatie kon niet worden gevonden. Staat locatie aan?</string>
     <string name="no_location_permission">De app heeft geen toegang tot je locatie</string>
+    <string name="no_vote">geen stem</string>
     <string name="no_xml_in_folder">Geen %1$s gevonden in de map</string>
     <string name="no_xml_in_zip">Het zipbestand bevat geen %1$s</string>
     <string name="not_a_backup">Het bestand is geen Hop Diary-back-up</string>
@@ -225,6 +227,7 @@
     <string name="open_it">Openen</string>
     <string name="opens_in_browser">Opent in de browser</string>
     <string name="others_tastings">Proeverijen van de anderen</string>
+    <string name="own_vote_above">Die van jou zet je bij Jouw proeverij</string>
     <string name="password">Wachtwoord</string>
     <string name="password_changed">Wachtwoord gewijzigd</string>
     <string name="passwords_differ">De twee nieuwe wachtwoorden zijn niet gelijk</string>
@@ -240,6 +243,7 @@
     <string name="rejected_wrong_collection">Dit bier hoort bij een andere verzameling</string>
     <string name="remove_my_tasting">Mijn proeverij verwijderen</string>
     <string name="remove_photo">Foto verwijderen</string>
+    <string name="remove_vote">Stem verwijderen</string>
     <string name="rename">Hernoemen</string>
     <string name="repeat_password">Herhaal nieuw wachtwoord</string>
     <string name="reset">Wissen</string>
@@ -312,6 +316,8 @@
     <string name="version">Versie %1$s</string>
     <string name="vision_text" formatted="false">Hop Diary kan een foto van het etiket lezen en naam, brouwerij, stijl, alcohol %, IBU en inhoud invullen. Kies een dienst en voeg je eigen API-sleutel toe. De foto wordt naar de gekozen dienst gestuurd (Google of Anthropic). Gemini heeft een gratis quotum, Claude betaal je per gebruik. De sleutel wordt alleen op de telefoon bewaard.</string>
     <string name="vision_title">Etiketten lezen</string>
+    <string name="votes">Stemmen</string>
+    <string name="votes_n">stemmen: %1$s</string>
     <string name="weak_password">Het wachtwoord moet minstens 8 tekens hebben</string>
     <string name="wishlist">Verlanglijst</string>
     <string name="wishlist_empty">Je verlanglijst is leeg.\n\nVoeg bieren toe die je wilt proeven. Heb je er een geproefd, open hem dan en tik op \"Geproefd!\" om hem naar je verzameling te verplaatsen.</string>

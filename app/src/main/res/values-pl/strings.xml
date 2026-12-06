@@ -46,6 +46,7 @@
     <string name="calendar">Kalendarz</string>
     <string name="calendar_empty">Brak piw z datą. Kalendarz pokazuje dni, w których próbowałeś piwa.</string>
     <string name="camera">Aparat</string>
+    <string name="can_proxy">Może wpisywać za innych</string>
     <string name="cancel">Anuluj</string>
     <string name="cannot_demote_self">Nie możesz wyłączyć siebie ani odebrać sobie uprawnień administratora</string>
     <string name="catalog_fetch">Pobieraj dane automatycznie z Catalog.beer</string>
@@ -212,6 +213,7 @@
     <string name="no_key_saved">Brak zapisanego klucza</string>
     <string name="no_location">Nie udało się ustalić lokalizacji. Czy lokalizacja jest włączona?</string>
     <string name="no_location_permission">Aplikacja nie ma dostępu do lokalizacji</string>
+    <string name="no_vote">brak głosu</string>
     <string name="no_xml_in_folder">Nie znaleziono %1$s w folderze</string>
     <string name="no_xml_in_zip">Plik zip nie zawiera %1$s</string>
     <string name="not_a_backup">Plik nie jest kopią zapasową Hop Diary</string>
@@ -225,6 +227,7 @@
     <string name="open_it">Otwórz</string>
     <string name="opens_in_browser">Otwiera się w przeglądarce</string>
     <string name="others_tastings">Degustacje pozostałych</string>
+    <string name="own_vote_above">Swój ustawiasz w Twoja degustacja</string>
     <string name="password">Hasło</string>
     <string name="password_changed">Hasło zmienione</string>
     <string name="passwords_differ">Nowe hasła nie są takie same</string>
@@ -240,6 +243,7 @@
     <string name="rejected_wrong_collection">To piwo należy do innej kolekcji</string>
     <string name="remove_my_tasting">Usuń moją degustację</string>
     <string name="remove_photo">Usuń zdjęcie</string>
+    <string name="remove_vote">Usuń głos</string>
     <string name="rename">Zmień nazwę</string>
     <string name="repeat_password">Powtórz nowe hasło</string>
     <string name="reset">Resetuj</string>
@@ -312,6 +316,8 @@
     <string name="version">Wersja %1$s</string>
     <string name="vision_text" formatted="false">Hop Diary może odczytać zdjęcie etykiety i uzupełnić nazwę, browar, styl, alkohol %, IBU i pojemność. Wybierz usługę i dodaj własny klucz API. Zdjęcie jest wysyłane do wybranej usługi (Google lub Anthropic). Gemini ma darmowy limit, Claude jest płatny za użycie. Klucz jest przechowywany tylko w telefonie.</string>
     <string name="vision_title">Odczyt etykiet</string>
+    <string name="votes">Głosy</string>
+    <string name="votes_n">głosy: %1$s</string>
     <string name="weak_password">Hasło musi mieć co najmniej 8 znaków</string>
     <string name="wishlist">Do spróbowania</string>
     <string name="wishlist_empty">Twoja lista jest pusta.\n\nDodaj piwa, których chcesz spróbować. Gdy już spróbujesz, otwórz piwo i dotknij „Spróbowane!”, aby przenieść je do kolekcji.</string>

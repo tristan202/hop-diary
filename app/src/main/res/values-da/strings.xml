@@ -46,6 +46,7 @@
     <string name="calendar">Kalender</string>
     <string name="calendar_empty">Ingen øl med dato endnu. Kalenderen viser de dage, du har smagt øl.</string>
     <string name="camera">Kamera</string>
+    <string name="can_proxy">Må indtaste for andre</string>
     <string name="cancel">Annullér</string>
     <string name="cannot_demote_self">Du kan ikke slå dig selv fra eller fjerne dine egne administratorrettigheder</string>
     <string name="catalog_fetch">Hent data automatisk fra Catalog.beer</string>
@@ -212,6 +213,7 @@
     <string name="no_key_saved">Ingen nøgle gemt</string>
     <string name="no_location">Kunne ikke finde din placering. Er placering slået til?</string>
     <string name="no_location_permission">Appen har ikke adgang til din placering</string>
+    <string name="no_vote">ingen stemme</string>
     <string name="no_xml_in_folder">Fandt ingen %1$s i mappen</string>
     <string name="no_xml_in_zip">Zip-filen indeholder ingen %1$s</string>
     <string name="not_a_backup">Filen er ikke en Hop Diary-backup</string>
@@ -225,6 +227,7 @@
     <string name="open_it">Åbn den</string>
     <string name="opens_in_browser">Åbner i browseren</string>
     <string name="others_tastings">De andres smagninger</string>
+    <string name="own_vote_above">Din egen sætter du under Din smagning</string>
     <string name="password">Adgangskode</string>
     <string name="password_changed">Adgangskoden er skiftet</string>
     <string name="passwords_differ">De to nye adgangskoder er ikke ens</string>
@@ -240,6 +243,7 @@
     <string name="rejected_wrong_collection">Denne øl hører til en anden samling</string>
     <string name="remove_my_tasting">Fjern min smagning</string>
     <string name="remove_photo">Fjern billede</string>
+    <string name="remove_vote">Fjern stemme</string>
     <string name="rename">Omdøb</string>
     <string name="repeat_password">Gentag ny adgangskode</string>
     <string name="reset">Nulstil</string>
@@ -312,6 +316,8 @@
     <string name="version">Version %1$s</string>
     <string name="vision_text" formatted="false">Hop Diary kan læse et billede af etiketten og udfylde navn, bryggeri, stil, alkohol %, IBU og størrelse. Vælg en tjeneste, og tilføj din egen API-nøgle. Billedet sendes til den valgte tjeneste (Google eller Anthropic). Gemini har en gratis kvote, og Claude betales pr. brug. Nøglen gemmes kun på telefonen.</string>
     <string name="vision_title">Læsning af etiketter</string>
+    <string name="votes">Stemmer</string>
+    <string name="votes_n">stemmer: %1$s</string>
     <string name="weak_password">Adgangskoden skal være mindst 8 tegn</string>
     <string name="wishlist">Ønskeliste</string>
     <string name="wishlist_empty">Din ønskeliste er tom.\n\nTilføj øl, du gerne vil smage. Når du har smagt en, så åbn den og tryk \"Smagt!\" for at flytte den til samlingen.</string>

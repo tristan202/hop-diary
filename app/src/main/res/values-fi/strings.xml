@@ -46,6 +46,7 @@
     <string name="calendar">Kalenteri</string>
     <string name="calendar_empty">Ei vielä päivättyjä oluita. Kalenteri näyttää päivät, joina olet maistanut olutta.</string>
     <string name="camera">Kamera</string>
+    <string name="can_proxy">Saa merkitä muiden puolesta</string>
     <string name="cancel">Peruuta</string>
     <string name="cannot_demote_self">Et voi poistaa itseäsi käytöstä tai omia ylläpito-oikeuksiasi</string>
     <string name="catalog_fetch">Hae tiedot automaattisesti Catalog.beeristä</string>
@@ -212,6 +213,7 @@
     <string name="no_key_saved">Avainta ei ole tallennettu</string>
     <string name="no_location">Sijaintiasi ei löytynyt. Onko sijainti päällä?</string>
     <string name="no_location_permission">Sovelluksella ei ole lupaa käyttää sijaintiasi</string>
+    <string name="no_vote">ei ääntä</string>
     <string name="no_xml_in_folder">Kansiosta ei löytynyt tiedostoa %1$s</string>
     <string name="no_xml_in_zip">Zip-tiedosto ei sisällä tiedostoa %1$s</string>
     <string name="not_a_backup">Tiedosto ei ole Hop Diaryn varmuuskopio</string>
@@ -225,6 +227,7 @@
     <string name="open_it">Avaa se</string>
     <string name="opens_in_browser">Avautuu selaimessa</string>
     <string name="others_tastings">Muiden maistelut</string>
+    <string name="own_vote_above">Omasi asetat kohdassa Sinun maistelusi</string>
     <string name="password">Salasana</string>
     <string name="password_changed">Salasana vaihdettu</string>
     <string name="passwords_differ">Uudet salasanat eivät täsmää</string>
@@ -240,6 +243,7 @@
     <string name="rejected_wrong_collection">Tämä olut kuuluu toiseen kokoelmaan</string>
     <string name="remove_my_tasting">Poista maisteluni</string>
     <string name="remove_photo">Poista kuva</string>
+    <string name="remove_vote">Poista ääni</string>
     <string name="rename">Nimeä uudelleen</string>
     <string name="repeat_password">Toista uusi salasana</string>
     <string name="reset">Nollaa</string>
@@ -312,6 +316,8 @@
     <string name="version">Versio %1$s</string>
     <string name="vision_text" formatted="false">Hop Diary voi lukea kuvan etiketistä ja täyttää nimen, panimon, tyylin, alkoholin %, IBU:n ja koon. Valitse palvelu ja lisää oma API-avaimesi. Kuva lähetetään valitulle palvelulle (Google tai Anthropic). Geminillä on ilmainen kiintiö, Claude maksaa käytön mukaan. Avain tallennetaan vain puhelimeen.</string>
     <string name="vision_title">Etikettien luku</string>
+    <string name="votes">Äänet</string>
+    <string name="votes_n">ääniä: %1$s</string>
     <string name="weak_password">Salasanassa on oltava vähintään 8 merkkiä</string>
     <string name="wishlist">Toivelista</string>
     <string name="wishlist_empty">Toivelistasi on tyhjä.\n\nLisää oluita, joita haluat maistaa. Kun olet maistanut yhden, avaa se ja napauta ”Maistettu!” siirtääksesi sen kokoelmaan.</string>

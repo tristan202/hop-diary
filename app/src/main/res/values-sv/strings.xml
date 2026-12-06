@@ -46,6 +46,7 @@
     <string name="calendar">Kalender</string>
     <string name="calendar_empty">Inga öl med datum ännu. Kalendern visar de dagar du har provat öl.</string>
     <string name="camera">Kamera</string>
+    <string name="can_proxy">Får registrera åt andra</string>
     <string name="cancel">Avbryt</string>
     <string name="cannot_demote_self">Du kan inte stänga av dig själv eller ta bort dina egna administratörsrättigheter</string>
     <string name="catalog_fetch">Hämta data automatiskt från Catalog.beer</string>
@@ -212,6 +213,7 @@
     <string name="no_key_saved">Ingen nyckel sparad</string>
     <string name="no_location">Kunde inte hitta din position. Är platstjänster påslagna?</string>
     <string name="no_location_permission">Appen har inte åtkomst till din position</string>
+    <string name="no_vote">ingen röst</string>
     <string name="no_xml_in_folder">Hittade ingen %1$s i mappen</string>
     <string name="no_xml_in_zip">Zip-filen innehåller ingen %1$s</string>
     <string name="not_a_backup">Filen är inte en säkerhetskopia från Hop Diary</string>
@@ -225,6 +227,7 @@
     <string name="open_it">Öppna den</string>
     <string name="opens_in_browser">Öppnas i webbläsaren</string>
     <string name="others_tastings">De andras provningar</string>
+    <string name="own_vote_above">Din egen sätter du under Din provning</string>
     <string name="password">Lösenord</string>
     <string name="password_changed">Lösenordet är bytt</string>
     <string name="passwords_differ">De två nya lösenorden är inte lika</string>
@@ -240,6 +243,7 @@
     <string name="rejected_wrong_collection">Det här ölet hör till en annan samling</string>
     <string name="remove_my_tasting">Ta bort min provning</string>
     <string name="remove_photo">Ta bort bild</string>
+    <string name="remove_vote">Ta bort röst</string>
     <string name="rename">Byt namn</string>
     <string name="repeat_password">Upprepa nytt lösenord</string>
     <string name="reset">Nollställ</string>
@@ -312,6 +316,8 @@
     <string name="version">Version %1$s</string>
     <string name="vision_text" formatted="false">Hop Diary kan läsa en bild av etiketten och fylla i namn, bryggeri, stil, alkohol %, IBU och storlek. Välj en tjänst och lägg till din egen API-nyckel. Bilden skickas till den valda tjänsten (Google eller Anthropic). Gemini har en gratiskvot, Claude betalas per användning. Nyckeln sparas bara på telefonen.</string>
     <string name="vision_title">Läsa etiketter</string>
+    <string name="votes">Röster</string>
+    <string name="votes_n">röster: %1$s</string>
     <string name="weak_password">Lösenordet måste ha minst 8 tecken</string>
     <string name="wishlist">Önskelista</string>
     <string name="wishlist_empty">Din önskelista är tom.\n\nLägg till öl du vill smaka. När du har smakat en, öppna den och tryck på ”Smakat!” för att flytta den till samlingen.</string>

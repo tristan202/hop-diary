@@ -46,6 +46,7 @@
     <string name="calendar">Calendario</string>
     <string name="calendar_empty">Aún no hay cervezas con fecha. El calendario muestra los días en que has probado cerveza.</string>
     <string name="camera">Cámara</string>
+    <string name="can_proxy">Puede introducir por otros</string>
     <string name="cancel">Cancelar</string>
     <string name="cannot_demote_self">No puedes desactivarte ni quitarte tus propios derechos de administrador</string>
     <string name="catalog_fetch">Obtener datos automáticamente de Catalog.beer</string>
@@ -212,6 +213,7 @@
     <string name="no_key_saved">No hay clave guardada</string>
     <string name="no_location">No se pudo encontrar tu ubicación. ¿Está activada la ubicación?</string>
     <string name="no_location_permission">La app no tiene acceso a tu ubicación</string>
+    <string name="no_vote">sin voto</string>
     <string name="no_xml_in_folder">No se encontró %1$s en la carpeta</string>
     <string name="no_xml_in_zip">El archivo zip no contiene %1$s</string>
     <string name="not_a_backup">El archivo no es una copia de seguridad de Hop Diary</string>
@@ -225,6 +227,7 @@
     <string name="open_it">Abrirla</string>
     <string name="opens_in_browser">Se abre en el navegador</string>
     <string name="others_tastings">Catas de los demás</string>
+    <string name="own_vote_above">La tuya se pone en Tu cata</string>
     <string name="password">Contraseña</string>
     <string name="password_changed">Contraseña cambiada</string>
     <string name="passwords_differ">Las dos contraseñas nuevas no coinciden</string>
@@ -240,6 +243,7 @@
     <string name="rejected_wrong_collection">Esta cerveza pertenece a otra colección</string>
     <string name="remove_my_tasting">Quitar mi cata</string>
     <string name="remove_photo">Quitar foto</string>
+    <string name="remove_vote">Quitar voto</string>
     <string name="rename">Renombrar</string>
     <string name="repeat_password">Repite la nueva contraseña</string>
     <string name="reset">Restablecer</string>
@@ -312,6 +316,8 @@
     <string name="version">Versión %1$s</string>
     <string name="vision_text" formatted="false">Hop Diary puede leer una foto de la etiqueta y rellenar nombre, cervecera, estilo, alcohol %, IBU y tamaño. Elige un servicio y añade tu propia clave API. La foto se envía al servicio elegido (Google o Anthropic). Gemini tiene una cuota gratuita; Claude se paga por uso. La clave solo se guarda en el teléfono.</string>
     <string name="vision_title">Lectura de etiquetas</string>
+    <string name="votes">Votos</string>
+    <string name="votes_n">votos: %1$s</string>
     <string name="weak_password">La contraseña debe tener al menos 8 caracteres</string>
     <string name="wishlist">Deseos</string>
     <string name="wishlist_empty">Tu lista de deseos está vacía.\n\nAñade cervezas que quieras probar. Cuando hayas probado una, ábrela y toca «¡Probada!» para pasarla a tu colección.</string>
