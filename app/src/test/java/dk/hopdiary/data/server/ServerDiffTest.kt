@@ -2,6 +2,7 @@ package dk.hopdiary.data.server
 
 import dk.hopdiary.data.Beer
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class ServerDiffTest {
@@ -46,5 +47,36 @@ class ServerDiffTest {
         assertEquals(setOf("rating"), t.second)
         assertEquals("fra web", t.first.notes)
         assertEquals(5.0, t.first.rating, 0.0)
+    }
+
+    @Test fun voteForOtherSendsOnlyRatingAndDate() {
+        val v = ServerRepo.vote(null, "u", 2, 7, 4.0, "2026-12-06")
+        assertEquals(2L, v.userId)
+        assertEquals(7L, v.collectionId)
+        assertEquals(4.0, v.rating, 0.0)
+        assertEquals("2026-12-06", v.date)
+        assertEquals("rating,date", v.dirty)
+    }
+
+    @Test fun voteOnExistingKeepsTheirNotes() {
+        val theirs = ServerTasting(beerUid = "u", userId = 2, collectionId = 7, rating = 3.0, notes = "deres", date = "2026-11-01", rev = 5, edits = 2)
+        val v = ServerRepo.vote(theirs, "u", 2, 7, 4.5, "2026-12-06")
+        assertEquals("rating", v.dirty)
+        assertEquals("deres", v.notes)
+        assertEquals("2026-11-01", v.date)
+        assertEquals(4.5, v.rating, 0.0)
+        assertEquals(3, v.edits)
+        // a vote while their own edit waits to be sent keeps that edit too
+        assertEquals("notes,rating", ServerRepo.vote(theirs.copy(dirty = "notes"), "u", 2, 7, 2.0, "2026-12-06").dirty)
+    }
+
+    @Test fun voteAfterRemoveKeepsTheServerRow() {
+        val removed = ServerTasting(beerUid = "u", userId = 2, collectionId = 7, rating = 3.0, notes = "deres", rev = 5, pendingDelete = true, edits = 4)
+        val v = ServerRepo.vote(removed, "u", 2, 7, 4.0, "2026-12-06")
+        assertFalse(v.pendingDelete)
+        assertEquals(5L, v.rev) // so a later remove is still sent to the server
+        assertEquals(5, v.edits)
+        assertEquals("rating,date", v.dirty)
+        assertEquals("2026-12-06", v.date)
     }
 }

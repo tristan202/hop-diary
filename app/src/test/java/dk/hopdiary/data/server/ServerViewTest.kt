@@ -24,6 +24,13 @@ class ServerViewTest {
         assertEquals(listOf("Lord Puddi"), r.others.map { it.name })
     }
 
+    @Test fun scoreIsRoundedAverage() {
+        val r = ServerView.rows(listOf(beer("u")), listOf(t("u", 1, 4.0), t("u", 2, 3.0), t("u", 3, 3.0)), 1, members).single()
+        assertEquals(3.5, r.score!!, 0.0) // 3.33
+        assertNull(ServerView.rows(listOf(beer("u")), emptyList(), 1, members).single().score)
+        assertEquals(listOf(3.5, 3.5, 4.0, 1.0), listOf(3.25, 3.74, 3.75, 1.0).map(ServerView::roundHalf))
+    }
+
     @Test fun beerWithoutMyTasting() {
         val r = ServerView.rows(listOf(beer("u")), listOf(t("u", 2, 3.0)), 1, members).single()
         assertNull(r.mine)

@@ -10,6 +10,7 @@ data class ServerRow(
     val beer: Beer,
     val avg: Double?, // over all tastings with a rating
     val n: Int,
+    val score: Double?, // the lodge's rating: avg to the nearest half star
     val mine: ServerTasting?,
     val others: List<Other>,
     val source: ServerBeer,
@@ -18,6 +19,9 @@ data class ServerRow(
 
 /** The phone's version of the web app's rows.js. */
 object ServerView {
+    /** To the nearest half star, halves up: 3.25 → 3.5, 3.75 → 4. */
+    fun roundHalf(x: Double): Double = Math.round(x * 2) / 2.0
+
     private fun avgOf(ts: List<ServerTasting>): Pair<Double?, Int> {
         val r = ts.map { it.rating }.filter { it > 0 }
         return (if (r.isEmpty()) null else r.average()) to r.size
@@ -35,7 +39,7 @@ object ServerView {
             val mine = ts.firstOrNull { it.userId == meId }
             val (avg, n) = avgOf(ts)
             ServerRow(
-                beer = project(b, mine), avg = avg, n = n, mine = mine,
+                beer = project(b, mine), avg = avg, n = n, score = avg?.let(::roundHalf), mine = mine,
                 others = ts.filter { it.userId != meId }.sortedBy { it.userId }.map { Other(members[it.userId], it) },
                 source = b, tastings = ts,
             )
@@ -56,7 +60,7 @@ object ServerView {
         val ts = r.tastings.filterNot { it.wish }.ifEmpty { return@mapNotNull null }
         val first = ts.minBy { it.date.ifEmpty { "9999" } }
         project(r.source, first).copy(
-            rating = avgOf(ts).first ?: 0.0, count = ts.sumOf { it.count }, price = null, currency = "", notes = "", wish = false,
+            rating = avgOf(ts).first?.let(::roundHalf) ?: 0.0, count = ts.sumOf { it.count }, price = null, currency = "", notes = "", wish = false,
         )
     }
 }

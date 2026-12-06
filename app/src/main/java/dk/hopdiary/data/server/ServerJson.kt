@@ -3,7 +3,7 @@ package dk.hopdiary.data.server
 import org.json.JSONArray
 import org.json.JSONObject
 
-data class User(val id: Long, val username: String, val displayName: String, val isAdmin: Boolean)
+data class User(val id: Long, val username: String, val displayName: String, val isAdmin: Boolean, val canProxy: Boolean = false)
 data class Me(val user: User, val collections: List<ServerCollection>)
 
 /** One sync pull. Rows the server marks deleted come only in [deletedBeers] and [deletedTastings]. */
@@ -86,7 +86,7 @@ object ServerJson {
             o
         }))
         out.put("tastings", JSONArray(tastings.map { t ->
-            val o = JSONObject().put("beer_uid", t.beerUid)
+            val o = JSONObject().put("beer_uid", t.beerUid).put("user_id", t.userId) // someone else's when entered for them
             if (t.pendingDelete) return@map o.put("delete", true)
             val set = JSONObject()
             for (f in fields(t.dirty)) set.put(f, tastingValue(t, f))
@@ -114,7 +114,7 @@ object ServerJson {
     // JSONObject.put(key, null) would drop the key; the server needs an explicit null to clear a number
     private fun Double?.orNull(): Any = this ?: JSONObject.NULL
 
-    private fun user(u: JSONObject) = User(u.getLong("id"), u.str("username"), u.str("display_name"), u.optBoolean("is_admin"))
+    private fun user(u: JSONObject) = User(u.getLong("id"), u.str("username"), u.str("display_name"), u.optBoolean("is_admin"), u.optBoolean("can_proxy"))
     private fun JSONArray.objects() = (0 until length()).map { getJSONObject(it) }
     private fun JSONArray.strings() = (0 until length()).map { getString(it) }
     private fun JSONObject.str(k: String) = if (isNull(k)) "" else optString(k)

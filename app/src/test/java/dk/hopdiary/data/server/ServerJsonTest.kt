@@ -76,6 +76,15 @@ class ServerJsonTest {
         assertTrue(t.getJSONObject(1).getBoolean("delete"))
     }
 
+    @Test fun pushCarriesUserId() {
+        val t = JSONObject(ServerJson.push(1, emptyList(), listOf(
+            ServerTasting(beerUid = uidA, userId = 1, collectionId = 1, rating = 4.0, dirty = "rating"),
+            ServerTasting(beerUid = uidA, userId = 2, collectionId = 1, pendingDelete = true),
+        ))).getJSONArray("tastings")
+        assertEquals(1L, t.getJSONObject(0).getLong("user_id"))
+        assertEquals(2L, t.getJSONObject(1).getLong("user_id"))
+    }
+
     @Test fun parsePushRejected() {
         val r = ServerJson.parsePush("""{"rev":9,"rejected":[{"uid":"u","reason":"has_other_tastings"},{"beer_uid":"v","reason":"unknown_beer"}]}""")
         assertEquals(9L, r.rev)
@@ -90,6 +99,8 @@ class ServerJsonTest {
         val (token, user) = ServerJson.parseLogin("""{"token":"abc","user":{"id":2,"username":"puddi","display_name":"Lord Puddi","is_admin":false}}""")
         assertEquals("abc", token)
         assertEquals(2L, user.id)
+        assertFalse(user.canProxy)
+        assertTrue(ServerJson.parseLogin("""{"token":"t","user":{"id":2,"username":"puddi","display_name":"P","is_admin":false,"can_proxy":true}}""").second.canProxy)
     }
 
     @Test fun errorCode() {

@@ -36,7 +36,7 @@ class ServerRepo(ctx: Context, private val library: Library) {
     private fun loadUser(): User? {
         if (prefs.getString("token", null) == null) return null
         val o = runCatching { JSONObject(prefs.getString("user", null) ?: return null) }.getOrNull() ?: return null
-        return User(o.getLong("id"), o.getString("username"), o.getString("display_name"), o.getBoolean("is_admin"))
+        return User(o.getLong("id"), o.getString("username"), o.getString("display_name"), o.getBoolean("is_admin"), o.optBoolean("can_proxy"))
     }
 
     /** A 401 means the token is gone (signed out elsewhere, or disabled): forget it, keep the data until the user logs out. */
@@ -59,7 +59,7 @@ class ServerRepo(ctx: Context, private val library: Library) {
             wipeLocal()
         }
         prefs.edit().putString("base", b).putString("token", token).putLong("user_id", user.id)
-            .putString("user", JSONObject().put("id", user.id).put("username", user.username).put("display_name", user.displayName).put("is_admin", user.isAdmin).toString())
+            .putString("user", JSONObject().put("id", user.id).put("username", user.username).put("display_name", user.displayName).put("is_admin", user.isAdmin).put("can_proxy", user.canProxy).toString())
             .apply()
         _signedIn.value = user
         refreshMe()
@@ -76,6 +76,8 @@ class ServerRepo(ctx: Context, private val library: Library) {
             dao.dropTastingsExcept(keep); dao.dropBeersExcept(keep); dao.dropCollectionsExcept(keep)
         }
         _signedIn.value = me.user
+        // the rights can change on the server (can_proxy is set by an administrator): keep the stored copy in step
+        prefs.getString("user", null)?.let { s -> prefs.edit().putString("user", JSONObject(s).put("is_admin", me.user.isAdmin).put("can_proxy", me.user.canProxy).toString()).apply() }
         me
     }
 
@@ -198,6 +200,18 @@ class ServerRepo(ctx: Context, private val library: Library) {
         else dao.upsertTasting(t.copy(pendingDelete = true, dirty = "", edits = t.edits + 1))
     }
 
+    /** Another member's vote, entered for them: written at once, sent by the next sync. 0 removes it. */
+    suspend fun setVote(c: Long, uid: String, userId: Long, rating: Double) = db.withTransaction {
+        if (rating <= 0) return@withTransaction removeVote(uid, userId)
+        dao.upsertTasting(ServerImport.clean(vote(dao.tasting(uid, userId), uid, userId, c, rating, java.time.LocalDate.now().toString())))
+    }
+
+    suspend fun removeVote(uid: String, userId: Long) = db.withTransaction {
+        val t = dao.tasting(uid, userId) ?: return@withTransaction
+        if (t.rev == 0L) dao.deleteTasting(uid, userId) // never reached the server
+        else dao.upsertTasting(t.copy(pendingDelete = true, dirty = "", edits = t.edits + 1))
+    }
+
     suspend fun deleteBeer(uid: String) = db.withTransaction {
         val b = dao.beer(uid) ?: return@withTransaction
         if (b.rev == 0L) { dao.deleteTastingsOf(listOf(uid)); dao.deleteBeers(listOf(uid)) }
@@ -262,6 +276,16 @@ class ServerRepo(ctx: Context, private val library: Library) {
         fun applyTastingEdit(fresh: ServerTasting, original: Beer, form: Beer): Pair<ServerTasting, Set<String>> {
             val fields = ServerImport.TASTING_FIELDS.split(',').filter { original.tastingValue(it) != form.tastingValue(it) }.toSet()
             return fields.fold(fresh) { r, f -> r.with(f, form) } to fields
+        }
+
+        /**
+         * A vote on [old] (null: none yet). A new one gets the rating and [today]; otherwise only the rating changes, so their notes
+         * stay. One removed here but not yet sent comes back as new, keeping its rev so a later remove still reaches the server.
+         */
+        fun vote(old: ServerTasting?, uid: String, userId: Long, c: Long, rating: Double, today: String): ServerTasting = when {
+            old == null -> ServerTasting(beerUid = uid, userId = userId, collectionId = c, rating = rating, date = today, dirty = "rating,date", edits = 1)
+            old.pendingDelete -> old.copy(rating = rating, date = today, pendingDelete = false, dirty = "rating,date", edits = old.edits + 1)
+            else -> old.copy(rating = rating, dirty = addDirty(old.dirty, setOf("rating")), edits = old.edits + 1)
         }
 
         fun addDirty(dirty: String, more: Set<String>) = (ServerJson.fields(dirty) + more).distinct().joinToString(",")
