@@ -79,4 +79,21 @@ class ServerDiffTest {
         assertEquals("rating,date", v.dirty)
         assertEquals("2026-12-06", v.date)
     }
+
+    @Test fun voteTakesItOffTheirWishlistHere() {
+        val wish = ServerTasting(beerUid = "u", userId = 2, collectionId = 7, wish = true, rev = 5)
+        assertFalse(ServerRepo.vote(wish, "u", 2, 7, 4.0, "2026-12-06").wish) // the server does the same; not sent
+    }
+
+    @Test fun removingAVoteKeepsTheRestOfTheirTasting() {
+        val withNotes = ServerTasting(beerUid = "u", userId = 2, collectionId = 7, rating = 4.0, notes = "deres", rev = 5, edits = 1)
+        val kept = ServerRepo.unvote(withNotes)!!
+        assertFalse(kept.pendingDelete)
+        assertEquals(0.0, kept.rating, 0.0)
+        assertEquals("deres", kept.notes)
+        assertEquals("rating", kept.dirty)
+        val voteOnly = ServerTasting(beerUid = "u", userId = 2, collectionId = 7, rating = 4.0, date = "2026-12-06", rev = 5, edits = 1)
+        assertEquals(true, ServerRepo.unvote(voteOnly)!!.pendingDelete)
+        assertEquals(null, ServerRepo.unvote(voteOnly.copy(rev = 0))) // never sent: just dropped here
+    }
 }

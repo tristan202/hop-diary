@@ -270,3 +270,23 @@ function test_push_without_user_id_is_mine(): void {
     eq(5.0, tasting_of($db, $a, $l, uid_of($db, $p))['rating']);
     eq(null, tasting_of($db, $a, $l, uid_of($db, $a)));
 }
+
+function test_proxy_writes_only_the_vote(): void {
+    [$db, $l, $a, $p] = proxy_setup(true);
+    $aid = uid_of($db, $a);
+    push($db, $a, $l, [], [['beer_uid' => U1, 'set' => ['rating' => 3, 'notes' => 'min', 'date' => '2026-11-01']]]);
+    push($db, $p, $l, [], [['beer_uid' => U1, 'user_id' => $aid, 'set' => ['rating' => 4, 'notes' => 'puddis', 'place' => 'X', 'date' => '2026-12-06']]]);
+    $t = tasting_of($db, $a, $l, $aid);
+    eq(4.0, $t['rating']);
+    eq('min', $t['notes']);
+    eq('', $t['place']);
+    eq('2026-11-01', $t['date']); // an existing tasting keeps its own date
+}
+
+function test_proxy_vote_takes_it_off_the_wishlist(): void {
+    [$db, $l, $a, $p] = proxy_setup(true);
+    $aid = uid_of($db, $a);
+    push($db, $a, $l, [], [['beer_uid' => U1, 'set' => ['wish' => true]]]);
+    push($db, $p, $l, [], [['beer_uid' => U1, 'user_id' => $aid, 'set' => ['rating' => 4]]]);
+    eq(false, tasting_of($db, $a, $l, $aid)['wish']);
+}

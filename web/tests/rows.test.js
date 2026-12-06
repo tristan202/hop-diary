@@ -62,3 +62,9 @@ test('score is the average rounded to half a star; no votes, no score', () => {
   assert.equal(a.score, 3.5); // 3.33
   assert.equal(b.score, null);
 });
+
+test('wishes do not count in the lodge rating', () => {
+  const [r] = toRows(state([B('a')], [T('a', 1, { rating: 4 }), T('a', 2, { rating: 1, wish: true })]));
+  assert.equal(r.score, 4);
+  assert.equal(r.n, 1);
+});

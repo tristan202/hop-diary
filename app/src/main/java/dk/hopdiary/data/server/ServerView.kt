@@ -23,7 +23,7 @@ object ServerView {
     fun roundHalf(x: Double): Double = Math.round(x * 2) / 2.0
 
     private fun avgOf(ts: List<ServerTasting>): Pair<Double?, Int> {
-        val r = ts.map { it.rating }.filter { it > 0 }
+        val r = ts.filterNot { it.wish }.map { it.rating }.filter { it > 0 }
         return (if (r.isEmpty()) null else r.average()) to r.size
     }
 

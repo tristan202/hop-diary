@@ -51,9 +51,17 @@ export function buildPush(collection, uid, beerSet, imagesAdd, imagesRemove, tas
   return { collection, beers, tastings };
 }
 
-/** Another member's vote: a new one gets the rating and [date]; on an existing tasting only the rating changes. 0 removes it. */
+/** A tasting with more in it than a vote: removing the vote must keep the rest. */
+const hasMore = (x) => Boolean(x.notes?.trim() || x.place?.trim() || x.price != null || x.lat != null || x.currency?.trim() || x.wish || (x.count ?? 1) > 1);
+
+/**
+ * Another member's vote: a new one gets the rating and [date]; on an existing tasting only the rating changes. 0 removes the
+ * vote: the whole tasting when it holds nothing else, otherwise only its rating.
+ */
 export function buildVote(collection, uid, userId, rating, existing, date) {
-  const t = rating > 0 ? { beer_uid: uid, user_id: userId, set: existing ? { rating } : { rating, date } } : { beer_uid: uid, user_id: userId, delete: true };
+  const id = { beer_uid: uid, user_id: userId };
+  const t = rating > 0 ? { ...id, set: existing ? { rating } : { rating, date } }
+    : existing && hasMore(existing) ? { ...id, set: { rating: 0 } } : { ...id, delete: true };
   return { collection, beers: [], tastings: [t] };
 }
 

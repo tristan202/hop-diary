@@ -54,3 +54,7 @@ test('a vote on an existing tasting changes the rating only, so their notes and 
 test('removing a vote deletes that member\'s tasting', () => {
   assert.deepEqual(buildVote(7, 'u', 2, 0, { rating: 4 }, '2026-12-06').tastings, [{ beer_uid: 'u', user_id: 2, delete: true }]);
 });
+
+test('removing a vote keeps a tasting that has more than the vote', () => {
+  assert.deepEqual(buildVote(7, 'u', 2, 0, { rating: 4, notes: 'theirs' }, '2026-12-06').tastings, [{ beer_uid: 'u', user_id: 2, set: { rating: 0 } }]);
+});

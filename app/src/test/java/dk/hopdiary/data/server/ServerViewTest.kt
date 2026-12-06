@@ -31,6 +31,12 @@ class ServerViewTest {
         assertEquals(listOf(3.5, 3.5, 4.0, 1.0), listOf(3.25, 3.74, 3.75, 1.0).map(ServerView::roundHalf))
     }
 
+    @Test fun wishesDoNotCountInTheScore() {
+        val r = ServerView.rows(listOf(beer("u")), listOf(t("u", 1, 4.0), t("u", 2, 1.0).copy(wish = true)), 1, members).single()
+        assertEquals(4.0, r.score!!, 0.0)
+        assertEquals(1, r.n)
+    }
+
     @Test fun beerWithoutMyTasting() {
         val r = ServerView.rows(listOf(beer("u")), listOf(t("u", 2, 3.0)), 1, members).single()
         assertNull(r.mine)

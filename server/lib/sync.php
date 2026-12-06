@@ -179,6 +179,12 @@ function route_push(PDO $db, array $req): array {
         }
         $getTasting->execute([$ch['uid'], $who]);
         $row = $getTasting->fetch() ?: null;
+        if ($who !== $u['id']) {
+            // for someone else only the vote: the rating, a date on a new tasting, and a vote is no longer a wish
+            $ch['set'] = array_intersect_key($ch['set'], ['rating' => 0, 'date' => 0]);
+            if ($row && !$row['deleted']) unset($ch['set']['date']);
+            if (($ch['set']['rating'] ?? 0) > 0) $ch['set']['wish'] = 0;
+        }
         if ($ch['delete']) {
             if ($row && !$row['deleted']) $db->prepare('UPDATE tastings SET deleted = 1, rev = ? WHERE beer_uid = ? AND user_id = ?')->execute([$newRev(), $ch['uid'], $who]);
             continue;

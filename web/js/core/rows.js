@@ -5,7 +5,7 @@ export const roundHalf = (x) => Math.round(x * 2) / 2;
 
 /** avg over the votes given; score is the lodge's rating, avg rounded to half a star. */
 const avgOf = (ts) => {
-  const r = ts.map((t) => t.rating).filter((x) => x > 0);
+  const r = ts.filter((t) => !t.wish).map((t) => t.rating).filter((x) => x > 0);
   if (!r.length) return { avg: null, n: 0, score: null };
   const avg = r.reduce((a, b) => a + b, 0) / r.length;
   return { avg, n: r.length, score: roundHalf(avg) };

@@ -208,8 +208,7 @@ class ServerRepo(ctx: Context, private val library: Library) {
 
     suspend fun removeVote(uid: String, userId: Long) = db.withTransaction {
         val t = dao.tasting(uid, userId) ?: return@withTransaction
-        if (t.rev == 0L) dao.deleteTasting(uid, userId) // never reached the server
-        else dao.upsertTasting(t.copy(pendingDelete = true, dirty = "", edits = t.edits + 1))
+        unvote(t)?.let { dao.upsertTasting(it) } ?: dao.deleteTasting(uid, userId)
     }
 
     suspend fun deleteBeer(uid: String) = db.withTransaction {
@@ -285,7 +284,17 @@ class ServerRepo(ctx: Context, private val library: Library) {
         fun vote(old: ServerTasting?, uid: String, userId: Long, c: Long, rating: Double, today: String): ServerTasting = when {
             old == null -> ServerTasting(beerUid = uid, userId = userId, collectionId = c, rating = rating, date = today, dirty = "rating,date", edits = 1)
             old.pendingDelete -> old.copy(rating = rating, date = today, pendingDelete = false, dirty = "rating,date", edits = old.edits + 1)
-            else -> old.copy(rating = rating, dirty = addDirty(old.dirty, setOf("rating")), edits = old.edits + 1)
+            else -> old.copy(rating = rating, wish = false, dirty = addDirty(old.dirty, setOf("rating")), edits = old.edits + 1) // the server clears wish too
+        }
+
+        /** Without the vote: a tasting with more in it keeps the rest; one holding only the vote goes (null: never sent, drop it here). */
+        fun unvote(t: ServerTasting): ServerTasting? {
+            val more = t.notes.isNotBlank() || t.place.isNotBlank() || t.price != null || t.lat != null || t.currency.isNotBlank() || t.wish || t.count > 1
+            return when {
+                more -> t.copy(rating = 0.0, dirty = addDirty(t.dirty, setOf("rating")), edits = t.edits + 1)
+                t.rev == 0L -> null
+                else -> t.copy(pendingDelete = true, dirty = "", edits = t.edits + 1)
+            }
         }
 
         fun addDirty(dirty: String, more: Set<String>) = (ServerJson.fields(dirty) + more).distinct().joinToString(",")
