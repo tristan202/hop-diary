@@ -345,6 +345,7 @@
     <string name="votes">Voti</string>
     <string name="votes_n">voti: %1$s</string>
     <string name="weak_password">La password deve avere almeno 8 caratteri</string>
+    <string name="web_offer_text">Il codice %1$s non è stato trovato. Lasciare che %2$s lo cerchi sul web o fotografare l\'etichetta?</string>
     <string name="wishlist">Desideri</string>
     <string name="wishlist_empty">La tua lista dei desideri è vuota.\n\nAggiungi le birre che vuoi assaggiare. Quando ne hai assaggiata una, aprila e tocca «Assaggiata!» per spostarla nella collezione.</string>
     <string name="without_location">%1$s senza luogo</string>

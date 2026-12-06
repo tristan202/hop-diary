@@ -345,6 +345,7 @@
     <string name="votes">Stemmen</string>
     <string name="votes_n">stemmen: %1$s</string>
     <string name="weak_password">Het wachtwoord moet minstens 8 tekens hebben</string>
+    <string name="web_offer_text">Barcode %1$s is niet gevonden. Zal %2$s op internet zoeken, of maak je een foto van het etiket?</string>
     <string name="wishlist">Verlanglijst</string>
     <string name="wishlist_empty">Je verlanglijst is leeg.\n\nVoeg bieren toe die je wilt proeven. Heb je er een geproefd, open hem dan en tik op \"Geproefd!\" om hem naar je verzameling te verplaatsen.</string>
     <string name="without_location">%1$s zonder plek</string>

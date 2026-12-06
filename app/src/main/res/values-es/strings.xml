@@ -345,6 +345,7 @@
     <string name="votes">Votos</string>
     <string name="votes_n">votos: %1$s</string>
     <string name="weak_password">La contraseña debe tener al menos 8 caracteres</string>
+    <string name="web_offer_text">No se encontró el código %1$s. ¿Dejar que %2$s lo busque en la web o hacer una foto de la etiqueta?</string>
     <string name="wishlist">Deseos</string>
     <string name="wishlist_empty">Tu lista de deseos está vacía.\n\nAñade cervezas que quieras probar. Cuando hayas probado una, ábrela y toca «¡Probada!» para pasarla a tu colección.</string>
     <string name="without_location">%1$s sin lugar</string>

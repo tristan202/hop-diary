@@ -345,6 +345,7 @@
     <string name="votes">Äänet</string>
     <string name="votes_n">ääniä: %1$s</string>
     <string name="weak_password">Salasanassa on oltava vähintään 8 merkkiä</string>
+    <string name="web_offer_text">Viivakoodia %1$s ei löytynyt. Haetaanko sitä verkosta (%2$s), vai otatko kuvan etiketistä?</string>
     <string name="wishlist">Toivelista</string>
     <string name="wishlist_empty">Toivelistasi on tyhjä.\n\nLisää oluita, joita haluat maistaa. Kun olet maistanut yhden, avaa se ja napauta ”Maistettu!” siirtääksesi sen kokoelmaan.</string>
     <string name="without_location">%1$s ilman paikkaa</string>

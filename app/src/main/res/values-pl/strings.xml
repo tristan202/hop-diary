@@ -345,6 +345,7 @@
     <string name="votes">Głosy</string>
     <string name="votes_n">głosy: %1$s</string>
     <string name="weak_password">Hasło musi mieć co najmniej 8 znaków</string>
+    <string name="web_offer_text">Nie znaleziono kodu %1$s. Czy %2$s ma poszukać go w sieci, czy zrobisz zdjęcie etykiety?</string>
     <string name="wishlist">Do spróbowania</string>
     <string name="wishlist_empty">Twoja lista jest pusta.\n\nDodaj piwa, których chcesz spróbować. Gdy już spróbujesz, otwórz piwo i dotknij „Spróbowane!”, aby przenieść je do kolekcji.</string>
     <string name="without_location">%1$s bez miejsca</string>

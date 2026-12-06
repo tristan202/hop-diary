@@ -155,7 +155,33 @@ fun EditScreen(
     }
     fun readLabel() =
         if (Vision.key(ctx, Vision.provider(ctx)).isBlank()) toast(ctx.getString(R.string.label_no_key)) else labelCamera.launch(cameraUri)
-    var offerLabel by remember { mutableStateOf<String?>(null) } // barcode not found: offer to read the label instead
+    var offerLabel by remember { mutableStateOf<String?>(null) } // barcode not found: offer to search the web or read the label instead
+
+    // what is filled in (barcode, name, brewery) -> AI with web search -> only the empty fields
+    fun searchWeb() {
+        val provider = Vision.provider(ctx)
+        val key = Vision.key(ctx, provider)
+        if (key.isBlank()) return toast(ctx.getString(R.string.label_no_key))
+        scope.launch {
+            lookingUp = true
+            runCatching { Vision.searchWeb(provider, key, Vision.Query(b.barcode, b.name, b.brewery)) }
+                .onFailure {
+                    toast(when (it) {
+                        is Vision.BadKey -> ctx.getString(R.string.label_bad_key, provider.label)
+                        is Vision.Quota -> ctx.getString(R.string.label_quota, provider.label)
+                        else -> ctx.getString(R.string.search_web_failed)
+                    })
+                }.onSuccess { l ->
+                    val f = Vision.fillEmpty(l, b, nums["abv"]!!, nums["ibu"]!!)
+                    b = f.beer
+                    f.abv?.let { nums["abv"] = fmt(it) }
+                    f.ibu?.let { nums["ibu"] = fmt(it) }
+                    val names = f.filled.map { ctx.getString(FIELD_LABEL.getValue(it)) }
+                    toast(if (names.isEmpty()) ctx.getString(R.string.search_web_nothing) else ctx.getString(R.string.search_web_filled, names.joinToString(", ")))
+                }
+            lookingUp = false
+        }
+    }
 
     var typeCode by remember { mutableStateOf<String?>(null) } // non-null: manual barcode dialog, holds the reason
     var duplicate by remember { mutableStateOf<Pair<Beer, String?>?>(null) } // second: the scanned barcode; null when found by name
@@ -279,6 +305,9 @@ fun EditScreen(
                 FilledTonalButton({ readLabel() }) {
                     Icon(Icons.Filled.AutoAwesome, null, Modifier.padding(end = 8.dp)); Text(stringResource(R.string.read_label))
                 }
+            }
+            if (b.barcode.isNotBlank() || b.name.isNotBlank()) OutlinedButton({ searchWeb() }, enabled = !lookingUp) {
+                Icon(Icons.Filled.TravelExplore, null, Modifier.padding(end = 8.dp)); Text(stringResource(R.string.search_web))
             }
 
             OutlinedTextField(
@@ -479,8 +508,13 @@ fun EditScreen(
             onDismissRequest = { offerLabel = null },
             icon = { Icon(Icons.Filled.AutoAwesome, null) },
             title = { Text(stringResource(R.string.label_offer_title)) },
-            text = { Text(stringResource(R.string.label_offer_text, code, Vision.provider(ctx).label)) },
-            confirmButton = { TextButton({ offerLabel = null; readLabel() }) { Text(stringResource(R.string.take_photo)) } },
+            text = { Text(stringResource(R.string.web_offer_text, code, Vision.provider(ctx).label)) },
+            confirmButton = {
+                Row {
+                    TextButton({ offerLabel = null; readLabel() }) { Text(stringResource(R.string.take_photo)) }
+                    TextButton({ offerLabel = null; searchWeb() }) { Text(stringResource(R.string.search_web)) }
+                }
+            },
             dismissButton = { TextButton({ offerLabel = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
@@ -557,4 +591,10 @@ class ServerEdit(
     val meId: Long = -1,
     val canProxy: Boolean = false, // may set the others' votes here
     val onVote: (userId: Long, rating: Double) -> Unit = { _, _ -> },
+)
+
+/** Field names from Vision.fillEmpty, for the "filled in from the web" message. */
+private val FIELD_LABEL = mapOf(
+    "name" to R.string.field_name, "brewery" to R.string.field_brewery, "style" to R.string.field_style, "country" to R.string.field_country,
+    "size" to R.string.field_size, "abv" to R.string.field_abv, "ibu" to R.string.field_ibu,
 )

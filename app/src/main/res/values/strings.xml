@@ -346,6 +346,7 @@
     <string name="votes">Votes</string>
     <string name="votes_n">votes: %1$s</string>
     <string name="weak_password">The password must be at least 8 characters</string>
+    <string name="web_offer_text">Barcode %1$s wasn\'t found. Let %2$s search the web for it, or take a photo of the label?</string>
     <string name="wishlist">Wishlist</string>
     <string name="wishlist_empty">Your wishlist is empty.\n\nAdd beers you want to try. When you have tasted one, open it and tap \"Tasted it!\" to move it to your collection.</string>
     <string name="without_location">%1$s without a location</string>

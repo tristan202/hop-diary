@@ -345,6 +345,7 @@
     <string name="votes">Stemmer</string>
     <string name="votes_n">stemmer: %1$s</string>
     <string name="weak_password">Adgangskoden skal være mindst 8 tegn</string>
+    <string name="web_offer_text">Stregkode %1$s blev ikke fundet. Skal %2$s søge efter den på nettet, eller vil du tage et billede af etiketten?</string>
     <string name="wishlist">Ønskeliste</string>
     <string name="wishlist_empty">Din ønskeliste er tom.\n\nTilføj øl, du gerne vil smage. Når du har smagt en, så åbn den og tryk \"Smagt!\" for at flytte den til samlingen.</string>
     <string name="without_location">%1$s uden placering</string>

@@ -44,5 +44,16 @@ W = {
 'search_web_failed': row('The search failed', 'Søgningen mislykkedes', 'Die Suche ist fehlgeschlagen', 'Sökningen misslyckades',
     'Søket mislyktes', 'Haku epäonnistui', 'Het zoeken is mislukt', 'La recherche a échoué', 'La búsqueda falló', 'La ricerca non è riuscita',
     'Wyszukiwanie nie powiodło się'),
+'web_offer_text': row("Barcode %1$s wasn't found. Let %2$s search the web for it, or take a photo of the label?",
+    'Stregkode %1$s blev ikke fundet. Skal %2$s søge efter den på nettet, eller vil du tage et billede af etiketten?',
+    'Strichcode %1$s wurde nicht gefunden. Soll %2$s im Netz danach suchen, oder möchtest du das Etikett fotografieren?',
+    'Streckkoden %1$s hittades inte. Ska %2$s söka efter den på nätet, eller vill du fota etiketten?',
+    'Strekkoden %1$s ble ikke funnet. Skal %2$s søke etter den på nettet, eller vil du ta bilde av etiketten?',
+    'Viivakoodia %1$s ei löytynyt. Haetaanko sitä verkosta (%2$s), vai otatko kuvan etiketistä?',
+    'Barcode %1$s is niet gevonden. Zal %2$s op internet zoeken, of maak je een foto van het etiket?',
+    "Le code-barres %1$s est introuvable. Laisser %2$s chercher sur le web, ou photographier l'étiquette ?",
+    'No se encontró el código %1$s. ¿Dejar que %2$s lo busque en la web o hacer una foto de la etiqueta?',
+    "Il codice %1$s non è stato trovato. Lasciare che %2$s lo cerchi sul web o fotografare l'etichetta?",
+    'Nie znaleziono kodu %1$s. Czy %2$s ma poszukać go w sieci, czy zrobisz zdjęcie etykiety?'),
 }
 P = {}
