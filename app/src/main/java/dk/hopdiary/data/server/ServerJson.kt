@@ -54,6 +54,7 @@ object ServerJson {
                     rating = t.optDouble("rating", 0.0), notes = t.str("notes"), date = t.str("date"), place = t.str("place"),
                     lat = t.num("lat"), lng = t.num("lng"), count = t.optInt("count", 1), price = t.num("price"),
                     currency = t.str("currency"), wish = t.optBoolean("wish"), rev = t.getLong("rev"),
+                    tags = t.str("tags"), buyAgain = if (t.isNull("buy_again")) null else t.optBoolean("buy_again"),
                 )
             },
             deletedBeers = beers.filter { it.optBoolean("deleted") }.map { it.getString("uid") }.toSet(),
@@ -107,7 +108,7 @@ object ServerJson {
     private fun tastingValue(t: ServerTasting, f: String): Any = when (f) {
         "rating" -> t.rating; "notes" -> t.notes; "date" -> t.date; "place" -> t.place
         "lat" -> t.lat.orNull(); "lng" -> t.lng.orNull(); "count" -> t.count; "price" -> t.price.orNull()
-        "currency" -> t.currency; "wish" -> t.wish
+        "currency" -> t.currency; "wish" -> t.wish; "tags" -> t.tags; "buy_again" -> t.buyAgain ?: JSONObject.NULL
         else -> error("unknown tasting field $f")
     }
 

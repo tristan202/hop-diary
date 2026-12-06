@@ -71,7 +71,8 @@ object ServerMerge {
             rating = pick("rating", l.rating, s.rating), notes = pick("notes", l.notes, s.notes), date = pick("date", l.date, s.date),
             place = pick("place", l.place, s.place), lat = pick("lat", l.lat, s.lat), lng = pick("lng", l.lng, s.lng),
             count = pick("count", l.count, s.count), price = pick("price", l.price, s.price),
-            currency = pick("currency", l.currency, s.currency), wish = pick("wish", l.wish, s.wish), rev = s.rev,
+            currency = pick("currency", l.currency, s.currency), wish = pick("wish", l.wish, s.wish),
+            tags = pick("tags", l.tags, s.tags), buyAgain = pick("buy_again", l.buyAgain, s.buyAgain), rev = s.rev,
         )
     }
 

@@ -46,9 +46,9 @@ class MigrationTest {
 
     @Test fun serverTablesAcceptRows() = runBlocking {
         helper.createDatabase(name, 5).close()
-        helper.runMigrationsAndValidate(name, 6, true, BeerDb.ADD_SERVER).close()
+        helper.runMigrationsAndValidate(name, 7, true, BeerDb.ADD_SERVER, BeerDb.ADD_FLAVORS).close()
         val db = Room.databaseBuilder(InstrumentationRegistry.getInstrumentation().targetContext, BeerDb::class.java, name)
-            .addMigrations(BeerDb.ADD_SERVER).build()
+            .addMigrations(BeerDb.ADD_SERVER, BeerDb.ADD_FLAVORS).build()
         try {
             val dao = db.server()
             dao.upsertBeer(ServerBeer(uid = "u", collectionId = 1, name = "Pils", images = listOf("x.jpg"), dirty = "name", edits = 1))
@@ -56,5 +56,21 @@ class MigrationTest {
             assertEquals(listOf("x.jpg"), dao.beer("u")!!.images)
             assertEquals(3.5, dao.tasting("u", 2)!!.rating, 0.0)
         } finally { db.close() }
+    }
+
+    @Test fun migrate6to7KeepsRowsWithoutFlavors() {
+        helper.createDatabase(name, 6).use { db ->
+            db.execSQL("INSERT INTO beers (id, name, brewery, style, country, place, rating, date, ebc, currency, bottleSize, count, notes, images, created) " +
+                "VALUES (1, 'Pils', '', '', '', '', 3, '', '', '', '', 1, '', '', 0)")
+            db.execSQL("INSERT INTO server_tastings (beerUid, userId, collectionId, rating, notes, date, place, count, currency, wish, rev, dirty, pendingDelete, edits) " +
+                "VALUES ('u', 2, 1, 4, 'god', '', '', 1, '', 0, 9, '', 0, 0)")
+        }
+        helper.runMigrationsAndValidate(name, 7, true, BeerDb.ADD_FLAVORS).use { db ->
+            for (t in listOf("beers", "server_tastings")) db.query("SELECT tags, buyAgain FROM $t").use { c ->
+                c.moveToFirst()
+                assertEquals("", c.getString(0))
+                assertEquals(true, c.isNull(1))
+            }
+        }
     }
 }

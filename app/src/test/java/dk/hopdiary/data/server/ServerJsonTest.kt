@@ -107,4 +107,23 @@ class ServerJsonTest {
         assertEquals("bad_login", ServerJson.errorCode("""{"ok":false,"error":"bad_login"}"""))
         assertNull(ServerJson.errorCode("<html>500</html>"))
     }
+
+    @Test fun parsesTagsAndBuyAgainWithNull() {
+        val t = { extra: String -> """{"beer_uid":"$uidA","user_id":1,"rating":4,"notes":"","date":"","place":"","lat":null,"lng":null,"count":1,"price":null,"currency":"","wish":false,"deleted":false,"rev":3$extra}""" }
+        val p = ServerJson.parsePull("""{"rev":3,"beers":[],"tastings":[${t(",\"tags\":\"citrus\",\"buy_again\":null")},${t(",\"tags\":\"\",\"buy_again\":false").replace(uidA, uidB)}]}""", 1)
+        assertEquals("citrus", p.tastings[0].tags)
+        assertNull(p.tastings[0].buyAgain)
+        assertEquals(false, p.tastings[1].buyAgain)
+        // a 2.1 server sends neither
+        assertNull(ServerJson.parsePull("""{"rev":3,"beers":[],"tastings":[${t("")}]}""", 1).tastings[0].buyAgain)
+    }
+
+    @Test fun pushesTagsAndBuyAgainNullExplicitly() {
+        val set = JSONObject(ServerJson.push(1, emptyList(), listOf(
+            ServerTasting(beerUid = uidA, userId = 1, collectionId = 1, tags = "citrus,dry", buyAgain = null, dirty = "tags,buy_again"),
+        ))).getJSONArray("tastings").getJSONObject(0).getJSONObject("set")
+        assertEquals("citrus,dry", set.getString("tags"))
+        assertTrue(set.has("buy_again"))
+        assertTrue(set.isNull("buy_again"))
+    }
 }

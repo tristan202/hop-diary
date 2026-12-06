@@ -153,4 +153,17 @@ class ServerViewTest {
         assertEquals(5.0, t.rating, 0.0)
         assertNull(t.price)
     }
+
+    @Test fun tastesAreMineOrEveryMembersWithoutWishes() {
+        val b1 = ServerBeer(uid = "a", collectionId = 1, name = "A")
+        val b2 = ServerBeer(uid = "b", collectionId = 1, name = "B")
+        val ts = listOf(
+            ServerTasting(beerUid = "a", userId = 1, collectionId = 1, rating = 4.0, tags = "citrus", buyAgain = true),
+            ServerTasting(beerUid = "a", userId = 2, collectionId = 1, rating = 3.0, tags = "dry"),
+            ServerTasting(beerUid = "b", userId = 1, collectionId = 1, wish = true, tags = "sour"),
+        )
+        val rows = ServerView.rows(listOf(b1, b2), ts, 1, emptyMap())
+        assertEquals(listOf(dk.hopdiary.data.Taste("citrus", true, 4.0)), ServerView.tastes(rows, all = false))
+        assertEquals(listOf("citrus", "dry"), ServerView.tastes(rows, all = true).map { it.tags }.sorted())
+    }
 }

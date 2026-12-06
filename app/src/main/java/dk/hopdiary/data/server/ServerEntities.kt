@@ -1,5 +1,6 @@
 package dk.hopdiary.data.server
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Entity
 import androidx.room.Index
@@ -61,6 +62,8 @@ data class ServerTasting(
     val price: Double? = null,
     val currency: String = "",
     val wish: Boolean = false,
+    @ColumnInfo(defaultValue = "") val tags: String = "",
+    val buyAgain: Boolean? = null,
     val rev: Long = 0,
     val dirty: String = "",
     val pendingDelete: Boolean = false,

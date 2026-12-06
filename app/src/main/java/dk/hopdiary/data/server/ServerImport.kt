@@ -15,7 +15,7 @@ object ServerImport {
     data class Plan(val items: List<Item>, val newBeers: Int, val matched: Int, val tastings: Int)
 
     const val BEER_FIELDS = "name,brewery,style,country,abv,ibu,blg,ebc,bottle_size,barcode"
-    const val TASTING_FIELDS = "rating,notes,date,place,lat,lng,count,price,currency,wish"
+    const val TASTING_FIELDS = "rating,notes,date,place,lat,lng,count,price,currency,wish,tags,buy_again"
 
     fun normKey(name: String, brewery: String) =
         listOf(name, brewery).joinToString("|") { it.trim().replace(Regex("\\s+"), " ").lowercase() }
@@ -60,7 +60,8 @@ object ServerImport {
 
     private fun tasting(b: Beer, count: Int, uid: String, me: Long, c: Long) = clean(ServerTasting(
         beerUid = uid, userId = me, collectionId = c, rating = b.rating, notes = b.notes, date = b.date, place = b.place, lat = b.lat,
-        lng = b.lng, count = count, price = b.price, currency = b.currency, wish = b.wish, dirty = TASTING_FIELDS, edits = 1,
+        lng = b.lng, count = count, price = b.price, currency = b.currency, wish = b.wish, tags = b.tags, buyAgain = b.buyAgain,
+        dirty = TASTING_FIELDS, edits = 1,
     ))
 
     /** The shared facts within the server's limits (server/lib/sync.php clean_value). */
@@ -75,6 +76,6 @@ object ServerImport {
         rating = (Math.round((t.rating.takeIf { it.isFinite() } ?: 0.0) * 2) / 2.0).coerceIn(0.0, 5.0),
         notes = t.notes.let { if (it.codePointCount(0, it.length) <= 10000) it else it.substring(0, it.offsetByCodePoints(0, 10000)) },
         date = isoOrEmpty(t.date), place = cut(t.place, 200), lat = t.lat.within(90.0), lng = t.lng.within(180.0),
-        count = t.count.coerceIn(1, 100000), price = t.price.finite(), currency = cut(t.currency, 10),
+        count = t.count.coerceIn(1, 100000), price = t.price.finite(), currency = cut(t.currency, 10), tags = cut(t.tags, 500),
     )
 }

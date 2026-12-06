@@ -50,6 +50,8 @@ data class Beer(
     @ColumnInfo(defaultValue = "") val uid: String = java.util.UUID.randomUUID().toString(), // same beer on every phone (sync)
     @ColumnInfo(defaultValue = "0") val updated: Long = System.currentTimeMillis(), // last edit; the newest wins when syncing
     @ColumnInfo(defaultValue = "0") val wish: Boolean = false, // on the wishlist: not tasted yet, left out of stats, map, calendar and achievements
+    @ColumnInfo(defaultValue = "") val tags: String = "", // flavor keys, comma-separated (Flavors)
+    val buyAgain: Boolean? = null, // would buy again; null: not answered
 ) {
     val dupKey get() = listOf(name, brewery, date).joinToString("|").lowercase()
 }
@@ -73,7 +75,7 @@ interface BeerDao {
     @Query("SELECT * FROM beers WHERE uid = :uid") suspend fun byUid(uid: String): Beer?
 }
 
-@Database(entities = [Beer::class, ServerCollection::class, ServerBeer::class, ServerTasting::class], version = 6)
+@Database(entities = [Beer::class, ServerCollection::class, ServerBeer::class, ServerTasting::class], version = 7)
 @TypeConverters(Converters::class)
 abstract class BeerDb : RoomDatabase() {
     abstract fun beers(): BeerDao
@@ -104,8 +106,17 @@ abstract class BeerDb : RoomDatabase() {
         internal val ADD_SERVER = object : Migration(5, 6) {
             override fun migrate(db: SupportSQLiteDatabase) = SERVER_TABLES.forEach(db::execSQL)
         }
+        // flavor words and "would buy again", on the phone's own beers and on server tastings alike
+        internal val ADD_FLAVORS = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                for (t in listOf("beers", "server_tastings")) {
+                    db.execSQL("ALTER TABLE $t ADD COLUMN tags TEXT NOT NULL DEFAULT ''")
+                    db.execSQL("ALTER TABLE $t ADD COLUMN buyAgain INTEGER")
+                }
+            }
+        }
         fun get(ctx: Context) = instance ?: synchronized(this) {
-            instance ?: Room.databaseBuilder(ctx.applicationContext, BeerDb::class.java, "hopdiary.db").addMigrations(ADD_BARCODE, ADD_COORDS, ADD_SYNC, ADD_WISH, ADD_SERVER).build().also { instance = it }
+            instance ?: Room.databaseBuilder(ctx.applicationContext, BeerDb::class.java, "hopdiary.db").addMigrations(ADD_BARCODE, ADD_COORDS, ADD_SYNC, ADD_WISH, ADD_SERVER, ADD_FLAVORS).build().also { instance = it }
         }
     }
 }

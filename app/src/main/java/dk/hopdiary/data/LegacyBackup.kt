@@ -58,6 +58,8 @@ object LegacyBackup {
                         uid = get("uid")?.trim()?.takeIf { it.isNotEmpty() } ?: b.uid,
                         updated = get("updated")?.trim()?.toLongOrNull() ?: b.updated,
                         wish = get("wish")?.trim() == "1",
+                        tags = get("flavors")?.trim().orEmpty(),
+                        buyAgain = when (get("buyagain")?.trim()) { "1" -> true; "0" -> false; else -> null },
                     )
                 },
                 listOfNotNull(get("image1", "imagename"), get("image2", "label"), get("image3"), get("image4"))
@@ -96,6 +98,7 @@ object LegacyBackup {
             num("lat", b.lat); num("lng", b.lng)
             tag("uid", b.uid); tag("updated", b.updated.toString())
             if (b.wish) tag("wish", "1")
+            tag("flavors", b.tags); b.buyAgain?.let { tag("buyagain", if (it) "1" else "0") }
             append("</beer>")
         }
         append("</beers>")

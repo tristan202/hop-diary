@@ -96,4 +96,20 @@ class ServerDiffTest {
         assertEquals(true, ServerRepo.unvote(voteOnly)!!.pendingDelete)
         assertEquals(null, ServerRepo.unvote(voteOnly.copy(rev = 0))) // never sent: just dropped here
     }
+
+    @Test fun changingOnlyTagsOrBuyAgainIsOnlyThat() {
+        val t = oldT.copy(tags = "citrus,smoky")
+        val opened = form(old, t)
+        assertEquals("citrus,smoky", opened.tags)
+        assertEquals(setOf("tags"), ServerRepo.diffTasting(t, opened.copy(tags = "citrus,smoky,dry")))
+        assertEquals(setOf("buy_again"), ServerRepo.diffTasting(t, opened.copy(buyAgain = false)))
+        val (row, fields) = ServerRepo.applyTastingEdit(t, opened, opened.copy(buyAgain = true))
+        assertEquals(setOf("buy_again"), fields)
+        assertEquals(true, row.buyAgain)
+    }
+
+    @Test fun unvoteKeepsATastingWithFlavors() {
+        val t = ServerTasting(beerUid = "u", userId = 2, collectionId = 1, rating = 3.0, tags = "dry", rev = 5)
+        assertEquals(false, ServerRepo.unvote(t)!!.pendingDelete)
+    }
 }

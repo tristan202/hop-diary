@@ -39,4 +39,14 @@ class LegacyBackupTest {
         val again = LegacyBackup.parse(LegacyBackup.write(original)).map { (b, imgs) -> b.copy(images = imgs, created = 0) }
         assertEquals(original, again)
     }
+
+    @Test fun tagsAndBuyAgainRoundTrip() {
+        val base = Beer(name = "A", brewery = "B", rating = 4.0)
+        val (a, b, c) = LegacyBackup.parse(LegacyBackup.write(listOf(base.copy(tags = "citrus,coffee", buyAgain = false), base.copy(buyAgain = true), base))).map { it.beer }
+        assertEquals("citrus,coffee", a.tags)
+        assertEquals(false, a.buyAgain)
+        assertEquals(true, b.buyAgain)
+        assertEquals("", c.tags)
+        assertNull(c.buyAgain)
+    }
 }
