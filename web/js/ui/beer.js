@@ -3,12 +3,38 @@ import { t } from '../core/i18n.js';
 import { toRows, roundHalf } from '../core/rows.js';
 import { diffBeer, diffTasting, buildPush, buildVote, findDuplicate, parseNum, BEER_TEXT, BEER_NUM } from '../core/edit.js';
 import { prepareImage } from '../core/images.js';
+import { FLAVORS, parseTags, toggleTag } from '../core/flavors.js';
 import { photo, stars, fmtNum, fmtDate, memberName, confirmDialog } from './common.js';
 import { errorText } from './shell.js';
 
 const LABEL = { name: 'field_name', brewery: 'field_brewery', style: 'field_style', country: 'field_country', abv: 'field_abv', ibu: 'field_ibu',
   blg: 'field_blg', ebc: 'field_ebc', bottle_size: 'field_size', barcode: 'field_barcode' };
 const today = () => new Date().toISOString().slice(0, 10);
+
+/** Toggle buttons for the flavor words; [get]/[set] hold the comma-separated keys (unknown ones kept). */
+function flavorChips(get, set) {
+  const box = h('div', { class: 'row wrap', role: 'group', 'aria-label': t('flavors') });
+  const draw = () => box.replaceChildren(...FLAVORS.map((k) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(parseTags(get()).includes(k)),
+    onclick: () => { set(toggleTag(get(), k)); draw(); } }, t(`flavor_${k}`))));
+  draw();
+  return box;
+}
+
+/** Yes / No; pressing the chosen one again clears it (not answered). */
+function buyAgainInput(get, set) {
+  const box = h('div', { class: 'row wrap', role: 'group', 'aria-label': t('buy_again') });
+  const draw = () => box.replaceChildren(h('span', {}, t('buy_again')), ...[[true, 'answer_yes'], [false, 'answer_no']].map(([v, key]) =>
+    h('button', { type: 'button', class: 'chip', 'aria-pressed': String(get() === v), onclick: () => { set(get() === v ? null : v); draw(); } }, t(key))));
+  draw();
+  return box;
+}
+
+/** "Citrus, Kaffe · Ville købe igen: Ja" for someone else's tasting; '' when neither is set. */
+function flavorLine(x) {
+  const words = parseTags(x.tags).filter((k) => FLAVORS.includes(k)).map((k) => t(`flavor_${k}`)).join(', ');
+  const buy = x.buy_again === true || x.buy_again === false ? `${t('buy_again')}: ${t(x.buy_again ? 'answer_yes' : 'answer_no')}` : '';
+  return [words, buy].filter(Boolean).join(' · ');
+}
 
 function field(key, input) { return h('label', { class: 'field' }, h('span', {}, t(LABEL[key] ?? key)), input); }
 
@@ -122,6 +148,8 @@ export function beerScreen(ctx, mode, uidArg) {
 
   // my tasting
   let rating = mine?.rating ?? 0;
+  let tags = mine?.tags ?? '';
+  let buyAgain = mine?.buy_again ?? null;
   const tin = {
     date: h('input', { type: 'date', value: mine?.date ?? (isNew && !wishNew ? today() : '') }),
     place: h('input', { value: mine?.place ?? '' }),
@@ -132,7 +160,7 @@ export function beerScreen(ctx, mode, uidArg) {
     wish: h('input', { type: 'checkbox', checked: mine ? mine.wish : wishNew }),
   };
   const tastingForm = () => ({ rating, date: tin.date.value, place: tin.place.value, count: tin.count.value, price: tin.price.value,
-    currency: tin.currency.value, notes: tin.notes.value, wish: tin.wish.checked });
+    currency: tin.currency.value, notes: tin.notes.value, wish: tin.wish.checked, tags, buy_again: buyAgain });
 
   const msg = h('p', { class: 'error', role: 'alert' });
   const saveBtn = h('button', { type: 'submit' }, t('save'));
@@ -147,7 +175,7 @@ export function beerScreen(ctx, mode, uidArg) {
     const beerSet = diffBeer(row, beerForm);
     // a tasting is only created when something is filled in (or the beer is new, or it is a wish)
     let tastingSet = diffTasting(mine, tf);
-    if (!mine && !isNew && !tf.wish && !(tf.rating > 0 || tf.notes.trim() || tf.date || tf.place.trim())) tastingSet = {};
+    if (!mine && !isNew && !tf.wish && !(tf.rating > 0 || tf.notes.trim() || tf.date || tf.place.trim() || tf.tags || tf.buy_again !== null)) tastingSet = {};
     saveBtn.disabled = true; saveBtn.textContent = t('saving');
     try {
       for (const p of added) await ctx.api.call('PUT', 'image', { query: { collection: cid, name: p.name }, raw: p.bytes });
@@ -197,6 +225,9 @@ export function beerScreen(ctx, mode, uidArg) {
         h('label', { class: 'field' }, h('span', {}, t('field_count')), tin.count),
         h('label', { class: 'field' }, h('span', {}, t('field_price')), tin.price),
         h('label', { class: 'field' }, h('span', {}, t('field_currency')), tin.currency)),
+      h('h3', { class: 'small' }, t('flavors')),
+      flavorChips(() => tags, (v) => { tags = v; }),
+      buyAgainInput(() => buyAgain, (v) => { buyAgain = v; }),
       h('label', { class: 'field' }, h('span', {}, t('field_notes')), tin.notes),
       h('label', { class: 'row' }, tin.wish, t('wishlist'))),
     row ? votesSection(ctx, row, cid) : null,
@@ -204,6 +235,7 @@ export function beerScreen(ctx, mode, uidArg) {
       ...row.others.map((o) => h('div', {},
         h('div', {}, h('b', {}, memberName(o)), ' ', h('span', { class: 'stars' }, stars(o.rating)), o.wish ? ` · ${t('wishlist')}` : ''),
         h('div', { class: 'muted small' }, [fmtDate(o.date), o.place].filter(Boolean).join(' · ')),
+        flavorLine(o) ? h('div', { class: 'small' }, flavorLine(o)) : null,
         o.notes ? h('p', { style: { whiteSpace: 'pre-wrap', margin: '.25rem 0 0' } }, o.notes) : null))) : null,
     msg,
     h('div', { class: 'row' },
