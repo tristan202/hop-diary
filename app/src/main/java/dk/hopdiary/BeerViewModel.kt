@@ -143,9 +143,11 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Gives beers that have a place name but no coordinates a position, one lookup per distinct place. */
     fun locatePlaces() {
-        if (locateJob?.isActive == true || source.value != Source.Local) return // shortcut: server beers are not geocoded on the phone
+        if (locateJob?.isActive == true) return
+        val s = source.value
         locateJob = viewModelScope.launch {
-            val list = all.filterNotNull().first()
+            // in a shared collection only my own tastings can be written; others' places stay as their phones left them
+            val list = if (s is Source.Server) rows.filterNotNull().first().filter { it.mine != null }.map { it.beer } else all.filterNotNull().first()
             val todo = list.filter { it.lat == null && it.place.isNotBlank() }
                 .groupBy { listOf(it.place.trim(), it.country.trim()).filter(String::isNotEmpty).joinToString(", ") }
                 .filterKeys { it !in notFound }
@@ -154,6 +156,7 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
                 locating.value = str(R.string.locating, ++i, todo.size)
                 val p = Places.find(getApplication(), query)
                 if (p == null) notFound += query
+                else if (s is Source.Server) beers.forEach { b -> server.save(s.id, row(b.id), b, b.copy(lat = p.first, lng = p.second), true) }.also { syncSoon(s.id) }
                 else beers.forEach { library.dao.upsert(it.copy(lat = p.first, lng = p.second)) }.also { changed = true }
             }
             locating.value = null
