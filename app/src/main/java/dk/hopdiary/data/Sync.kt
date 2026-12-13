@@ -17,7 +17,8 @@ object Sync {
         val updated get() = upsert.size - added
     }
 
-    fun merge(local: List<Beer>, remote: List<Beer>, base: Map<String, Long>): Result {
+    /** [remoteKnowsFlavors] false: the file was written by an app without flavors; an edit from there keeps ours. */
+    fun merge(local: List<Beer>, remote: List<Beer>, base: Map<String, Long>, remoteKnowsFlavors: Boolean = true): Result {
         val upsert = mutableListOf<Beer>()
         val delete = mutableListOf<Beer>()
         val merged = mutableListOf<Beer>()
@@ -38,7 +39,9 @@ object Sync {
                 l == null && base[r.uid] == r.updated -> fileChanged = true // deleted here
                 l == null -> { upsert += r.copy(id = 0); merged += r }
                 r.updated > l.updated || (l.uid != r.uid && r.updated == l.updated) -> {
-                    upsert += r.copy(id = l.id); merged += r
+                    val w = if (remoteKnowsFlavors) r else r.copy(tags = l.tags, buyAgain = l.buyAgain)
+                    if (w != r) fileChanged = true
+                    upsert += w.copy(id = l.id); merged += w
                 }
                 else -> {
                     if (l.uid != r.uid) upsert += l.copy(uid = r.uid) // adopt the file's uid for a paired beer

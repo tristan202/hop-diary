@@ -67,4 +67,19 @@ class SyncTest {
         assertEquals(3L, r.upsert.single().id) // the local beer takes the file's uid
         assertEquals(0, r.added)
     }
+
+    @Test fun fileFromAnOlderAppKeepsOurFlavors() {
+        val local = beer("a", 5, 7).copy(tags = "citrus", buyAgain = true)
+        val remote = beer("a", 9, name = "edited on a 2.1 phone")
+        val r = Sync.merge(listOf(local), listOf(remote), mapOf("a" to 5L), remoteKnowsFlavors = false)
+        assertEquals("edited on a 2.1 phone", r.upsert.single().name)
+        assertEquals("citrus", r.upsert.single().tags)
+        assertEquals(true, r.upsert.single().buyAgain)
+        assertEquals("citrus", r.merged.single().tags)
+        assertTrue(r.fileChanged) // put the flavors back in the file
+
+        val cleared = Sync.merge(listOf(local), listOf(remote), mapOf("a" to 5L)) // a 2.2 file: an empty value is real
+        assertEquals("", cleared.upsert.single().tags)
+        assertEquals(null, cleared.upsert.single().buyAgain)
+    }
 }

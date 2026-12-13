@@ -511,8 +511,8 @@ fun EditScreen(
             text = { Text(stringResource(R.string.web_offer_text, code, Vision.provider(ctx).label)) },
             confirmButton = {
                 Row {
-                    TextButton({ offerLabel = null; readLabel() }) { Text(stringResource(R.string.take_photo)) }
                     TextButton({ offerLabel = null; searchWeb() }) { Text(stringResource(R.string.search_web)) }
+                    TextButton({ offerLabel = null; readLabel() }) { Text(stringResource(R.string.take_photo)) }
                 }
             },
             dismissButton = { TextButton({ offerLabel = null }) { Text(stringResource(R.string.cancel)) } },

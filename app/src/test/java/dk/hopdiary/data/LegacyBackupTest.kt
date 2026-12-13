@@ -1,7 +1,9 @@
 package dk.hopdiary.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LegacyBackupTest {
@@ -48,5 +50,11 @@ class LegacyBackupTest {
         assertEquals(true, b.buyAgain)
         assertEquals("", c.tags)
         assertNull(c.buyAgain)
+    }
+
+    @Test fun markerTellsAFileThatKnowsFlavors() {
+        assertTrue(LegacyBackup.knowsFlavors(LegacyBackup.write(listOf(Beer(name = "x")))))
+        assertFalse(LegacyBackup.knowsFlavors("<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><beers><beer><name>x</name></beer></beers>"))
+        assertEquals("x", LegacyBackup.parse(LegacyBackup.write(listOf(Beer(name = "x")))).single().beer.name)
     }
 }

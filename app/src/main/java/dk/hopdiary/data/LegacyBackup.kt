@@ -68,8 +68,11 @@ object LegacyBackup {
         }
     }
 
+    /** False for a file written by Hop Diary before 2.2 (or the old app): it has no flavors, so an empty value there means "unknown". */
+    fun knowsFlavors(xml: String) = Regex("<beers\\s[^>]*flavors=").containsMatchIn(xml)
+
     fun write(beers: List<Beer>): String = buildString {
-        append("<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><beers>")
+        append("<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><beers flavors=\"1\">")
         for (b in beers) {
             append("<beer>")
             fun tag(t: String, v: String?) { if (!v.isNullOrEmpty()) append("<$t>").append(xmlEscape(v)).append("</$t>") }

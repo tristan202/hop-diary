@@ -214,7 +214,7 @@ class Library(private val ctx: Context) {
         val local = dao.snapshot()
         val base = prefs.getStringSet("sync_base", null).orEmpty()
             .associate { it.substringBeforeLast(':') to (it.substringAfterLast(':').toLongOrNull() ?: 0L) }
-        val r = Sync.merge(local, remote, base)
+        val r = Sync.merge(local, remote, base, xml?.let(LegacyBackup::knowsFlavors) ?: true)
 
         // photos keep their names across phones; fetch the ones this phone lacks
         val missing = r.upsert.flatMap { it.images }.filterNot { imageFile(it).exists() }.toSet()

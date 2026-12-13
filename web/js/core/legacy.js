@@ -63,7 +63,7 @@ export function parse(xml) {
 
 /** Our export uses the same format, so the old app can read it too. beers carry `images` (file names in the zip). */
 export function write(beers) {
-  let s = "<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><beers>";
+  let s = "<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><beers flavors='1'>";
   for (const b of beers) {
     s += '<beer>';
     const tag = (t, v) => { if (v !== null && v !== undefined && v !== '') s += `<${t}>${xmlEscape(String(v))}</${t}>`; };

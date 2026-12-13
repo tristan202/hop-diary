@@ -163,6 +163,12 @@ export function beerScreen(ctx, mode, uidArg) {
     currency: tin.currency.value, notes: tin.notes.value, wish: tin.wish.checked, tags, buy_again: buyAgain });
 
   const msg = h('p', { class: 'error', role: 'alert' });
+  // a wish is not tasted yet: flavors and "would buy again" are hidden (as on the phone); the values are kept
+  const flavorBox = h('div', { class: 'stack' }, h('h3', { class: 'small' }, t('flavors')),
+    flavorChips(() => tags, (v) => { tags = v; }), buyAgainInput(() => buyAgain, (v) => { buyAgain = v; }));
+  const showFlavors = () => { flavorBox.hidden = tin.wish.checked; };
+  tin.wish.addEventListener('change', showFlavors);
+  showFlavors();
   const saveBtn = h('button', { type: 'submit' }, t('save'));
 
   async function save(extra = {}) {
@@ -225,9 +231,7 @@ export function beerScreen(ctx, mode, uidArg) {
         h('label', { class: 'field' }, h('span', {}, t('field_count')), tin.count),
         h('label', { class: 'field' }, h('span', {}, t('field_price')), tin.price),
         h('label', { class: 'field' }, h('span', {}, t('field_currency')), tin.currency)),
-      h('h3', { class: 'small' }, t('flavors')),
-      flavorChips(() => tags, (v) => { tags = v; }),
-      buyAgainInput(() => buyAgain, (v) => { buyAgain = v; }),
+      flavorBox,
       h('label', { class: 'field' }, h('span', {}, t('field_notes')), tin.notes),
       h('label', { class: 'row' }, tin.wish, t('wishlist'))),
     row ? votesSection(ctx, row, cid) : null,
