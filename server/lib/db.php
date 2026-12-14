@@ -54,6 +54,7 @@ function migrate(PDO $db): void {
         'images' => "name CHAR(68) NOT NULL, collection_id INT NOT NULL, created BIGINT NOT NULL DEFAULT 0,
             PRIMARY KEY (collection_id, name)",
         'meta' => "k VARCHAR(32) NOT NULL PRIMARY KEY, v BIGINT NOT NULL DEFAULT 0",
+        'ai_usage' => "user_id INT NOT NULL, day CHAR(10) NOT NULL, n INT NOT NULL DEFAULT 0, PRIMARY KEY (user_id, day)", // AI calls per day (2.3)
     ];
     foreach ($tables as $t => $cols) $db->exec("CREATE TABLE IF NOT EXISTS $t ($cols)$tail");
     // columns added after 2.0: a database made then gets them here

@@ -16,5 +16,6 @@ php -d extension=pdo_sqlite "$root/tools/web/schema.php" > "$root/build/hopdiary
 # upgrading a server from 2.0: run this once in phpMyAdmin
 cp "$root/tools/web/upgrade-2.1.sql" "$root/build/hopdiary-upgrade-2.1.sql"
 cp "$root/tools/web/upgrade-2.2.sql" "$root/build/hopdiary-upgrade-2.2.sql"
+cp "$root/tools/web/upgrade-2.3.sql" "$root/build/hopdiary-upgrade-2.3.sql"
 echo "$out"
 echo "$root/build/hopdiary.sql"

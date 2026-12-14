@@ -50,5 +50,6 @@ function routes(): array {
         'PUT image' => 'route_image_put',
         'GET image' => 'route_image_get',
         'POST search_web' => 'route_search_web',
+        'POST read_label' => 'route_read_label',
     ];
 }

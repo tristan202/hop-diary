@@ -21,7 +21,7 @@ function fresh_db(): PDO {
     if (!$dsn) { $db = db_connect(['dsn' => 'sqlite::memory:', 'user' => '', 'pass' => '']); migrate($db); return $db; }
     $db = db_connect(['dsn' => $dsn, 'user' => getenv('HOPDIARY_TEST_USER') ?: '', 'pass' => getenv('HOPDIARY_TEST_PASS') ?: '']);
     migrate($db);
-    foreach (['users', 'tokens', 'login_attempts', 'collections', 'members', 'beers', 'tastings', 'images'] as $t) $db->exec("DELETE FROM $t");
+    foreach (['users', 'tokens', 'login_attempts', 'collections', 'members', 'beers', 'tastings', 'images', 'ai_usage'] as $t) $db->exec("DELETE FROM $t");
     $db->exec("UPDATE meta SET v = 0 WHERE k = 'rev'");
     return $db;
 }

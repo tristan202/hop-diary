@@ -67,3 +67,44 @@ function test_search_web_reports_provider_errors(): void {
     eq([502, ['ok' => false, 'error' => 'ai_failed']], handle($db, 'POST', 'search_web', [], ['name' => 'x'], $as, $cfg));
     eq(400, handle($db, 'POST', 'search_web', [], ['name' => ' '], $as, $cfg)[0]); // nothing to search for
 }
+
+function test_read_label_sends_the_photo(): void {
+    [$db, $as, $cfg] = ws_setup();
+    $sent = [];
+    $cfg['ai_post'] = function (string $url, array $headers, array $body) use (&$sent) {
+        $sent = $body;
+        return [200, ['candidates' => [['content' => ['parts' => [['text' => '{"name":"Pils","brewery":"Carlsberg","abv":4.6}']]]]]]];
+    };
+    $jpeg = base64_encode("\xFF\xD8\xFF fake jpeg");
+    [$s, $j] = handle($db, 'POST', 'read_label', [], ['image' => $jpeg], $as, $cfg);
+    eq(200, $s, json_encode($j));
+    eq('Carlsberg', $j['label']['brewery']);
+    eq($jpeg, $sent['contents'][0]['parts'][1]['inline_data']['data']);
+    eq('application/json', $sent['generationConfig']['responseMimeType']);
+    eq(400, handle($db, 'POST', 'read_label', [], ['image' => base64_encode('not a jpeg')], $as, $cfg)[0]);
+    eq(400, handle($db, 'POST', 'read_label', [], ['image' => '%%%'], $as, $cfg)[0]);
+}
+
+function test_read_label_with_claude_uses_a_schema(): void {
+    [$db, $as, $cfg] = ws_setup(['provider' => 'claude']);
+    $sent = [];
+    $cfg['ai_post'] = function (string $url, array $headers, array $body) use (&$sent) {
+        $sent = $body;
+        return [200, ['stop_reason' => 'end_turn', 'content' => [['type' => 'text', 'text' => '{"name":"Pils"}']]]];
+    };
+    eq(200, handle($db, 'POST', 'read_label', [], ['image' => base64_encode("\xFF\xD8\xFFx")], $as, $cfg)[0]);
+    eq('json_schema', $sent['output_config']['format']['type']);
+    eq('image', $sent['messages'][0]['content'][0]['type']);
+}
+
+function test_daily_limit_per_user(): void {
+    [$db, $as, $cfg] = ws_setup(['daily' => 2]);
+    $cfg['ai_post'] = fn() => [200, ['candidates' => [['content' => ['parts' => [['text' => '{"name":"x"}']]]]]]];
+    eq(200, handle($db, 'POST', 'search_web', [], ['name' => 'a'], $as, $cfg)[0]);
+    eq(200, handle($db, 'POST', 'read_label', [], ['image' => base64_encode("\xFF\xD8\xFFx")], $as, $cfg)[0]);
+    eq([429, ['ok' => false, 'error' => 'ai_limit']], handle($db, 'POST', 'search_web', [], ['name' => 'a'], $as, $cfg));
+    create_user($db, 'puddi', 'Lord Puddi', 'hemmelig1');
+    eq(200, handle($db, 'POST', 'search_web', [], ['name' => 'a'], login_as($db, 'puddi'), $cfg)[0]); // per user
+    $db->exec("UPDATE ai_usage SET day = '2000-01-01'");
+    eq(200, handle($db, 'POST', 'search_web', [], ['name' => 'a'], $as, $cfg)[0]); // a new day
+}
