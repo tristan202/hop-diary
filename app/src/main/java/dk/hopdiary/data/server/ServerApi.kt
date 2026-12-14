@@ -26,6 +26,11 @@ class ServerApi(base: String, private val token: () -> String?) {
     suspend fun putImage(collection: Long, name: String, file: File) {
         call("PUT", "image", mapOf("collection" to "$collection", "name" to name), raw = file)
     }
+    // the AI routes wait on Gemini/Claude, which can take a minute or more with a web search
+    suspend fun searchWeb(q: dk.hopdiary.data.Vision.Query) = ServerJson.parseLabel(call("POST", "search_web",
+        body = JSONObject().put("barcode", q.barcode).put("name", q.name).put("brewery", q.brewery).toString(), timeout = 180_000))
+    suspend fun readLabel(jpeg: ByteArray) = ServerJson.parseLabel(call("POST", "read_label",
+        body = JSONObject().put("image", java.util.Base64.getEncoder().encodeToString(jpeg)).toString(), timeout = 120_000))
     suspend fun getImage(collection: Long, name: String, to: File) = withContext(Dispatchers.IO) {
         val c = open("GET", "image", mapOf("collection" to "$collection", "name" to name))
         try {
@@ -36,9 +41,10 @@ class ServerApi(base: String, private val token: () -> String?) {
         } catch (e: IOException) { throw ApiError(0, "network_error") } finally { c.disconnect() }
     }
 
-    private suspend fun call(method: String, route: String, query: Map<String, String> = emptyMap(), body: String? = null, raw: File? = null): String =
+    private suspend fun call(method: String, route: String, query: Map<String, String> = emptyMap(), body: String? = null, raw: File? = null, timeout: Int = 30_000): String =
         withContext(Dispatchers.IO) {
             val c = open(method, route, query)
+            c.readTimeout = timeout
             try {
                 when {
                     body != null -> { c.doOutput = true; c.setRequestProperty("Content-Type", "application/json"); c.outputStream.use { it.write(body.toByteArray()) } }

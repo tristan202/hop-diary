@@ -24,6 +24,7 @@
     <string name="add_photo">Lisää kuva</string>
     <string name="add_wish">Lisää toive</string>
     <string name="admin">Ylläpito</string>
+    <string name="ai_daily_limit">Palvelimen päivittäinen tekoälyhakujen raja on täynnä. Yritä huomenna uudelleen.</string>
     <string name="answer_no">Ei</string>
     <string name="answer_yes">Kyllä</string>
     <string name="api_key">API-avain</string>

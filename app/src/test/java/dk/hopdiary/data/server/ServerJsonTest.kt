@@ -126,4 +126,23 @@ class ServerJsonTest {
         assertTrue(set.has("buy_again"))
         assertTrue(set.isNull("buy_again"))
     }
+
+    @Test fun meNamesTheServersAiService() {
+        val base = """{"user":{"id":1,"username":"a","display_name":"A","is_admin":false},"collections":[]"""
+        assertEquals("Gemini", ServerJson.parseMe("$base,\"ai\":\"Gemini\"}").ai)
+        assertEquals(null, ServerJson.parseMe("$base,\"ai\":null}").ai)
+        assertEquals(null, ServerJson.parseMe("$base}").ai) // a 2.2 server
+    }
+
+    @Test fun parsesTheServersLabel() {
+        val l = ServerJson.parseLabel("""{"ok":true,"label":{"name":"Pils","brewery":"Carlsberg","style":"","country":"DK","abv":4.6,"ibu":null,"size":"33 cl"}}""")
+        assertEquals(dk.hopdiary.data.Vision.Label("Pils", "Carlsberg", "", "DK", 4.6, null, "33 cl"), l)
+    }
+
+    @Test fun serverAiErrorsBecomeVisionErrors() {
+        assertTrue(ServerJson.aiError(ApiError(502, "ai_bad_key")) is dk.hopdiary.data.Vision.BadKey)
+        assertTrue(ServerJson.aiError(ApiError(502, "ai_quota")) is dk.hopdiary.data.Vision.Quota)
+        assertTrue(ServerJson.aiError(ApiError(429, "ai_limit")) is dk.hopdiary.data.Vision.DailyLimit)
+        assertTrue(ServerJson.aiError(ApiError(502, "ai_failed")) is ApiError)
+    }
 }

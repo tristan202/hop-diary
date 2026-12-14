@@ -101,6 +101,7 @@ fun EditScreen(
     onDelete: () -> Unit,
     startScan: Boolean = false, // opened from the list's scan button: scan right away
     server: ServerEdit? = null, // a beer of a server collection
+    ai: () -> Vision.Ai? = { null }, // own key, else the server's; null: neither
 ) {
     var b by remember { mutableStateOf(original) }
     val nums = remember {
@@ -129,18 +130,19 @@ fun EditScreen(
     // label photo -> vision model -> fields; the photo is kept as the beer's picture when there's room
     val labelCamera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         if (!ok) return@rememberLauncherForActivityResult
-        val provider = Vision.provider(ctx)
+        val provider = ai() ?: return@rememberLauncherForActivityResult toast(ctx.getString(R.string.label_no_key))
         scope.launch {
             lookingUp = true
             runCatching {
                 val name = addPhoto(cameraUri)
                 val jpeg = imageFile(name).readBytes()
                 if (b.images.size < 4) b = b.copy(images = b.images + name) else imageFile(name).delete()
-                Vision.readLabel(provider, Vision.key(ctx, provider), jpeg)
+                provider.read(jpeg)
             }.onFailure {
                 toast(when (it) {
                     is Vision.BadKey -> ctx.getString(R.string.label_bad_key, provider.label)
                     is Vision.Quota -> ctx.getString(R.string.label_quota, provider.label)
+                    is Vision.DailyLimit -> ctx.getString(R.string.ai_daily_limit)
                     else -> ctx.getString(R.string.label_failed, it.message ?: it.javaClass.simpleName)
                 })
             }.onSuccess { l ->
@@ -154,21 +156,20 @@ fun EditScreen(
         }
     }
     fun readLabel() =
-        if (Vision.key(ctx, Vision.provider(ctx)).isBlank()) toast(ctx.getString(R.string.label_no_key)) else labelCamera.launch(cameraUri)
+        if (ai() == null) toast(ctx.getString(R.string.label_no_key)) else labelCamera.launch(cameraUri)
     var offerLabel by remember { mutableStateOf<String?>(null) } // barcode not found: offer to search the web or read the label instead
 
     // what is filled in (barcode, name, brewery) -> AI with web search -> only the empty fields
     fun searchWeb() {
-        val provider = Vision.provider(ctx)
-        val key = Vision.key(ctx, provider)
-        if (key.isBlank()) return toast(ctx.getString(R.string.label_no_key))
+        val provider = ai() ?: return toast(ctx.getString(R.string.label_no_key))
         scope.launch {
             lookingUp = true
-            runCatching { Vision.searchWeb(provider, key, Vision.Query(b.barcode, b.name, b.brewery)) }
+            runCatching { provider.search(Vision.Query(b.barcode, b.name, b.brewery)) }
                 .onFailure {
                     toast(when (it) {
                         is Vision.BadKey -> ctx.getString(R.string.label_bad_key, provider.label)
                         is Vision.Quota -> ctx.getString(R.string.label_quota, provider.label)
+                        is Vision.DailyLimit -> ctx.getString(R.string.ai_daily_limit)
                         else -> ctx.getString(R.string.search_web_failed)
                     })
                 }.onSuccess { l ->
@@ -192,7 +193,7 @@ fun EditScreen(
         runCatching { OpenFoodFacts.lookup(code) }
             .onFailure { toast(ctx.getString(R.string.lookup_failed, it.message ?: it.javaClass.simpleName)) }
             .onSuccess { p ->
-                if (p == null) return@onSuccess if (Vision.key(ctx, Vision.provider(ctx)).isNotBlank()) offerLabel = code
+                if (p == null) return@onSuccess if (ai() != null) offerLabel = code
                     else toast(ctx.getString(R.string.barcode_not_found, code))
                 b = b.copy(name = p.name.ifBlank { b.name }, brewery = p.brand.ifBlank { b.brewery }, bottleSize = p.quantity.ifBlank { b.bottleSize })
                 p.abv?.let { nums["abv"] = fmt(it) }
@@ -508,7 +509,7 @@ fun EditScreen(
             onDismissRequest = { offerLabel = null },
             icon = { Icon(Icons.Filled.AutoAwesome, null) },
             title = { Text(stringResource(R.string.label_offer_title)) },
-            text = { Text(stringResource(R.string.web_offer_text, code, Vision.provider(ctx).label)) },
+            text = { Text(stringResource(R.string.web_offer_text, code, ai()?.label.orEmpty())) },
             confirmButton = {
                 Row {
                     TextButton({ offerLabel = null; searchWeb() }) { Text(stringResource(R.string.search_web)) }

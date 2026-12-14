@@ -25,6 +25,7 @@
     <string name="add_photo">Add photo</string>
     <string name="add_wish">Add wish</string>
     <string name="admin">Administration</string>
+    <string name="ai_daily_limit">Today\'s limit for AI lookups on the server is reached. Try again tomorrow.</string>
     <string name="answer_no">No</string>
     <string name="answer_yes">Yes</string>
     <string name="api_key">API key</string>

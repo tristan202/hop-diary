@@ -24,6 +24,7 @@
     <string name="add_photo">Tilføj billede</string>
     <string name="add_wish">Tilføj ønske</string>
     <string name="admin">Administration</string>
+    <string name="ai_daily_limit">Dagens grænse for AI-opslag på serveren er nået. Prøv igen i morgen.</string>
     <string name="answer_no">Nej</string>
     <string name="answer_yes">Ja</string>
     <string name="api_key">API-nøgle</string>

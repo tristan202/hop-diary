@@ -76,9 +76,23 @@ class ServerRepo(ctx: Context, private val library: Library) {
             dao.dropTastingsExcept(keep); dao.dropBeersExcept(keep); dao.dropCollectionsExcept(keep)
         }
         _signedIn.value = me.user
+        prefs.edit().putString("ai", me.ai).apply()
         // the rights can change on the server (can_proxy is set by an administrator): keep the stored copy in step
         prefs.getString("user", null)?.let { s -> prefs.edit().putString("user", JSONObject(s).put("is_admin", me.user.isAdmin).put("can_proxy", me.user.canProxy).toString()).apply() }
         me
+    }
+
+    /** The server's AI key, for label reading and web search, while signed in to a server that has one (as of the last refresh). */
+    fun ai(): dk.hopdiary.data.Vision.Ai? {
+        val name = prefs.getString("ai", null) ?: return null
+        if (_signedIn.value == null) return null
+        return object : dk.hopdiary.data.Vision.Ai {
+            override val label = name
+            override suspend fun read(jpeg: ByteArray) = remote { api().readLabel(jpeg) }
+            override suspend fun search(q: dk.hopdiary.data.Vision.Query) = remote { api().searchWeb(q) }
+            private suspend fun remote(block: suspend () -> dk.hopdiary.data.Vision.Label) =
+                try { guarded(block) } catch (e: ApiError) { throw ServerJson.aiError(e) }
+        }
     }
 
     /** The collection as the list shows it, for planning an import against it. */

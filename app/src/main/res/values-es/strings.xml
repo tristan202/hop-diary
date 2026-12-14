@@ -24,6 +24,7 @@
     <string name="add_photo">Añadir foto</string>
     <string name="add_wish">Añadir deseo</string>
     <string name="admin">Administración</string>
+    <string name="ai_daily_limit">Se ha alcanzado el límite diario de búsquedas con IA en el servidor. Inténtalo mañana.</string>
     <string name="answer_no">No</string>
     <string name="answer_yes">Sí</string>
     <string name="api_key">Clave API</string>

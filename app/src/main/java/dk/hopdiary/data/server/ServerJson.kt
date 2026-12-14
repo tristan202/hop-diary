@@ -4,7 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 data class User(val id: Long, val username: String, val displayName: String, val isAdmin: Boolean, val canProxy: Boolean = false)
-data class Me(val user: User, val collections: List<ServerCollection>)
+data class Me(val user: User, val collections: List<ServerCollection>, val ai: String? = null) // ai: the server's AI service ("Gemini"/"Claude"), null without a key
 
 /** One sync pull. Rows the server marks deleted come only in [deletedBeers] and [deletedTastings]. */
 data class Pull(
@@ -20,6 +20,22 @@ data class PushResult(val rev: Long, val rejected: List<Rejected>)
 
 /** The server's JSON (server/lib/sync.php) to and from the local rows. Field names on the wire are the API's. */
 object ServerJson {
+    /** The server's read_label / search_web answer. */
+    fun parseLabel(s: String): dk.hopdiary.data.Vision.Label {
+        val o = JSONObject(s).getJSONObject("label")
+        fun str(k: String) = if (o.isNull(k)) "" else o.getString(k)
+        fun num(k: String) = if (o.isNull(k)) null else o.getDouble(k)
+        return dk.hopdiary.data.Vision.Label(str("name"), str("brewery"), str("style"), str("country"), num("abv"), num("ibu"), str("size"))
+    }
+
+    /** The server's AI errors as the ones the phone shows for its own key; anything else stays as it is. */
+    fun aiError(e: ApiError): Exception = when (e.code) {
+        "ai_bad_key" -> dk.hopdiary.data.Vision.BadKey()
+        "ai_quota" -> dk.hopdiary.data.Vision.Quota()
+        "ai_limit" -> dk.hopdiary.data.Vision.DailyLimit()
+        else -> e
+    }
+
     fun parseMe(s: String): Me {
         val o = JSONObject(s)
         val cols = o.getJSONArray("collections").objects().map { c ->
@@ -28,7 +44,7 @@ object ServerJson {
                 members = c.optJSONArray("members")?.objects()?.joinToString("\n") { "${it.getLong("id")}\t${it.str("display_name")}" }.orEmpty(),
             )
         }
-        return Me(user(o.getJSONObject("user")), cols)
+        return Me(user(o.getJSONObject("user")), cols, if (o.isNull("ai")) null else o.getString("ai"))
     }
 
     fun parseLogin(s: String): Pair<String, User> = JSONObject(s).let { it.getString("token") to user(it.getJSONObject("user")) }

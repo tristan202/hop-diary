@@ -26,6 +26,23 @@ object Vision {
 
     class BadKey : Exception("Invalid API key") // shown translated by the UI
     class Quota : Exception("Quota exceeded")   // likewise
+    class DailyLimit : Exception("Daily limit reached") // the server's per-user limit; likewise
+
+    /** Who reads labels and searches the web: the user's own key, or the Hop Diary server's (signed in, no own key). */
+    interface Ai {
+        val label: String // "Gemini" / "Claude", for messages
+        suspend fun read(jpeg: ByteArray): Label
+        suspend fun search(q: Query): Label
+    }
+
+    class OwnKey(private val provider: Provider, private val key: String) : Ai {
+        override val label = provider.label
+        override suspend fun read(jpeg: ByteArray) = readLabel(provider, key, jpeg)
+        override suspend fun search(q: Query) = searchWeb(provider, key, q)
+    }
+
+    /** The own key when one is set, else null. */
+    fun own(ctx: Context): Ai? = provider(ctx).let { p -> key(ctx, p).takeIf { it.isNotBlank() }?.let { OwnKey(p, it) } }
 
     private const val PREFS = "settings"
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

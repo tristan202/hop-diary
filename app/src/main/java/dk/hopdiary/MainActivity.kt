@@ -140,6 +140,7 @@ private fun App(vm: BeerViewModel) {
             onSave = { vm.save(it, opened.takeIf { it.id != NEW }); close() },
             onCancel = { draft -> vm.library.deleteImages(draft.images - editing.images.toSet()); close() },
             onDelete = { vm.delete(editing); close() },
+            ai = { dk.hopdiary.data.Vision.own(vm.getApplication()) ?: vm.server.ai() },
             server = if (source !is Source.Server) null else dk.hopdiary.ui.ServerEdit(
                 others = row?.others.orEmpty(),
                 hasMine = row?.mine != null,

@@ -24,6 +24,7 @@
     <string name="add_photo">Foto hinzufügen</string>
     <string name="add_wish">Wunsch hinzufügen</string>
     <string name="admin">Verwaltung</string>
+    <string name="ai_daily_limit">Das heutige Limit für KI-Abfragen auf dem Server ist erreicht. Versuche es morgen wieder.</string>
     <string name="answer_no">Nein</string>
     <string name="answer_yes">Ja</string>
     <string name="api_key">API-Schlüssel</string>
