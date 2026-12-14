@@ -70,6 +70,7 @@
     <string name="check_updates">Controleren op updates</string>
     <string name="choose_collection">Kies collectie</string>
     <string name="choose_file">Bestand kiezen</string>
+    <string name="clear_filters">Filters wissen</string>
     <string name="clear_search">Zoekopdracht wissen</string>
     <string name="close">Sluiten</string>
     <string name="collection">Verzameling</string>
@@ -114,6 +115,7 @@
     <string name="field_size">Formaat</string>
     <string name="field_style">Stijl</string>
     <string name="fill_in">Invullen</string>
+    <string name="filter_all">Alle</string>
     <string name="first_password">Startwachtwoord</string>
     <string name="flavor_berry">Bessen</string>
     <string name="flavor_bitter">Hopbitter</string>
@@ -301,8 +303,10 @@
     <string name="sort">Sorteren</string>
     <string name="sort_best">Beste</string>
     <string name="sort_brewery">Brouwerij</string>
+    <string name="sort_most">Meest geproefd</string>
     <string name="sort_name">Naam</string>
     <string name="sort_newest">Nieuwste</string>
+    <string name="sort_strongest">Sterkste</string>
     <string name="stats">Statistieken</string>
     <string name="stats_empty">Nog geen bieren. De statistieken verschijnen zodra je bieren hebt toegevoegd of geïmporteerd.</string>
     <string name="sync_now">Nu synchroniseren</string>

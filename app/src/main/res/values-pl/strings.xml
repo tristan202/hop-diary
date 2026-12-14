@@ -70,6 +70,7 @@
     <string name="check_updates">Sprawdź aktualizacje</string>
     <string name="choose_collection">Wybierz kolekcję</string>
     <string name="choose_file">Wybierz plik</string>
+    <string name="clear_filters">Wyczyść filtry</string>
     <string name="clear_search">Wyczyść wyszukiwanie</string>
     <string name="close">Zamknij</string>
     <string name="collection">Kolekcja</string>
@@ -114,6 +115,7 @@
     <string name="field_size">Pojemność</string>
     <string name="field_style">Styl</string>
     <string name="fill_in">Uzupełnij</string>
+    <string name="filter_all">Wszystkie</string>
     <string name="first_password">Hasło początkowe</string>
     <string name="flavor_berry">Owoce jagodowe</string>
     <string name="flavor_bitter">Chmielowa goryczka</string>
@@ -301,8 +303,10 @@
     <string name="sort">Sortuj</string>
     <string name="sort_best">Najlepsze</string>
     <string name="sort_brewery">Browar</string>
+    <string name="sort_most">Najczęściej</string>
     <string name="sort_name">Nazwa</string>
     <string name="sort_newest">Najnowsze</string>
+    <string name="sort_strongest">Najmocniejsze</string>
     <string name="stats">Statystyki</string>
     <string name="stats_empty">Brak piw. Statystyki pojawią się, gdy dodasz lub zaimportujesz piwa.</string>
     <string name="sync_now">Synchronizuj teraz</string>

@@ -70,6 +70,7 @@
     <string name="check_updates">Nach Updates suchen</string>
     <string name="choose_collection">Sammlung wählen</string>
     <string name="choose_file">Datei wählen</string>
+    <string name="clear_filters">Filter löschen</string>
     <string name="clear_search">Suche löschen</string>
     <string name="close">Schließen</string>
     <string name="collection">Sammlung</string>
@@ -114,6 +115,7 @@
     <string name="field_size">Größe</string>
     <string name="field_style">Stil</string>
     <string name="fill_in">Ausfüllen</string>
+    <string name="filter_all">Alle</string>
     <string name="first_password">Startpasswort</string>
     <string name="flavor_berry">Beeren</string>
     <string name="flavor_bitter">Hopfenbitter</string>
@@ -301,8 +303,10 @@
     <string name="sort">Sortierung</string>
     <string name="sort_best">Beste</string>
     <string name="sort_brewery">Brauerei</string>
+    <string name="sort_most">Am häufigsten</string>
     <string name="sort_name">Name</string>
     <string name="sort_newest">Neueste</string>
+    <string name="sort_strongest">Stärkste</string>
     <string name="stats">Statistik</string>
     <string name="stats_empty">Noch keine Biere. Die Statistik erscheint, sobald du Biere hinzugefügt oder importiert hast.</string>
     <string name="sync_now">Jetzt synchronisieren</string>

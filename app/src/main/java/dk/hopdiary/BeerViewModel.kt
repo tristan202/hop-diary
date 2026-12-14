@@ -31,7 +31,8 @@ import kotlinx.coroutines.sync.withLock
 import java.text.Collator
 import java.util.Locale
 
-enum class Sort(@androidx.annotation.StringRes val label: Int) { NEWEST(R.string.sort_newest), BEST(R.string.sort_best), NAME(R.string.sort_name), BREWERY(R.string.sort_brewery) }
+enum class Sort(@androidx.annotation.StringRes val label: Int) { NEWEST(R.string.sort_newest), BEST(R.string.sort_best), NAME(R.string.sort_name), BREWERY(R.string.sort_brewery),
+    STRONGEST(R.string.sort_strongest), MOST(R.string.sort_most) }
 
 data class Stats(val beers: Int, val countries: Int, val tastings: Int, val avgRating: Double?)
 
@@ -82,17 +83,23 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
     /** Tasted beers only: what stats, map, calendar and achievements are about. */
     val tasted = combine(all, rows, scopeAll) { l, r, a -> if (r != null) ServerView.tasted(r, a) else l?.filter { !it.wish } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    /** What the filter menus offer: taken from the list being shown (collection or wishlist). */
+    val filterOptions = combine(all, wishlist) { l, w -> dk.hopdiary.data.ListFilter.options(l.orEmpty().filter { it.wish == w }) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, dk.hopdiary.data.ListFilter.options(emptyList()))
     val wishCount = all.map { l -> l.orEmpty().count { it.wish } }.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
 
     /** null until the database has loaded. */
-    val beers = combine(all, query, sort, wishlist) { list, q, s, w ->
-        list?.filter { b -> b.wish == w && (q.isBlank() || listOf(b.name, b.brewery, b.style, b.country, b.place, b.notes, b.barcode).any { it.contains(q.trim(), ignoreCase = true) }) }
+    val filter = MutableStateFlow(dk.hopdiary.data.ListFilter())
+    val beers = combine(all, query, sort, wishlist, filter) { list, q, s, w, f ->
+        list?.filter { b -> b.wish == w && f.matches(b) && (q.isBlank() || listOf(b.name, b.brewery, b.style, b.country, b.place, b.notes, b.barcode).any { it.contains(q.trim(), ignoreCase = true) }) }
             ?.sortedWith(
                 when (s) {
                     Sort.NEWEST -> compareByDescending<Beer> { it.date }.thenByDescending { it.id }
                     Sort.BEST -> compareByDescending { it.rating }
                     Sort.NAME -> compareBy(collator) { it.name }
                     Sort.BREWERY -> compareBy(collator) { it.brewery }
+                    Sort.STRONGEST -> compareByDescending<Beer> { it.abv ?: -1.0 }.thenBy(collator) { it.name }
+                    Sort.MOST -> compareByDescending<Beer> { it.count }.thenBy(collator) { it.name }
                 }
             )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)

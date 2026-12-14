@@ -70,6 +70,7 @@
     <string name="check_updates">Buscar actualizaciones</string>
     <string name="choose_collection">Elegir colección</string>
     <string name="choose_file">Elegir archivo</string>
+    <string name="clear_filters">Borrar filtros</string>
     <string name="clear_search">Borrar búsqueda</string>
     <string name="close">Cerrar</string>
     <string name="collection">Colección</string>
@@ -114,6 +115,7 @@
     <string name="field_size">Tamaño</string>
     <string name="field_style">Estilo</string>
     <string name="fill_in">Rellenar</string>
+    <string name="filter_all">Todas</string>
     <string name="first_password">Contraseña inicial</string>
     <string name="flavor_berry">Frutos rojos</string>
     <string name="flavor_bitter">Amargor de lúpulo</string>
@@ -301,8 +303,10 @@
     <string name="sort">Ordenar</string>
     <string name="sort_best">Mejores</string>
     <string name="sort_brewery">Cervecería</string>
+    <string name="sort_most">Más probadas</string>
     <string name="sort_name">Nombre</string>
     <string name="sort_newest">Más recientes</string>
+    <string name="sort_strongest">Más fuertes</string>
     <string name="stats">Estadísticas</string>
     <string name="stats_empty">Aún no hay cervezas. Las estadísticas aparecerán cuando hayas añadido o importado cervezas.</string>
     <string name="sync_now">Sincronizar ahora</string>

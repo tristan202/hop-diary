@@ -1,5 +1,6 @@
 // Pure logic behind the list and the beer screen: what changed, what to send, duplicates, filtering.
 import { language } from './i18n.js';
+import { parseTags } from './flavors.js';
 
 export const BEER_TEXT = ['name', 'brewery', 'style', 'country', 'ebc', 'bottle_size', 'barcode'];
 export const BEER_NUM = ['abv', 'ibu', 'blg'];
@@ -79,7 +80,14 @@ export function findDuplicate(rows, name, brewery, exceptUid) {
 const firstDate = (r) => r.mine?.date || r.tastings.map((t) => t.date).filter(Boolean).sort()[0] || '';
 const score = (r) => (r.mine?.rating > 0 ? r.mine.rating : r.avg ?? 0);
 
-export function filterRows(rows, { query = '', sort = 'NEWEST', wishlist = false } = {}) {
+/** The list filter: style/country (case and spaces ignored), and my own tasting's flavor and buy-again; empty parts match all. */
+export function filterMatches(r, { style = '', country = '', flavor = '', buy_again = null } = {}) {
+  const same = (a, b) => String(a ?? '').trim().toLowerCase() === b.trim().toLowerCase();
+  return (!style || same(r.style, style)) && (!country || same(r.country, country)) &&
+    (!flavor || parseTags(r.mine?.tags).includes(flavor)) && (buy_again === null || r.mine?.buy_again === buy_again);
+}
+
+export function filterRows(rows, { query = '', sort = 'NEWEST', wishlist = false, filter = {} } = {}) {
   const q = query.trim().toLowerCase();
   let out = rows.filter((r) => {
     if (wishlist) return Boolean(r.mine?.wish);
@@ -87,6 +95,7 @@ export function filterRows(rows, { query = '', sort = 'NEWEST', wishlist = false
     if (r.mine?.wish && !r.tastings.some((t) => !t.wish)) return false;
     return true;
   });
+  out = out.filter((r) => filterMatches(r, filter));
   if (q) out = out.filter((r) => [r.name, r.brewery, r.style, r.country, r.mine?.place].some((s) => String(s ?? '').toLowerCase().includes(q)));
   const coll = new Intl.Collator(language(), { sensitivity: 'base' });
   const by = {
@@ -94,6 +103,8 @@ export function filterRows(rows, { query = '', sort = 'NEWEST', wishlist = false
     BEST: (a, b) => score(b) - score(a) || coll.compare(a.name, b.name),
     NAME: (a, b) => coll.compare(a.name, b.name),
     BREWERY: (a, b) => coll.compare(a.brewery, b.brewery) || coll.compare(a.name, b.name),
+    STRONGEST: (a, b) => (b.abv ?? -1) - (a.abv ?? -1) || coll.compare(a.name, b.name),
+    MOST: (a, b) => (b.mine?.count ?? 0) - (a.mine?.count ?? 0) || coll.compare(a.name, b.name),
   }[sort] ?? (() => 0);
   return out.sort(by);
 }

@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.FilterChip
+import dk.hopdiary.data.ListFilter
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -87,6 +91,9 @@ fun ListScreen(
     onQuery: (String) -> Unit,
     sort: Sort,
     onSort: (Sort) -> Unit,
+    filter: ListFilter = ListFilter(),
+    filterOptions: ListFilter.Options = ListFilter.options(emptyList()),
+    onFilter: (ListFilter) -> Unit = {},
     imageFile: (String) -> File,
     snackbar: SnackbarHostState,
     onOpen: (Beer) -> Unit,
@@ -196,6 +203,7 @@ fun ListScreen(
                     Text(stringResource(R.string.wishlist) + if (wishCount > 0) " ($wishCount)" else "")
                 }
             }
+            FilterRow(filter, filterOptions, wishlist, onFilter)
             if (wishlist) Text(
                 pluralStringResource(R.plurals.wishes_count, wishCount, wishCount),
                 style = MaterialTheme.typography.labelLarge,
@@ -271,5 +279,44 @@ private fun BeerRow(b: Beer, imageFile: (String) -> File, ratingLine: ((Beer) ->
                 }
             },
         )
+    }
+}
+
+/** Style, country, flavor and "would buy again" as chips with a menu each; flavor and buy-again only for tasted beers. */
+@Composable
+private fun FilterRow(f: ListFilter, o: ListFilter.Options, wishlist: Boolean, onFilter: (ListFilter) -> Unit) {
+    val countryName = { c: String -> if (c.length == 2) java.util.Locale("", c).displayCountry.ifEmpty { c } else c }
+    val flavorName = @Composable { k: String -> flavorLabel(k)?.let { stringResource(it) } ?: k }
+    val yes = stringResource(R.string.answer_yes); val no = stringResource(R.string.answer_no)
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterMenu(stringResource(R.string.field_style), f.style, o.styles, { it }) { onFilter(f.copy(style = it)) }
+        FilterMenu(stringResource(R.string.field_country), f.country, o.countries, countryName) { onFilter(f.copy(country = it)) }
+        if (!wishlist) {
+            val names = o.flavors.associateWith { flavorName(it) }
+            FilterMenu(stringResource(R.string.flavors), f.flavor, o.flavors, { names[it] ?: it }) { onFilter(f.copy(flavor = it)) }
+            FilterMenu(stringResource(R.string.buy_again), f.buyAgain?.toString().orEmpty(), listOf("true", "false"), { if (it == "true") yes else no }) {
+                onFilter(f.copy(buyAgain = it.toBooleanStrictOrNull()))
+            }
+        }
+        if (f.active) TextButton({ onFilter(ListFilter()) }) { Text(stringResource(R.string.clear_filters)) }
+    }
+}
+
+/** A chip showing [label] or the chosen value; its menu offers "All" and [values]. [chosen] empty: no filter. */
+@Composable
+private fun FilterMenu(label: String, chosen: String, values: List<String>, name: (String) -> String, onPick: (String) -> Unit) {
+    if (values.isEmpty() && chosen.isEmpty()) return
+    var open by remember { mutableStateOf(false) }
+    Box {
+        FilterChip(chosen.isNotEmpty(), { open = true }, { Text(if (chosen.isEmpty()) label else "$label: ${name(chosen)}", maxLines = 1) },
+            trailingIcon = { Icon(Icons.Filled.ArrowDropDown, null) })
+        DropdownMenu(open, { open = false }) {
+            DropdownMenuItem({ Text(stringResource(R.string.filter_all)) }, { open = false; onPick("") },
+                trailingIcon = { if (chosen.isEmpty()) Icon(Icons.Filled.Check, null) })
+            values.forEach { v ->
+                DropdownMenuItem({ Text(name(v)) }, { open = false; onPick(v) },
+                    trailingIcon = { if (v.equals(chosen, ignoreCase = true)) Icon(Icons.Filled.Check, null) })
+            }
+        }
     }
 }

@@ -80,6 +80,8 @@ private fun App(vm: BeerViewModel) {
     val stats by vm.stats.collectAsStateWithLifecycle()
     val query by vm.query.collectAsStateWithLifecycle()
     val sort by vm.sort.collectAsStateWithLifecycle()
+    val filter by vm.filter.collectAsStateWithLifecycle()
+    val filterOptions by vm.filterOptions.collectAsStateWithLifecycle()
     val wishlist by vm.wishlist.collectAsStateWithLifecycle()
     val wishCount by vm.wishCount.collectAsStateWithLifecycle()
     val source by vm.source.collectAsStateWithLifecycle()
@@ -205,6 +207,7 @@ private fun App(vm: BeerViewModel) {
             wishlist = wishlist, wishCount = wishCount, onWishlist = { vm.wishlist.value = it },
             query = query, onQuery = { vm.query.value = it },
             sort = sort, onSort = { vm.sort.value = it },
+            filter = filter, filterOptions = filterOptions, onFilter = { vm.filter.value = it },
             imageFile = vm.library::imageFile,
             snackbar = snackbar,
             onOpen = { editingId = it.id },

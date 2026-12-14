@@ -70,6 +70,7 @@
     <string name="check_updates">Sök efter uppdateringar</string>
     <string name="choose_collection">Välj samling</string>
     <string name="choose_file">Välj fil</string>
+    <string name="clear_filters">Rensa filter</string>
     <string name="clear_search">Rensa sökning</string>
     <string name="close">Stäng</string>
     <string name="collection">Samling</string>
@@ -114,6 +115,7 @@
     <string name="field_size">Storlek</string>
     <string name="field_style">Stil</string>
     <string name="fill_in">Fyll i</string>
+    <string name="filter_all">Alla</string>
     <string name="first_password">Startlösenord</string>
     <string name="flavor_berry">Bär</string>
     <string name="flavor_bitter">Humlebeska</string>
@@ -301,8 +303,10 @@
     <string name="sort">Sortering</string>
     <string name="sort_best">Bästa</string>
     <string name="sort_brewery">Bryggeri</string>
+    <string name="sort_most">Mest provade</string>
     <string name="sort_name">Namn</string>
     <string name="sort_newest">Nyaste</string>
+    <string name="sort_strongest">Starkaste</string>
     <string name="stats">Statistik</string>
     <string name="stats_empty">Inga öl ännu. Statistiken visas när du har lagt till eller importerat öl.</string>
     <string name="sync_now">Synkronisera nu</string>

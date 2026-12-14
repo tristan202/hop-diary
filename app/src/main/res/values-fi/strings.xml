@@ -70,6 +70,7 @@
     <string name="check_updates">Tarkista päivitykset</string>
     <string name="choose_collection">Valitse kokoelma</string>
     <string name="choose_file">Valitse tiedosto</string>
+    <string name="clear_filters">Tyhjennä suodattimet</string>
     <string name="clear_search">Tyhjennä haku</string>
     <string name="close">Sulje</string>
     <string name="collection">Kokoelma</string>
@@ -114,6 +115,7 @@
     <string name="field_size">Koko</string>
     <string name="field_style">Tyyli</string>
     <string name="fill_in">Täytä</string>
+    <string name="filter_all">Kaikki</string>
     <string name="first_password">Aloitussalasana</string>
     <string name="flavor_berry">Marjat</string>
     <string name="flavor_bitter">Humalankatkera</string>
@@ -301,8 +303,10 @@
     <string name="sort">Lajittelu</string>
     <string name="sort_best">Parhaat</string>
     <string name="sort_brewery">Panimo</string>
+    <string name="sort_most">Eniten maistetut</string>
     <string name="sort_name">Nimi</string>
     <string name="sort_newest">Uusimmat</string>
+    <string name="sort_strongest">Vahvimmat</string>
     <string name="stats">Tilastot</string>
     <string name="stats_empty">Ei vielä oluita. Tilastot näkyvät, kun olet lisännyt tai tuonut oluita.</string>
     <string name="sync_now">Synkronoi nyt</string>

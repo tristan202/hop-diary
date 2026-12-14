@@ -70,6 +70,7 @@
     <string name="check_updates">Cerca aggiornamenti</string>
     <string name="choose_collection">Scegli raccolta</string>
     <string name="choose_file">Scegli file</string>
+    <string name="clear_filters">Cancella filtri</string>
     <string name="clear_search">Cancella ricerca</string>
     <string name="close">Chiudi</string>
     <string name="collection">Collezione</string>
@@ -114,6 +115,7 @@
     <string name="field_size">Formato</string>
     <string name="field_style">Stile</string>
     <string name="fill_in">Compila</string>
+    <string name="filter_all">Tutte</string>
     <string name="first_password">Password iniziale</string>
     <string name="flavor_berry">Frutti di bosco</string>
     <string name="flavor_bitter">Amaro di luppolo</string>
@@ -301,8 +303,10 @@
     <string name="sort">Ordina</string>
     <string name="sort_best">Migliori</string>
     <string name="sort_brewery">Birrificio</string>
+    <string name="sort_most">Più assaggiate</string>
     <string name="sort_name">Nome</string>
     <string name="sort_newest">Più recenti</string>
+    <string name="sort_strongest">Più forti</string>
     <string name="stats">Statistiche</string>
     <string name="stats_empty">Ancora nessuna birra. Le statistiche compariranno dopo che avrai aggiunto o importato delle birre.</string>
     <string name="sync_now">Sincronizza ora</string>

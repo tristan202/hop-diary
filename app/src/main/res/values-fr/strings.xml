@@ -70,6 +70,7 @@
     <string name="check_updates">Rechercher des mises à jour</string>
     <string name="choose_collection">Choisir la collection</string>
     <string name="choose_file">Choisir un fichier</string>
+    <string name="clear_filters">Effacer les filtres</string>
     <string name="clear_search">Effacer la recherche</string>
     <string name="close">Fermer</string>
     <string name="collection">Collection</string>
@@ -114,6 +115,7 @@
     <string name="field_size">Contenance</string>
     <string name="field_style">Style</string>
     <string name="fill_in">Remplir</string>
+    <string name="filter_all">Toutes</string>
     <string name="first_password">Mot de passe initial</string>
     <string name="flavor_berry">Fruits rouges</string>
     <string name="flavor_bitter">Amertume du houblon</string>
@@ -301,8 +303,10 @@
     <string name="sort">Tri</string>
     <string name="sort_best">Meilleures</string>
     <string name="sort_brewery">Brasserie</string>
+    <string name="sort_most">Plus goûtées</string>
     <string name="sort_name">Nom</string>
     <string name="sort_newest">Plus récentes</string>
+    <string name="sort_strongest">Plus fortes</string>
     <string name="stats">Statistiques</string>
     <string name="stats_empty">Aucune bière pour l\'instant. Les statistiques apparaîtront dès que vous aurez ajouté ou importé des bières.</string>
     <string name="sync_now">Synchroniser</string>

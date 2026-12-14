@@ -28,3 +28,23 @@ test('best by my rating, else the average', () =>
 test('brewery order ignores case', () => assert.deepEqual(names(filterRows(rows, { sort: 'BREWERY' })), ['Delta', 'beta', 'Alpha']));
 
 test('search looks at country too', () => assert.deepEqual(names(filterRows(rows, { query: 'belg', sort: 'NAME' })), ['beta']));
+
+test('filters by style, country, my flavors and my buy-again', () => {
+  const rs = [
+    R('A', { style: 'IPA', country: 'DK' }, T(1, { tags: 'citrus,pine', buy_again: true })),
+    R('B', { style: 'Stout', country: 'BE' }, T(1, { tags: 'coffee', buy_again: false })),
+    R('C', {}, null, [T(2, { tags: 'pine' })]),
+  ];
+  const f = (filter) => names(filterRows(rs, { sort: 'NAME', filter }));
+  assert.deepEqual(f({ style: 'ipa' }), ['A']);
+  assert.deepEqual(f({ country: 'BE' }), ['B']);
+  assert.deepEqual(f({ flavor: 'pine' }), ['A']); // only my own tasting counts
+  assert.deepEqual(f({ buy_again: false }), ['B']);
+  assert.deepEqual(f({}), ['A', 'B', 'C']);
+});
+
+test('strongest first, beers without abv last; most tasted by my count', () => {
+  const rs = [R('A', { abv: 5 }, T(1, { count: 1 })), R('B', { abv: null }, T(1, { count: 4 })), R('C', { abv: 9 }, T(1, { count: 2 }))];
+  assert.deepEqual(names(filterRows(rs, { sort: 'STRONGEST' })), ['C', 'A', 'B']);
+  assert.deepEqual(names(filterRows(rs, { sort: 'MOST' })), ['B', 'C', 'A']);
+});
