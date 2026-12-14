@@ -51,6 +51,12 @@ Billedet sendes direkte fra telefonen til den valgte tjeneste. Nøglerne gemmes 
 
 **Søg på nettet** på redigeringsskærmen lader samme AI-tjeneste og nøgle som **Læs etiket** søge efter øllen på nettet ud fra stregkode, navn og bryggeri: Gemini med Google-søgning, Claude med Anthropics web-søgning. Kun tomme felter udfyldes; det, du har skrevet, bliver stående. Finder scanneren ikke stregkoden i Open Food Facts, tilbyder appen både søgning og at læse etiketten. Søgningen kører kun, når du trykker.
 
+I web-appen er knappen der, når serveren har en nøgle: tilføj `'ai' => ['provider' => 'gemini', 'key' => 'DIN-NØGLE'],` i `config.php` (eller `'claude'`). Så sender serveren stregkode, navn og bryggeri til den tjeneste med serverens nøgle, og alle medlemmer bruger den kvote. Uden nøgle vises knappen ikke. Serveren skal have PHP's curl-udvidelse (det har de fleste webhoteller).
+
+## Filtrér listen
+
+Under søgefeltet kan listen filtreres på stil, land, smag og **Ville købe igen** (de to sidste ud fra din egen smagning), og den kan sorteres efter **Stærkeste** og **Flest smagt** ud over nyeste, bedste, navn og bryggeri. På telefonen og i web-appen.
+
 ## Smage og "ville købe igen"
 
 Under din smagning kan du trykke på faste smagsord (citrus, kaffe, syrlig …) og svare **Ja** eller **Nej** til **Ville købe igen**. Et tryk på det valgte svar fjerner det igen. Statistikken viser de hyppigste smage med deres gennemsnitlige karakter og hvor mange der ville købe øllen igen. På telefonen og i web-appen; i en fælles samling er det din egen smagning, og de andres står under deres smagninger.

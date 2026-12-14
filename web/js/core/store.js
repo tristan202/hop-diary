@@ -26,6 +26,7 @@ export function createStore(api) {
     async init() {
       const me = await api.call('GET', 'me');
       state.me = me.user;
+      state.ai = me.ai ?? null; // "Gemini"/"Claude" when the server has an AI key for "Search the web"
       state.collections = me.collections;
       setMembers();
       notify();

@@ -108,3 +108,14 @@ export function filterRows(rows, { query = '', sort = 'NEWEST', wishlist = false
   }[sort] ?? (() => 0);
   return out.sort(by);
 }
+
+/** The web search's answer for the beer's inputs: only fields that are empty now (input name -> text). */
+export function fillFromLabel(label, values) {
+  const out = {};
+  for (const [from, to] of [['name', 'name'], ['brewery', 'brewery'], ['style', 'style'], ['country', 'country'], ['abv', 'abv'], ['ibu', 'ibu'], ['size', 'bottle_size']]) {
+    const v = label[from];
+    if (v === null || v === undefined || String(v).trim() === '' || String(values[to] ?? '').trim() !== '') continue;
+    out[to] = String(v).trim();
+  }
+  return out;
+}

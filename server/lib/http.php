@@ -6,6 +6,7 @@ require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/admin.php';
 require_once __DIR__ . '/sync.php';
 require_once __DIR__ . '/images.php';
+require_once __DIR__ . '/websearch.php';
 
 final class ApiError extends Exception {
     public function __construct(public int $status, public string $error) { parent::__construct($error); }
@@ -48,5 +49,6 @@ function routes(): array {
         'POST sync' => 'route_push',
         'PUT image' => 'route_image_put',
         'GET image' => 'route_image_get',
+        'POST search_web' => 'route_search_web',
     ];
 }

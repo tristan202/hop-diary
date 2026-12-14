@@ -89,7 +89,7 @@ function route_me(PDO $db, array $req): array {
         $cols[] = ['id' => (int)$c['id'], 'name' => $c['name'],
             'members' => array_map(fn($m) => ['id' => (int)$m['id'], 'display_name' => $m['display_name']], $mem->fetchAll())];
     }
-    return ['user' => $u, 'collections' => $cols];
+    return ['user' => $u, 'collections' => $cols, 'ai' => ai_service($req['cfg'])]; // the web app shows "Search the web" only with a service
 }
 
 function route_password(PDO $db, array $req): array {

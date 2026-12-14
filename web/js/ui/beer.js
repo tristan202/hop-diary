@@ -1,7 +1,7 @@
 import { h } from './dom.js';
 import { t } from '../core/i18n.js';
 import { toRows, roundHalf } from '../core/rows.js';
-import { diffBeer, diffTasting, buildPush, buildVote, findDuplicate, parseNum, BEER_TEXT, BEER_NUM } from '../core/edit.js';
+import { diffBeer, diffTasting, buildPush, buildVote, findDuplicate, fillFromLabel, parseNum, BEER_TEXT, BEER_NUM } from '../core/edit.js';
 import { prepareImage } from '../core/images.js';
 import { FLAVORS, parseTags, toggleTag } from '../core/flavors.js';
 import { photo, stars, fmtNum, fmtDate, memberName, confirmDialog } from './common.js';
@@ -212,6 +212,22 @@ export function beerScreen(ctx, mode, uidArg) {
     } catch (e) { msg.textContent = errorText(e); }
   }
 
+  // "Search the web": the server asks its AI service and only empty fields are filled
+  const searchBtn = s.ai ? h('button', { type: 'button', class: 'tonal', onclick: searchWeb }, '🔎 ', t('search_web')) : null;
+  async function searchWeb() {
+    msg.textContent = '';
+    searchBtn.disabled = true;
+    try {
+      const { label } = await ctx.api.call('POST', 'search_web', { body: { barcode: inputs.barcode.value, name: inputs.name.value, brewery: inputs.brewery.value } });
+      const fill = fillFromLabel(label, Object.fromEntries(Object.entries(inputs).map(([k, el]) => [k, el.value])));
+      for (const [k, v] of Object.entries(fill)) inputs[k].value = v;
+      ctx.toast(Object.keys(fill).length ? t('search_web_filled', Object.keys(fill).map((k) => t(LABEL[k] ?? k)).join(', ')) : t('search_web_nothing'));
+    } catch (e) {
+      msg.textContent = e.error === 'ai_bad_key' ? t('label_bad_key', s.ai) : e.error === 'ai_quota' ? t('label_quota', s.ai)
+        : e.error === 'nothing_to_search' ? t('search_web_nothing') : t('search_web_failed');
+    } finally { searchBtn.disabled = false; }
+  }
+
   // the server refuses while any other member has a tasting (wishes count too), unless you are an administrator
   const canDelete = row && (!row.others.length || s.me?.is_admin);
 
@@ -221,7 +237,7 @@ export function beerScreen(ctx, mode, uidArg) {
       dupNote,
       h('div', { class: 'grid2' }, ...['style', 'country', 'abv', 'ibu', 'blg', 'ebc', 'bottle_size', 'barcode'].map((k) => field(k, inputs[k]))),
       photos,
-      h('div', { class: 'row' }, h('button', { type: 'button', class: 'tonal', onclick: () => fileInput.click() }, '📷 ', t('add_photo')), fileInput)),
+      h('div', { class: 'row' }, h('button', { type: 'button', class: 'tonal', onclick: () => fileInput.click() }, '📷 ', t('add_photo')), fileInput, searchBtn)),
     h('section', { class: 'card stack' },
       h('h2', {}, t('your_tasting')),
       ratingInput(rating, (v) => { rating = v; }),

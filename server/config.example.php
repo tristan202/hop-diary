@@ -4,4 +4,7 @@ return [
     'dsn' => 'mysql:host=localhost;dbname=hopdiary;charset=utf8mb4',
     'user' => '',
     'pass' => '',
+    // Optional: "Search the web" in the web app. The server sends the beer's barcode/name/brewery to this service
+    // with your key; leave the key empty to hide the button. provider: 'gemini' (free quota) or 'claude' (paid per use).
+    // 'ai' => ['provider' => 'gemini', 'key' => ''],
 ];
