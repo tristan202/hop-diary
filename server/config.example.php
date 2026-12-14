@@ -8,4 +8,5 @@ return [
     // with your key; leave the key empty to hide the button. provider: 'gemini' (free quota) or 'claude' (paid per use).
     // Each user may make 'daily' AI calls a day (default 30). The phone uses this key too when signed in without its own.
     // 'ai' => ['provider' => 'gemini', 'key' => '', 'daily' => 30],
+    // Optional for Gemini: 'model' => 'gemini-2.5-flash' (a model your key's free tier allows).
 ];

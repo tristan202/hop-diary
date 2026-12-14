@@ -115,3 +115,12 @@ function test_unreachable_provider_is_ai_failed(): void {
     eq([502, ['ok' => false, 'error' => 'ai_failed']], handle($db, 'POST', 'search_web', [], ['name' => 'x'], $as, $cfg));
     eq([502, ['ok' => false, 'error' => 'ai_failed']], handle($db, 'POST', 'read_label', [], ['image' => base64_encode("\xFF\xD8\xFFx")], $as, $cfg));
 }
+
+function test_gemini_model_can_be_chosen_in_config(): void {
+    [$db, $as, $cfg] = ws_setup();
+    $url = '';
+    $cfg['ai']['model'] = 'gemini-2.5-flash';
+    $cfg['ai_post'] = function (string $u) use (&$url) { $url = $u; return [200, ['candidates' => [['content' => ['parts' => [['text' => '{"name":"x"}']]]]]]]; };
+    handle($db, 'POST', 'search_web', [], ['name' => 'Hoptimist'], $as, $cfg);
+    ok(str_contains($url, '/models/gemini-2.5-flash:generateContent'), $url);
+}

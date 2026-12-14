@@ -5,7 +5,11 @@ declare(strict_types=1);
 
 const AI_FIELDS = "name (the beer's name without the brewery), brewery, style (e.g. IPA, Pilsner, Imperial Stout), " .
     "country (ISO 3166-1 alpha-2 code of the brewery's country), abv (alcohol % as a number), ibu (number), size (container volume, e.g. \"33 cl\").";
-const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent';
+/** Gemini endpoint for config 'model' (default gemini-flash-latest). */
+function gemini_url(array $ai): string {
+    $m = preg_replace('/[^a-z0-9.\-]/', '', strtolower((string)($ai['model'] ?? ''))) ?: 'gemini-flash-latest';
+    return "https://generativelanguage.googleapis.com/v1beta/models/$m:generateContent";
+}
 const CLAUDE_URL = 'https://api.anthropic.com/v1/messages';
 
 /** "Gemini" or "Claude" when config.php has an AI key, else null. */
@@ -88,7 +92,7 @@ function ai_check(callable $call): array {
     catch (RuntimeException $e) { error_log('hopdiary: AI ' . $e->getMessage()); fail(502, 'ai_failed'); }
     $msg = (string)($json['error']['message'] ?? '');
     if ($status === 401 || $status === 403 || ($status === 400 && stripos($msg, 'API key') !== false)) fail(502, 'ai_bad_key');
-    if ($status === 429) fail(502, 'ai_quota');
+    if ($status === 429) { error_log("hopdiary: AI quota $msg"); fail(502, 'ai_quota'); }
     if ($status !== 200) { error_log("hopdiary: AI HTTP $status $msg"); fail(502, 'ai_failed'); }
     return $json;
 }
@@ -124,7 +128,7 @@ function route_search_web(PDO $db, array $req): array {
         }
         fail(502, 'ai_failed');
     }
-    $json = ai_check(fn() => $post(GEMINI_URL, ['x-goog-api-key' => $key], [
+    $json = ai_check(fn() => $post(gemini_url($ai), ['x-goog-api-key' => $key], [
         'contents' => [['parts' => [['text' => $prompt]]]],
         'tools' => [['google_search' => new stdClass()]],
         'generationConfig' => ['temperature' => 0],
@@ -156,7 +160,7 @@ function route_read_label(PDO $db, array $req): array {
         ]));
         return ['label' => ai_label(claude_text($json))];
     }
-    $json = ai_check(fn() => $post(GEMINI_URL, ['x-goog-api-key' => $key], [
+    $json = ai_check(fn() => $post(gemini_url($ai), ['x-goog-api-key' => $key], [
         'contents' => [['parts' => [['text' => LABEL_PROMPT], ['inline_data' => ['mime_type' => 'image/jpeg', 'data' => $b64]]]]],
         'generationConfig' => ['responseMimeType' => 'application/json', 'temperature' => 0],
     ]));
