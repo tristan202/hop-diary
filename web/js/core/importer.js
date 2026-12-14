@@ -12,8 +12,10 @@ function isoOrEmpty(d) {
   return dt.getUTCDate() === +m[3] && dt.getUTCMonth() === +m[2] - 1 ? d : '';
 }
 
-// values the server would refuse are made valid, so one odd row cannot stop the whole import
-// shortcut: overlong texts are cut rather than reported; report them if anyone ever hits a limit
+// values the server would refuse are made valid, so one odd row cannot stop the whole import; overlong texts are cut
+// and the preview names those beers ([tooLong])
+const LIMITS = { name: 200, brewery: 200, style: 100, country: 100, ebc: 50, bottle_size: 50, notes: 10000, place: 200, currency: 10, tags: 500 };
+const tooLong = (b) => Object.entries(LIMITS).some(([k, n]) => [...String(b[k] ?? '').trim()].length > n);
 const shared = (b) => ({
   name: cut(b.name, 200), brewery: cut(b.brewery, 200), style: cut(b.style, 100), country: cut(b.country, 100),
   abv: finite(b.abv), ibu: finite(b.ibu), blg: finite(b.blg), ebc: cut(b.ebc, 50), bottle_size: cut(b.bottle_size, 50),
@@ -38,6 +40,7 @@ export function planImport(entries, rows, meId) {
   }
   const items = [];
   const stats = { newBeers: 0, matched: 0, tastings: 0 };
+  const cutNames = [];
   for (const [k, group] of groups) {
     // the same beer several times in one backup: one tasting, from the earliest date, with the counts added up
     const first = [...group].sort((a, b) => (a.beer.date || '9999').localeCompare(b.beer.date || '9999'))[0].beer;
@@ -54,9 +57,10 @@ export function planImport(entries, rows, meId) {
       stats.newBeers++;
     }
     if (Object.keys(item.tastingSet).length) stats.tastings++;
+    if (group.some((e) => tooLong(e.beer))) cutNames.push(cut(first.name, 60));
     items.push(item);
   }
-  return { items, stats };
+  return { items, stats, cut: cutNames };
 }
 
 /** imageMap: backup file name → uploaded '<sha256>.jpg'. Photos that could not be read are simply missing from it. */

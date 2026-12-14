@@ -53,6 +53,10 @@ Billedet sendes direkte fra telefonen til den valgte tjeneste. Nøglerne gemmes 
 
 I web-appen er knappen der, når serveren har en nøgle: tilføj `'ai' => ['provider' => 'gemini', 'key' => 'DIN-NØGLE'],` i `config.php` (eller `'claude'`). Så sender serveren stregkode, navn og bryggeri til den tjeneste med serverens nøgle, og alle medlemmer bruger den kvote. Uden nøgle vises knappen ikke. Serveren skal have PHP's curl-udvidelse (det har de fleste webhoteller).
 
+Med nøglen på serveren kan web-appen også **Læs etiket** fra et foto, og telefonen bruger serverens nøgle til **Læs etiket** og **Søg på nettet**, når man er logget ind og ikke har lagt sin egen nøgle i Indstillinger. Hver bruger kan højst lave 30 AI-opslag om dagen; skriv fx `'daily' => 50` i `'ai'` for et andet loft. I Chrome på Android kan web-appen også **Scan stregkode** fra et foto og slå den op i Open Food Facts.
+
+Web-appen kan installeres som en app: i Chrome på telefonen vælges **Installér app** (eller **Føj til startskærm**) i menuen. Den åbner også uden net, men viser så kun det, den kan hente.
+
 ## Filtrér listen
 
 Under søgefeltet kan listen filtreres på stil, land, smag og **Ville købe igen** (de to sidste ud fra din egen smagning), og den kan sorteres efter **Stærkeste** og **Flest smagt** ud over nyeste, bedste, navn og bryggeri. På telefonen og i web-appen.

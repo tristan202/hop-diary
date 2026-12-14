@@ -12,7 +12,8 @@ Plain PHP 8.1+ and MySQL/MariaDB. No framework and no Composer. The phone app an
 | `admin/collections`, `admin/collection` | GET/POST, POST | Collections and who is in them (admin only) |
 | `sync` | GET, POST | `?collection=&since=` pull, and push of beers and tastings. A tasting may carry `user_id`: another member's vote, allowed for administrators and users with `can_proxy` when that member is in the collection; otherwise it is rejected with `forbidden` (only `rating`, and `date` on a new tasting, are kept from such a vote). A tasting has `tags` (comma-separated flavor keys, max 500 characters) and `buy_again` (`true`, `false` or `null` = not answered) |
 | `image` | PUT, GET | `?collection=&name=<sha256>.jpg`, raw JPEG body, at most 5 MB |
-| `search_web` | POST | `{barcode, name, brewery}` gives `{label}` from the AI service in `config.php` (`ai`); `me` says which (`ai`: "Gemini", "Claude" or null). Errors: `no_ai_key` 503, `ai_bad_key`/`ai_quota`/`ai_failed` 502 |
+| `search_web` | POST | `{barcode, name, brewery}` gives `{label}` from the AI service in `config.php` (`ai`); `me` says which (`ai`: "Gemini", "Claude" or null). Errors: `no_ai_key` 503, `ai_bad_key`/`ai_quota`/`ai_failed` 502, `ai_limit` 429 (per user per day, `ai.daily`, default 30) |
+| `read_label` | POST | `{image: base64 JPEG}` gives `{label}` read from the photo; same key, limit and errors as `search_web`, plus `bad_image` 400 |
 
 Send the token as `Authorization: Bearer <token>`. Errors come back as `{"ok":false,"error":"<code>"}`.
 

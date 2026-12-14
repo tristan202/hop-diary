@@ -180,6 +180,7 @@
     <string name="hint_world">In Nigeria wird mehr Guinness getrunken als in Irland.</string>
     <string name="hint_worst">Das muss die schlimmste Erfahrung deines Lebens gewesen sein ;)</string>
     <string name="image_skipped">Foto %1$s konnte nicht gelesen werden und wurde übersprungen</string>
+    <string name="import_cut">Gekürzt, damit es passt: %1$s</string>
     <string name="import_done">Import abgeschlossen</string>
     <string name="import_export">Import und Export</string>
     <string name="import_preview">Neue Biere: %1$s · Schon vorhanden: %2$s · Deine Verkostungen: %3$s</string>
@@ -278,6 +279,7 @@
     <string name="saved">Gespeichert</string>
     <string name="saving">Wird gespeichert…</string>
     <string name="scan_barcode">Strichcode scannen</string>
+    <string name="scan_nothing">Kein Strichcode auf dem Foto gefunden</string>
     <string name="scanner_not_ready">Der Scanner ist noch nicht bereit (Google Play lädt ihn herunter). Du kannst den Strichcode stattdessen eintippen.</string>
     <string name="scope_all">Ganze Sammlung</string>
     <string name="scope_mine">Meine</string>

@@ -1,4 +1,4 @@
-# List filters and the two extra sort orders: key -> lang -> text. Order: en da de sv nb fi nl fr es it pl
+# List filters, sort orders, AI limit, scanning and import notes: key -> lang -> text. Order: en da de sv nb fi nl fr es it pl
 L = ['en', 'da', 'de', 'sv', 'nb', 'fi', 'nl', 'fr', 'es', 'it', 'pl']
 def row(*v): return dict(zip(L, v))
 
@@ -21,5 +21,12 @@ W = {
     'Se ha alcanzado el límite diario de búsquedas con IA en el servidor. Inténtalo mañana.',
     'Il limite giornaliero di ricerche IA sul server è stato raggiunto. Riprova domani.',
     'Dzienny limit wyszukiwań AI na serwerze został osiągnięty. Spróbuj jutro.'),
+'scan_nothing': row('No barcode found in the photo', 'Fandt ingen stregkode på billedet', 'Kein Strichcode auf dem Foto gefunden',
+    'Hittade ingen streckkod på bilden', 'Fant ingen strekkode på bildet', 'Kuvasta ei löytynyt viivakoodia', 'Geen barcode gevonden op de foto',
+    'Aucun code-barres trouvé sur la photo', 'No se encontró ningún código de barras en la foto', 'Nessun codice a barre trovato nella foto',
+    'Nie znaleziono kodu kreskowego na zdjęciu'),
+'import_cut': row('Shortened to fit: %1$s', 'Forkortet for at passe: %1$s', 'Gekürzt, damit es passt: %1$s', 'Förkortat för att få plats: %1$s',
+    'Forkortet for å passe: %1$s', 'Lyhennetty mahtumaan: %1$s', 'Ingekort zodat het past: %1$s', 'Raccourci pour tenir : %1$s',
+    'Acortado para que quepa: %1$s', 'Accorciato per starci: %1$s', 'Skrócono, aby się zmieściło: %1$s'),
 }
 P = {}

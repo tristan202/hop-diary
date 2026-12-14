@@ -180,6 +180,7 @@
     <string name="hint_world">In Nigeria wordt meer Guinness gedronken dan in Ierland.</string>
     <string name="hint_worst">Dat moet de ergste ervaring van je leven zijn geweest ;)</string>
     <string name="image_skipped">Foto %1$s kon niet worden gelezen en is overgeslagen</string>
+    <string name="import_cut">Ingekort zodat het past: %1$s</string>
     <string name="import_done">Importeren voltooid</string>
     <string name="import_export">Importeren en exporteren</string>
     <string name="import_preview">Nieuwe bieren: %1$s · Al aanwezig: %2$s · Jouw proeverijen: %3$s</string>
@@ -278,6 +279,7 @@
     <string name="saved">Opgeslagen</string>
     <string name="saving">Opslaan…</string>
     <string name="scan_barcode">Streepjescode scannen</string>
+    <string name="scan_nothing">Geen barcode gevonden op de foto</string>
     <string name="scanner_not_ready">De scanner is nog niet klaar (Google Play downloadt hem). Je kunt de streepjescode ook intypen.</string>
     <string name="scope_all">Hele verzameling</string>
     <string name="scope_mine">Mijn</string>

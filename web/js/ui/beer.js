@@ -3,6 +3,7 @@ import { t } from '../core/i18n.js';
 import { toRows, roundHalf } from '../core/rows.js';
 import { diffBeer, diffTasting, buildPush, buildVote, findDuplicate, fillFromLabel, parseNum, BEER_TEXT, BEER_NUM } from '../core/edit.js';
 import { prepareImage } from '../core/images.js';
+import { lookupOff } from '../core/off.js';
 import { FLAVORS, parseTags, toggleTag } from '../core/flavors.js';
 import { photo, stars, fmtNum, fmtDate, memberName, confirmDialog } from './common.js';
 import { errorText } from './shell.js';
@@ -219,14 +220,70 @@ export function beerScreen(ctx, mode, uidArg) {
     searchBtn.disabled = true;
     try {
       const { label } = await ctx.api.call('POST', 'search_web', { body: { barcode: inputs.barcode.value, name: inputs.name.value, brewery: inputs.brewery.value } });
-      const fill = fillFromLabel(label, Object.fromEntries(Object.entries(inputs).map(([k, el]) => [k, el.value])));
-      for (const [k, v] of Object.entries(fill)) inputs[k].value = v;
-      ctx.toast(Object.keys(fill).length ? t('search_web_filled', Object.keys(fill).map((k) => t(LABEL[k] ?? k)).join(', ')) : t('search_web_nothing'));
+      const filled = fillInputs(label);
+      ctx.toast(filled.length ? t('search_web_filled', filled.map((k) => t(LABEL[k] ?? k)).join(', ')) : t('search_web_nothing'));
     } catch (e) {
-      msg.textContent = e.error === 'ai_bad_key' ? t('label_bad_key', s.ai) : e.error === 'ai_quota' ? t('label_quota', s.ai)
-        : e.error === 'nothing_to_search' ? t('search_web_nothing') : t('search_web_failed');
+      msg.textContent = aiError(e) ?? (e.error === 'nothing_to_search' ? t('search_web_nothing') : t('search_web_failed'));
     } finally { searchBtn.disabled = false; }
   }
+
+  const fillInputs = (label) => {
+    const fill = fillFromLabel(label, Object.fromEntries(Object.entries(inputs).map(([k, el]) => [k, el.value])));
+    for (const [k, v] of Object.entries(fill)) inputs[k].value = v;
+    return Object.keys(fill);
+  };
+  const aiError = (e) => e.error === 'ai_bad_key' ? t('label_bad_key', s.ai) : e.error === 'ai_quota' ? t('label_quota', s.ai)
+    : e.error === 'ai_limit' ? t('ai_daily_limit') : null;
+
+  // scan a barcode from a photo (browsers with BarcodeDetector: Chrome on Android), then look it up in Open Food Facts
+  const scanInput = h('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: true, onchange: async () => {
+    const f = scanInput.files[0];
+    scanInput.value = '';
+    if (!f) return;
+    msg.textContent = '';
+    let code;
+    try {
+      const found = await new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] }).detect(await createImageBitmap(f));
+      code = found[0]?.rawValue;
+    } catch { /* unreadable photo: as not found */ }
+    if (!code) { msg.textContent = t('scan_nothing'); return; }
+    inputs.barcode.value = code;
+    const other = rows.find((r) => r.barcode === code && r.uid !== row?.uid);
+    if (other) {
+      dupNote.replaceChildren(h('b', {}, t('duplicate_title')), ' ', h('a', { href: `#/beer/${other.uid}` }, `${other.name} · ${other.brewery}`));
+      return;
+    }
+    try {
+      const p = await lookupOff(code);
+      if (!p) { msg.textContent = t('barcode_not_found', code); return; }
+      fillInputs(p);
+      checkDup();
+    } catch (e) { msg.textContent = t('lookup_failed', e.message ?? String(e)); }
+  } });
+  const scanBtn = 'BarcodeDetector' in window
+    ? h('button', { type: 'button', class: 'tonal', onclick: () => scanInput.click() }, '▥ ', t('scan_barcode')) : null;
+
+  // read the label from a photo with the server's AI service; the photo is kept as the beer's picture
+  const labelInput = h('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: true, onchange: async () => {
+    const f = labelInput.files[0];
+    labelInput.value = '';
+    if (!f) return;
+    msg.textContent = '';
+    labelBtn.disabled = true;
+    try {
+      const p = await prepareImage(f);
+      if (kept.length + added.length < 4 && !added.some((a) => a.name === p.name)) { added.push(p); drawPhotos(); }
+      let bin = '';
+      for (let i = 0; i < p.bytes.length; i += 0x8000) bin += String.fromCharCode(...p.bytes.subarray(i, i + 0x8000));
+      const { label } = await ctx.api.call('POST', 'read_label', { body: { image: btoa(bin) } });
+      const filled = fillInputs(label);
+      ctx.toast(filled.length ? t('search_web_filled', filled.map((k) => t(LABEL[k] ?? k)).join(', ')) : t('label_nothing'));
+      checkDup();
+    } catch (e) {
+      msg.textContent = aiError(e) ?? t('label_failed', e.error ?? e.message ?? String(e));
+    } finally { labelBtn.disabled = false; }
+  } });
+  const labelBtn = s.ai ? h('button', { type: 'button', class: 'tonal', onclick: () => labelInput.click() }, '🏷 ', t('read_label')) : null;
 
   // the server refuses while any other member has a tasting (wishes count too), unless you are an administrator
   const canDelete = row && (!row.others.length || s.me?.is_admin);
@@ -237,7 +294,7 @@ export function beerScreen(ctx, mode, uidArg) {
       dupNote,
       h('div', { class: 'grid2' }, ...['style', 'country', 'abv', 'ibu', 'blg', 'ebc', 'bottle_size', 'barcode'].map((k) => field(k, inputs[k]))),
       photos,
-      h('div', { class: 'row' }, h('button', { type: 'button', class: 'tonal', onclick: () => fileInput.click() }, '📷 ', t('add_photo')), fileInput, searchBtn)),
+      h('div', { class: 'row' }, h('button', { type: 'button', class: 'tonal', onclick: () => fileInput.click() }, '📷 ', t('add_photo')), fileInput, scanBtn, scanInput, labelBtn, labelInput, searchBtn)),
     h('section', { class: 'card stack' },
       h('h2', {}, t('your_tasting')),
       ratingInput(rating, (v) => { rating = v; }),

@@ -52,8 +52,9 @@ function ai_post(string $url, array $headers, array $body): array {
         CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 15, CURLOPT_TIMEOUT => 90]);
     $out = curl_exec($c);
     $status = (int)curl_getinfo($c, CURLINFO_RESPONSE_CODE);
+    $err = curl_error($c);
     curl_close($c);
-    if ($out === false) throw new RuntimeException('no answer from the AI provider');
+    if ($out === false) throw new RuntimeException("no answer from the AI provider: $err");
     return [$status, json_decode((string)$out, true) ?? []];
 }
 
@@ -81,9 +82,10 @@ function ai_context(PDO $db, array $req): array {
     return [$u, $ai, $key, $req['cfg']['ai_post'] ?? 'ai_post']; // tests pass a fake post
 }
 
-/** The provider's answer, or the matching error. */
-function ai_check(array $r): array {
-    [$status, $json] = $r;
+/** The provider's answer, or the matching error. [$call] makes the request; a network failure is ai_failed. */
+function ai_check(callable $call): array {
+    try { [$status, $json] = $call(); }
+    catch (RuntimeException $e) { error_log('hopdiary: AI ' . $e->getMessage()); fail(502, 'ai_failed'); }
     $msg = (string)($json['error']['message'] ?? '');
     if ($status === 401 || $status === 403 || ($status === 400 && stripos($msg, 'API key') !== false)) fail(502, 'ai_bad_key');
     if ($status === 429) fail(502, 'ai_quota');
@@ -116,13 +118,13 @@ function route_search_web(PDO $db, array $req): array {
             'tools' => [['type' => 'web_search_20260209', 'name' => 'web_search', 'max_uses' => 3]],
             'messages' => [['role' => 'user', 'content' => $prompt]]];
         for ($i = 0; $i < 4; $i++) { // a long server-side search pauses; resume it a few times at most
-            $json = ai_check($post(CLAUDE_URL, ['x-api-key' => $key, 'anthropic-version' => '2026-10-21'], $body));
+            $json = ai_check(fn() => $post(CLAUDE_URL, ['x-api-key' => $key, 'anthropic-version' => '2026-10-21'], $body));
             if (($json['stop_reason'] ?? '') !== 'pause_turn') return ['label' => ai_label(claude_text($json))];
             $body['messages'] = [$body['messages'][0], ['role' => 'assistant', 'content' => $json['content'] ?? []]];
         }
         fail(502, 'ai_failed');
     }
-    $json = ai_check($post(GEMINI_URL, ['x-goog-api-key' => $key], [
+    $json = ai_check(fn() => $post(GEMINI_URL, ['x-goog-api-key' => $key], [
         'contents' => [['parts' => [['text' => $prompt]]]],
         'tools' => [['google_search' => new stdClass()]],
         'generationConfig' => ['temperature' => 0],
@@ -144,7 +146,7 @@ function route_read_label(PDO $db, array $req): array {
         $field = fn($t) => ['anyOf' => [['type' => $t], ['type' => 'null']]];
         $props = [];
         foreach (['name', 'brewery', 'style', 'country', 'abv', 'ibu', 'size'] as $f) $props[$f] = $field($f === 'abv' || $f === 'ibu' ? 'number' : 'string');
-        $json = ai_check($post(CLAUDE_URL, ['x-api-key' => $key, 'anthropic-version' => '2026-10-21'], [
+        $json = ai_check(fn() => $post(CLAUDE_URL, ['x-api-key' => $key, 'anthropic-version' => '2026-10-21'], [
             'model' => 'claude-opus-5-5', 'max_tokens' => 4096,
             'output_config' => ['effort' => 'low', 'format' => ['type' => 'json_schema', 'schema' =>
                 ['type' => 'object', 'properties' => $props, 'required' => array_keys($props), 'additionalProperties' => false]]],
@@ -154,7 +156,7 @@ function route_read_label(PDO $db, array $req): array {
         ]));
         return ['label' => ai_label(claude_text($json))];
     }
-    $json = ai_check($post(GEMINI_URL, ['x-goog-api-key' => $key], [
+    $json = ai_check(fn() => $post(GEMINI_URL, ['x-goog-api-key' => $key], [
         'contents' => [['parts' => [['text' => LABEL_PROMPT], ['inline_data' => ['mime_type' => 'image/jpeg', 'data' => $b64]]]]],
         'generationConfig' => ['responseMimeType' => 'application/json', 'temperature' => 0],
     ]));

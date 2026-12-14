@@ -108,3 +108,10 @@ function test_daily_limit_per_user(): void {
     $db->exec("UPDATE ai_usage SET day = '2000-01-01'");
     eq(200, handle($db, 'POST', 'search_web', [], ['name' => 'a'], $as, $cfg)[0]); // a new day
 }
+
+function test_unreachable_provider_is_ai_failed(): void {
+    [$db, $as, $cfg] = ws_setup();
+    $cfg['ai_post'] = function () { throw new RuntimeException('SSL certificate problem'); };
+    eq([502, ['ok' => false, 'error' => 'ai_failed']], handle($db, 'POST', 'search_web', [], ['name' => 'x'], $as, $cfg));
+    eq([502, ['ok' => false, 'error' => 'ai_failed']], handle($db, 'POST', 'read_label', [], ['image' => base64_encode("\xFF\xD8\xFFx")], $as, $cfg));
+}

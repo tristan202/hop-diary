@@ -93,3 +93,10 @@ test('tags and buy again travel through import and export', () => {
   assert.equal(out[0].buy_again, true);
   assert.equal(exportRows([row('y', 'C', 'D', { rating: 3 })])[0].buy_again, null);
 });
+
+test('names the beers whose texts were shortened to fit', () => {
+  const p = planImport([entry('Long', 'B', { notes: 'x'.repeat(10001) }), entry('Fine', 'B', { notes: 'ok' }), entry('S', 'B', { style: 'y'.repeat(101) })], [], 1);
+  assert.deepEqual(p.cut, ['Long', 'S']);
+  assert.equal(p.items.find((i) => i.beerSet.name === 'S').beerSet.style.length, 100);
+  assert.deepEqual(planImport([entry('Fine', 'B')], [], 1).cut, []);
+});

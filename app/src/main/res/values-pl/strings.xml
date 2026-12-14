@@ -180,6 +180,7 @@
     <string name="hint_world">W Nigerii pije się więcej Guinnessa niż w Irlandii.</string>
     <string name="hint_worst">To musiało być najgorsze doświadczenie w twoim życiu ;)</string>
     <string name="image_skipped">Nie udało się odczytać zdjęcia %1$s, więc je pominięto</string>
+    <string name="import_cut">Skrócono, aby się zmieściło: %1$s</string>
     <string name="import_done">Import zakończony</string>
     <string name="import_export">Import i eksport</string>
     <string name="import_preview">Nowe piwa: %1$s · Już w kolekcji: %2$s · Twoje degustacje: %3$s</string>
@@ -278,6 +279,7 @@
     <string name="saved">Zapisano</string>
     <string name="saving">Zapisywanie…</string>
     <string name="scan_barcode">Skanuj kod kreskowy</string>
+    <string name="scan_nothing">Nie znaleziono kodu kreskowego na zdjęciu</string>
     <string name="scanner_not_ready">Skaner nie jest jeszcze gotowy (Google Play go pobiera). Możesz wpisać kod kreskowy ręcznie.</string>
     <string name="scope_all">Cała kolekcja</string>
     <string name="scope_mine">Moje</string>

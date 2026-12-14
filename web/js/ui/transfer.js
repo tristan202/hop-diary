@@ -49,7 +49,8 @@ export function transferScreen(ctx) {
     } catch (e) { status.textContent = e.message || errorText(e); return; }
     status.textContent = '';
     const go = h('button', { onclick: () => runImport(backup, plan, go) }, t('import_start'));
-    preview.replaceChildren(h('p', {}, h('b', {}, file.name)), h('p', {}, t('import_preview', plan.stats.newBeers, plan.stats.matched, plan.stats.tastings)), go);
+    preview.replaceChildren(h('p', {}, h('b', {}, file.name)), h('p', {}, t('import_preview', plan.stats.newBeers, plan.stats.matched, plan.stats.tastings)),
+      plan.cut.length ? h('p', { class: 'muted' }, t('import_cut', plan.cut.join(', '))) : '', go);
   } });
 
   async function runImport(backup, plan, go) {

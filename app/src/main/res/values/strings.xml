@@ -181,6 +181,7 @@
     <string name="hint_world">More Guinness is drunk in Nigeria than in Ireland.</string>
     <string name="hint_worst">That must have been the worst experience of your life ;)</string>
     <string name="image_skipped">Could not read photo %1$s; it was skipped</string>
+    <string name="import_cut">Shortened to fit: %1$s</string>
     <string name="import_done">Import finished</string>
     <string name="import_export">Import and export</string>
     <string name="import_preview">New beers: %1$s · Already in the collection: %2$s · Your tastings: %3$s</string>
@@ -279,6 +280,7 @@
     <string name="saved">Saved</string>
     <string name="saving">Saving…</string>
     <string name="scan_barcode">Scan barcode</string>
+    <string name="scan_nothing">No barcode found in the photo</string>
     <string name="scanner_not_ready">The scanner isn\'t ready yet (Google Play is downloading it). You can type the barcode instead.</string>
     <string name="scope_all">Whole collection</string>
     <string name="scope_mine">Mine</string>

@@ -180,6 +180,7 @@
     <string name="hint_world">Nigeriassa juodaan enemmän Guinnessia kuin Irlannissa.</string>
     <string name="hint_worst">Sen on täytynyt olla elämäsi pahin kokemus ;)</string>
     <string name="image_skipped">Kuvaa %1$s ei voitu lukea, joten se ohitettiin</string>
+    <string name="import_cut">Lyhennetty mahtumaan: %1$s</string>
     <string name="import_done">Tuonti valmis</string>
     <string name="import_export">Tuonti ja vienti</string>
     <string name="import_preview">Uusia oluita: %1$s · Jo kokoelmassa: %2$s · Maistelusi: %3$s</string>
@@ -278,6 +279,7 @@
     <string name="saved">Tallennettu</string>
     <string name="saving">Tallennetaan…</string>
     <string name="scan_barcode">Skannaa viivakoodi</string>
+    <string name="scan_nothing">Kuvasta ei löytynyt viivakoodia</string>
     <string name="scanner_not_ready">Skanneri ei ole vielä valmis (Google Play lataa sitä). Voit kirjoittaa viivakoodin sen sijaan.</string>
     <string name="scope_all">Koko kokoelma</string>
     <string name="scope_mine">Omat</string>

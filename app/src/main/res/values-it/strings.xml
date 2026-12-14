@@ -180,6 +180,7 @@
     <string name="hint_world">In Nigeria si beve più Guinness che in Irlanda.</string>
     <string name="hint_worst">Dev\'essere stata l\'esperienza peggiore della tua vita ;)</string>
     <string name="image_skipped">Impossibile leggere la foto %1$s; è stata saltata</string>
+    <string name="import_cut">Accorciato per starci: %1$s</string>
     <string name="import_done">Importazione completata</string>
     <string name="import_export">Importa ed esporta</string>
     <string name="import_preview">Nuove birre: %1$s · Già presenti: %2$s · Le tue degustazioni: %3$s</string>
@@ -278,6 +279,7 @@
     <string name="saved">Salvato</string>
     <string name="saving">Salvataggio…</string>
     <string name="scan_barcode">Scansiona codice a barre</string>
+    <string name="scan_nothing">Nessun codice a barre trovato nella foto</string>
     <string name="scanner_not_ready">Lo scanner non è ancora pronto (Google Play lo sta scaricando). Puoi digitare il codice a barre.</string>
     <string name="scope_all">Tutta la collezione</string>
     <string name="scope_mine">Mie</string>
