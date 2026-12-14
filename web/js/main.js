@@ -12,6 +12,9 @@ const api = createApi({ getToken: () => prefs.get('token'), onUnauthorized: () =
 const store = createStore(api);
 let started = false;
 
+// installable as an app, and opens without a connection (sw.js)
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
 function showLogin(notice) {
   clear(root).append(h('div', { class: 'content', style: { maxWidth: '420px', marginTop: '10vh' } },
     loginForm(api, (tok) => { prefs.set('token', tok); start(); }, notice)));
