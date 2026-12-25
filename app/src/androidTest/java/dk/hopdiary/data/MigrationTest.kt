@@ -46,9 +46,9 @@ class MigrationTest {
 
     @Test fun serverTablesAcceptRows() = runBlocking {
         helper.createDatabase(name, 5).close()
-        helper.runMigrationsAndValidate(name, 7, true, BeerDb.ADD_SERVER, BeerDb.ADD_FLAVORS).close()
+        helper.runMigrationsAndValidate(name, 8, true, BeerDb.ADD_SERVER, BeerDb.ADD_FLAVORS, BeerDb.ADD_OCCASION).close()
         val db = Room.databaseBuilder(InstrumentationRegistry.getInstrumentation().targetContext, BeerDb::class.java, name)
-            .addMigrations(BeerDb.ADD_SERVER, BeerDb.ADD_FLAVORS).build()
+            .addMigrations(BeerDb.ADD_SERVER, BeerDb.ADD_FLAVORS, BeerDb.ADD_OCCASION).build()
         try {
             val dao = db.server()
             dao.upsertBeer(ServerBeer(uid = "u", collectionId = 1, name = "Pils", images = listOf("x.jpg"), dirty = "name", edits = 1))
@@ -70,6 +70,24 @@ class MigrationTest {
                 c.moveToFirst()
                 assertEquals("", c.getString(0))
                 assertEquals(true, c.isNull(1))
+            }
+        }
+    }
+
+    @Test fun migrate7to8KeepsRowsUnmarked() {
+        helper.createDatabase(name, 7).use { db ->
+            db.execSQL("INSERT INTO beers (id, name, brewery, style, country, place, rating, date, ebc, currency, bottleSize, count, notes, images, created, tags) " +
+                "VALUES (1, 'Pils', '', '', '', 'Hjemme', 3, '', '', '', '', 1, '', '', 0, 'dry')")
+            db.execSQL("INSERT INTO server_tastings (beerUid, userId, collectionId, rating, notes, date, place, count, currency, wish, rev, dirty, pendingDelete, edits, tags) " +
+                "VALUES ('u', 2, 1, 3, 'god', '', 'Hjemme', 1, '', 0, 9, '', 0, 0, 'dry')")
+        }
+        helper.runMigrationsAndValidate(name, 8, true, BeerDb.ADD_OCCASION).use { db ->
+            for (t in listOf("beers", "server_tastings")) db.query("SELECT occasion, place, tags, rating FROM $t").use { c ->
+                c.moveToFirst()
+                assertEquals("", c.getString(0))
+                assertEquals("Hjemme", c.getString(1))
+                assertEquals("dry", c.getString(2))
+                assertEquals(3.0, c.getDouble(3), 0.0)
             }
         }
     }

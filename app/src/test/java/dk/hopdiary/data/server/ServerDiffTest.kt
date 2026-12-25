@@ -112,4 +112,14 @@ class ServerDiffTest {
         val t = ServerTasting(beerUid = "u", userId = 2, collectionId = 1, rating = 3.0, tags = "dry", rev = 5)
         assertEquals(false, ServerRepo.unvote(t)!!.pendingDelete)
     }
+
+    @Test fun occasionIsEditedLikeOtherTastingFields() {
+        val t = ServerTasting(beerUid = "u", userId = 1, collectionId = 1, rating = 3.0)
+        val opened = Beer(rating = 3.0)
+        val (row, fields) = ServerRepo.applyTastingEdit(t, opened, opened.copy(occasion = "lodge"))
+        assertEquals(setOf("occasion"), fields)
+        assertEquals("lodge", row.occasion)
+        assertEquals(setOf("occasion"), ServerRepo.diffTasting(t, opened.copy(occasion = "private")).intersect(setOf("occasion")))
+        assertEquals("lodge", ServerRepo.unvote(row)!!.occasion) // not just a vote: the rest is kept
+    }
 }

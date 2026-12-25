@@ -52,7 +52,7 @@ object ServerView {
         abv = b.abv, ibu = b.ibu, blg = b.blg, ebc = b.ebc, bottleSize = b.bottleSize, barcode = b.barcode, images = b.images,
         rating = t?.rating ?: 0.0, date = t?.date.orEmpty(), place = t?.place.orEmpty(), lat = t?.lat, lng = t?.lng,
         count = t?.count ?: 1, price = t?.price, currency = t?.currency.orEmpty(), notes = t?.notes.orEmpty(),
-        wish = t?.wish ?: false, tags = t?.tags.orEmpty(), buyAgain = t?.buyAgain, created = 0, updated = 0, // the server sends no creation time (see the plan's "Begreber")
+        wish = t?.wish ?: false, tags = t?.tags.orEmpty(), buyAgain = t?.buyAgain, occasion = t?.occasion.orEmpty(), created = 0, updated = 0, // the server sends no creation time (see the plan's "Begreber")
     )
 
     /** Tastings for the flavor stats: mine, or every member's ([all]); wishes left out. */

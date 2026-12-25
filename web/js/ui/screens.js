@@ -7,6 +7,7 @@ import { calendarScreen } from './calendar.js';
 import { mapScreen } from './map.js';
 import { transferScreen } from './transfer.js';
 import { settingsScreen } from './settings.js';
+import { occasionsScreen } from './occasions.js';
 import { adminScreen } from './admin.js';
 
 export const screens = {
@@ -21,5 +22,6 @@ export const screens = {
   map: mapScreen,
   transfer: transferScreen,
   settings: settingsScreen,
+  occasions: occasionsScreen,
   admin: adminScreen,
 };

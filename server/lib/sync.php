@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 
-// field => [type, max length]. Types: s = string, n = number or null, r = rating, d = date, i = count, b = flag, lat/lng.
+// field => [type, max length]. Types: s = string, n = number or null, r = rating, d = date, i = count, b = flag, o = occasion, lat/lng.
 const BEER_FIELDS = ['name' => ['s', 200], 'brewery' => ['s', 200], 'style' => ['s', 100], 'country' => ['s', 100],
     'abv' => ['n', 0], 'ibu' => ['n', 0], 'blg' => ['n', 0], 'ebc' => ['s', 50], 'bottle_size' => ['s', 50], 'barcode' => ['s', 20]];
 const TASTING_FIELDS = ['rating' => ['r', 0], 'notes' => ['s', 10000], 'date' => ['d', 0], 'place' => ['s', 200],
     'lat' => ['lat', 0], 'lng' => ['lng', 0], 'count' => ['i', 0], 'price' => ['n', 0], 'currency' => ['s', 10], 'wish' => ['b', 0],
-    'tags' => ['s', 500], 'buy_again' => ['nb', 0]];
+    'tags' => ['s', 500], 'buy_again' => ['nb', 0], 'occasion' => ['o', 0]];
 const UUID_RE = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/';
 
 /** Checks and normalizes one value; 400 on anything a correct client would never send. */
@@ -31,6 +31,7 @@ function clean_value(string $type, int $max, $v) {
             return $v;
         case 'i': if (!is_int($v) || $v < 1 || $v > 100000) fail(400, 'bad_value'); return $v;
         case 'b': if (!is_bool($v) && $v !== 0 && $v !== 1) fail(400, 'bad_value'); return $v ? 1 : 0;
+        case 'o': if (!in_array($v, ['', 'private', 'lodge'], true)) fail(400, 'bad_value'); return $v; // tasted privately or with the lodge
         case 'nb': if ($v === null) return null; if (!is_bool($v) && $v !== 0 && $v !== 1) fail(400, 'bad_value'); return $v ? 1 : 0;
     }
     fail(400, 'bad_value');
@@ -82,7 +83,8 @@ function out_tasting(array $r): array {
     return ['beer_uid' => $r['beer_uid'], 'user_id' => (int)$r['user_id'], 'rating' => (float)$r['rating'], 'notes' => (string)$r['notes'],
         'date' => $r['date'], 'place' => $r['place'], 'lat' => $f($r['lat']), 'lng' => $f($r['lng']), 'count' => (int)$r['count'],
         'price' => $f($r['price']), 'currency' => $r['currency'], 'wish' => (bool)$r['wish'],
-        'tags' => (string)$r['tags'], 'buy_again' => $r['buy_again'] === null ? null : (bool)$r['buy_again'], 'deleted' => (bool)$r['deleted'], 'rev' => (int)$r['rev']];
+        'tags' => (string)$r['tags'], 'buy_again' => $r['buy_again'] === null ? null : (bool)$r['buy_again'], 'occasion' => $r['occasion'],
+        'deleted' => (bool)$r['deleted'], 'rev' => (int)$r['rev']];
 }
 
 function split_images(?string $s): array { return array_values(array_filter(explode("\n", (string)$s), fn($x) => $x !== '')); }

@@ -91,7 +91,8 @@ input[type=checkbox] { width: auto; accent-color: var(--primary); }
 .photos { display: flex; gap: .5rem; flex-wrap: wrap; }
 .photos figure { margin: 0; position: relative; }
 .photos img { width: 120px; height: 120px; object-fit: cover; border-radius: 8px; display: block; }
-.photos figure button { position: absolute; top: 4px; right: 4px; padding: .15rem .45rem; font-size: .9rem; }
+.photos figure button.zoom { display: block; padding: 0; background: none; border-radius: 8px; cursor: zoom-in; }
+.photos figure button:not(.zoom) { position: absolute; top: 4px; right: 4px; padding: .15rem .45rem; font-size: .9rem; }
 .rating-input { display: inline-flex; gap: 2px; font-size: 1.6rem; cursor: pointer; user-select: none; }
 .rating-input span { color: var(--outline-variant); }
 .rating-input span.on { color: var(--star); }
@@ -139,4 +140,7 @@ input[type=checkbox] { width: auto; accent-color: var(--primary); }
 .toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); z-index: 3000; background: var(--on-surface); color: var(--surface);
   padding: .7rem 1.1rem; border-radius: 8px; max-width: min(90vw, 560px); box-shadow: var(--shadow); }
 dialog { border: 0; border-radius: 20px; background: var(--c-high); color: var(--on-surface); max-width: min(92vw, 480px); }
+.viewer { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; padding: 0; border-radius: 0; background: #000; cursor: zoom-out; }
+.viewer img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.viewer button { position: absolute; top: 12px; right: 12px; }
 dialog::backdrop { background: rgb(0 0 0 / .4); }

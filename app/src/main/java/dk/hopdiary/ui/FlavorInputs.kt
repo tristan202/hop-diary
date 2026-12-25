@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dk.hopdiary.R
+import dk.hopdiary.data.Beer
 import dk.hopdiary.data.Flavors
 
 /** The word for a flavor key; null for a key this version does not know. */
@@ -49,10 +50,26 @@ fun BuyAgainChips(value: Boolean?, onChange: (Boolean?) -> Unit) {
     }
 }
 
-/** "Citrus, Coffee · Would buy again: Yes" for another member's tasting; "" when neither is set. */
+/** The word for "private" or "lodge"; null when not marked. */
+@StringRes fun occasionLabel(key: String): Int? = when (key) {
+    "private" -> R.string.occasion_private; "lodge" -> R.string.occasion_lodge; else -> null
+}
+
+/** Private / Lodge; tapping the chosen one again clears it (not marked). */
 @Composable
-fun flavorLine(tags: String, buyAgain: Boolean?): String {
+fun OccasionChips(value: String, onChange: (String) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.occasion), style = MaterialTheme.typography.titleSmall)
+        Beer.OCCASIONS.forEach { v ->
+            FilterChip(selected = value == v, onClick = { onChange(if (value == v) "" else v) }, label = { Text(stringResource(occasionLabel(v)!!)) })
+        }
+    }
+}
+
+/** "Lodge · Citrus, Coffee · Would buy again: Yes" for another member's tasting; "" when none is set. */
+@Composable
+fun flavorLine(tags: String, buyAgain: Boolean?, occasion: String): String {
     val words = Flavors.parse(tags).mapNotNull { flavorLabel(it) }.map { stringResource(it) }.joinToString(", ")
     val buy = buyAgain?.let { "${stringResource(R.string.buy_again)}: ${stringResource(if (it) R.string.answer_yes else R.string.answer_no)}" }.orEmpty()
-    return listOf(words, buy).filter { it.isNotEmpty() }.joinToString(" · ")
+    return listOf(occasionLabel(occasion)?.let { stringResource(it) }.orEmpty(), words, buy).filter { it.isNotEmpty() }.joinToString(" · ")
 }

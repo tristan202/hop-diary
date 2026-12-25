@@ -52,8 +52,13 @@ data class Beer(
     @ColumnInfo(defaultValue = "0") val wish: Boolean = false, // on the wishlist: not tasted yet, left out of stats, map, calendar and achievements
     @ColumnInfo(defaultValue = "") val tags: String = "", // flavor keys, comma-separated (Flavors)
     val buyAgain: Boolean? = null, // would buy again; null: not answered
+    @ColumnInfo(defaultValue = "") val occasion: String = "", // tasted "private" or with the "lodge"; "": not marked
 ) {
     val dupKey get() = listOf(name, brewery, date).joinToString("|").lowercase()
+
+    companion object {
+        val OCCASIONS = listOf("private", "lodge")
+    }
 }
 
 class Converters {
@@ -75,7 +80,7 @@ interface BeerDao {
     @Query("SELECT * FROM beers WHERE uid = :uid") suspend fun byUid(uid: String): Beer?
 }
 
-@Database(entities = [Beer::class, ServerCollection::class, ServerBeer::class, ServerTasting::class], version = 7)
+@Database(entities = [Beer::class, ServerCollection::class, ServerBeer::class, ServerTasting::class], version = 8)
 @TypeConverters(Converters::class)
 abstract class BeerDb : RoomDatabase() {
     abstract fun beers(): BeerDao
@@ -115,8 +120,13 @@ abstract class BeerDb : RoomDatabase() {
                 }
             }
         }
+        internal val ADD_OCCASION = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                for (t in listOf("beers", "server_tastings")) db.execSQL("ALTER TABLE $t ADD COLUMN occasion TEXT NOT NULL DEFAULT ''")
+            }
+        }
         fun get(ctx: Context) = instance ?: synchronized(this) {
-            instance ?: Room.databaseBuilder(ctx.applicationContext, BeerDb::class.java, "hopdiary.db").addMigrations(ADD_BARCODE, ADD_COORDS, ADD_SYNC, ADD_WISH, ADD_SERVER, ADD_FLAVORS).build().also { instance = it }
+            instance ?: Room.databaseBuilder(ctx.applicationContext, BeerDb::class.java, "hopdiary.db").addMigrations(ADD_BARCODE, ADD_COORDS, ADD_SYNC, ADD_WISH, ADD_SERVER, ADD_FLAVORS, ADD_OCCASION).build().also { instance = it }
         }
     }
 }

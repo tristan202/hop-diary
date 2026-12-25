@@ -31,4 +31,10 @@ class ListFilterTest {
         assertEquals(listOf("BE", "DK"), o.countries)
         assertEquals(listOf("citrus", "pine", "coffee"), o.flavors) // in Flavors.KEYS order
     }
+
+    @Test fun occasionNarrowsTheList() {
+        val list = listOf(ipa.copy(occasion = "lodge"), stout.copy(occasion = "private"), plain)
+        assertEquals(listOf("A"), list.filter(ListFilter(occasion = "lodge")::matches).map { it.name })
+        assertTrue(ListFilter(occasion = "lodge").active)
+    }
 }

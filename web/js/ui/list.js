@@ -1,6 +1,7 @@
 import { h } from './dom.js';
 import { t, language } from '../core/i18n.js';
 import { FLAVORS, parseTags } from '../core/flavors.js';
+import { OCCASIONS } from '../core/occasion.js';
 import { toRows } from '../core/rows.js';
 import { filterRows } from '../core/edit.js';
 import { ratingLine, photo } from './common.js';
@@ -53,7 +54,8 @@ function listScreen(ctx, wishlist) {
     wishlist ? null : filterSelect(t('flavors'), 'flavor', FLAVORS.filter((k) => here.some((r) => parseTags(r.mine?.tags).includes(k))),
       (k) => t(`flavor_${k}`), (v) => set('flavor', v)),
     wishlist ? null : filterSelect(t('buy_again'), 'buy_again', ['true', 'false'], (v) => t(v === 'true' ? 'answer_yes' : 'answer_no'),
-      (v) => set('buy_again', v === '' ? null : v === 'true')));
+      (v) => set('buy_again', v === '' ? null : v === 'true')),
+    wishlist ? null : filterSelect(t('occasion'), 'occasion', OCCASIONS, (v) => t(`occasion_${v}`), (v) => set('occasion', v)));
   draw();
   return h('div', { class: 'stack' },
     h('div', { class: 'row' }, h('div', { class: 'grow' }, search), sort),

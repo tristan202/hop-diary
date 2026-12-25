@@ -82,4 +82,14 @@ class SyncTest {
         assertEquals("", cleared.upsert.single().tags)
         assertEquals(null, cleared.upsert.single().buyAgain)
     }
+
+    @Test fun fileFromAnOlderAppKeepsOurOccasion() {
+        val local = beer("a", 5, 7).copy(occasion = "lodge", tags = "citrus")
+        val remote = beer("a", 9, name = "edited on a 2.4 phone")
+        val r = Sync.merge(listOf(local), listOf(remote), mapOf("a" to 5L), remoteKnowsOccasion = false)
+        assertEquals("lodge", r.upsert.single().occasion)
+        assertEquals("", r.upsert.single().tags) // 2.4 knows flavors: they were cleared there
+        assertTrue(r.fileChanged)
+        assertEquals("", Sync.merge(listOf(local), listOf(remote), mapOf("a" to 5L)).upsert.single().occasion)
+    }
 }

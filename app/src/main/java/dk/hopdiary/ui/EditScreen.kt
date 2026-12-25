@@ -22,6 +22,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -284,10 +285,14 @@ fun EditScreen(
                 { onSave(draft().copy(wish = false, date = java.time.LocalDate.now().toString())) },
                 Modifier.fillMaxWidth(), enabled = b.name.isNotBlank(),
             ) { Icon(Icons.Filled.Check, null, Modifier.padding(end = 8.dp)); Text(stringResource(R.string.mark_tasted)) }
+            var viewing by remember { mutableStateOf<String?>(null) }
+            viewing?.let { PhotoViewer(imageFile(it)) { viewing = null } }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 itemsIndexed(b.images) { i, name ->
                     Box {
-                        BeerPhoto(imageFile(name), 112.dp)
+                        BeerPhoto(imageFile(name), 112.dp, Modifier.clickable(onClickLabel = stringResource(R.string.share_photo, i + 1)) {
+                            if (imageFile(name).exists()) viewing = name // not fetched from the server yet: nothing to show
+                        })
                         FilledTonalIconButton(
                             onClick = { b = b.copy(images = b.images.filterIndexed { j, _ -> j != i }) },
                             modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(32.dp),
@@ -386,6 +391,7 @@ fun EditScreen(
             }
 
             val flavors: @Composable () -> Unit = {
+                OccasionChips(b.occasion) { b = b.copy(occasion = it) }
                 FlavorChips(b.tags) { b = b.copy(tags = it) }
                 BuyAgainChips(b.buyAgain) { b = b.copy(buyAgain = it) }
             }
@@ -429,7 +435,7 @@ fun EditScreen(
                             }
                             val line = listOf(t.date, t.place).filter { it.isNotBlank() }.joinToString(" · ")
                             if (line.isNotEmpty()) Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            flavorLine(t.tags, t.buyAgain).takeIf { it.isNotEmpty() }?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                            flavorLine(t.tags, t.buyAgain, t.occasion).takeIf { it.isNotEmpty() }?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                             if (t.notes.isNotBlank()) Text(t.notes, style = MaterialTheme.typography.bodyMedium)
                         }
                     }

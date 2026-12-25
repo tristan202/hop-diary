@@ -327,3 +327,23 @@ function test_proxy_drops_tags_and_buy_again(): void {
     eq('', $t['tags']);
     eq(null, $t['buy_again']);
 }
+
+function test_occasion_round_trip_and_validation(): void {
+    [$db, $l, $a] = sync_setup();
+    $aid = uid_of($db, $a);
+    push($db, $a, $l, [['uid' => U1, 'set' => ['name' => 'Pils']]], [['beer_uid' => U1, 'set' => ['rating' => 4]]]);
+    eq('', tasting_of($db, $a, $l, $aid)['occasion']);
+    foreach (['private', 'lodge', ''] as $v) {
+        push($db, $a, $l, [], [['beer_uid' => U1, 'set' => ['occasion' => $v]]]);
+        eq($v, tasting_of($db, $a, $l, $aid)['occasion']);
+    }
+    eq(4.0, tasting_of($db, $a, $l, $aid)['rating']);
+    foreach (['bar', null, 1] as $v) eq([400, ['ok' => false, 'error' => 'bad_value']], push($db, $a, $l, [], [['beer_uid' => U1, 'set' => ['occasion' => $v]]]));
+}
+
+function test_proxy_cannot_set_occasion(): void {
+    [$db, $l, $a, $p] = proxy_setup(true);
+    $aid = uid_of($db, $a);
+    push($db, $p, $l, [], [['beer_uid' => U1, 'user_id' => $aid, 'set' => ['rating' => 4, 'occasion' => 'lodge']]]);
+    eq('', tasting_of($db, $a, $l, $aid)['occasion']);
+}

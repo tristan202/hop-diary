@@ -16,7 +16,7 @@ object ServerImport {
     data class Plan(val items: List<Item>, val newBeers: Int, val matched: Int, val tastings: Int)
 
     const val BEER_FIELDS = "name,brewery,style,country,abv,ibu,blg,ebc,bottle_size,barcode"
-    const val TASTING_FIELDS = "rating,notes,date,place,lat,lng,count,price,currency,wish,tags,buy_again"
+    const val TASTING_FIELDS = "rating,notes,date,place,lat,lng,count,price,currency,wish,tags,buy_again,occasion"
 
     fun normKey(name: String, brewery: String) =
         listOf(name, brewery).joinToString("|") { it.trim().replace(Regex("\\s+"), " ").lowercase() }
@@ -63,7 +63,7 @@ object ServerImport {
 
     private fun tasting(b: Beer, count: Int, uid: String, me: Long, c: Long) = clean(ServerTasting(
         beerUid = uid, userId = me, collectionId = c, rating = b.rating, notes = b.notes, date = b.date, place = b.place, lat = b.lat,
-        lng = b.lng, count = count, price = b.price, currency = b.currency, wish = b.wish, tags = b.tags, buyAgain = b.buyAgain,
+        lng = b.lng, count = count, price = b.price, currency = b.currency, wish = b.wish, tags = b.tags, buyAgain = b.buyAgain, occasion = b.occasion,
         dirty = TASTING_FIELDS, edits = 1,
     ))
 

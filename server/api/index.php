@@ -19,6 +19,7 @@ if ($raw !== '' && $raw !== false) {
 
 try {
     $db = db_connect($cfg);
+    ensure_schema($db);
     [$status, $json] = handle($db, $method, $route, $_GET, $body, $_SERVER, $cfg);
 } catch (Throwable $e) {
     error_log('hopdiary: ' . $e);

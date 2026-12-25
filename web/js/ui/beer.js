@@ -4,8 +4,9 @@ import { toRows, roundHalf } from '../core/rows.js';
 import { diffBeer, diffTasting, buildPush, buildVote, findDuplicate, fillFromLabel, parseNum, BEER_TEXT, BEER_NUM } from '../core/edit.js';
 import { prepareImage } from '../core/images.js';
 import { lookupOff } from '../core/off.js';
+import { OCCASIONS } from '../core/occasion.js';
 import { FLAVORS, parseTags, toggleTag } from '../core/flavors.js';
-import { photo, stars, fmtNum, fmtDate, memberName, confirmDialog } from './common.js';
+import { photo, zoomable, stars, fmtNum, fmtDate, memberName, confirmDialog } from './common.js';
 import { errorText } from './shell.js';
 
 const LABEL = { name: 'field_name', brewery: 'field_brewery', style: 'field_style', country: 'field_country', abv: 'field_abv', ibu: 'field_ibu',
@@ -21,20 +22,20 @@ function flavorChips(get, set) {
   return box;
 }
 
-/** Yes / No; pressing the chosen one again clears it (not answered). */
-function buyAgainInput(get, set) {
-  const box = h('div', { class: 'row wrap', role: 'group', 'aria-label': t('buy_again') });
-  const draw = () => box.replaceChildren(h('span', {}, t('buy_again')), ...[[true, 'answer_yes'], [false, 'answer_no']].map(([v, key]) =>
-    h('button', { type: 'button', class: 'chip', 'aria-pressed': String(get() === v), onclick: () => { set(get() === v ? null : v); draw(); } }, t(key))));
+/** One of [options] ([value, text key]); pressing the chosen one again clears it to [none] (not answered). */
+function choiceInput(label, options, none, get, set) {
+  const box = h('div', { class: 'row wrap', role: 'group', 'aria-label': label });
+  const draw = () => box.replaceChildren(h('span', {}, label), ...options.map(([v, key]) =>
+    h('button', { type: 'button', class: 'chip', 'aria-pressed': String(get() === v), onclick: () => { set(get() === v ? none : v); draw(); } }, t(key))));
   draw();
   return box;
 }
 
-/** "Citrus, Kaffe · Ville købe igen: Ja" for someone else's tasting; '' when neither is set. */
+/** "Loge · Citrus, Kaffe · Ville købe igen: Ja" for someone else's tasting; '' when none is set. */
 function flavorLine(x) {
   const words = parseTags(x.tags).filter((k) => FLAVORS.includes(k)).map((k) => t(`flavor_${k}`)).join(', ');
   const buy = x.buy_again === true || x.buy_again === false ? `${t('buy_again')}: ${t(x.buy_again ? 'answer_yes' : 'answer_no')}` : '';
-  return [words, buy].filter(Boolean).join(' · ');
+  return [OCCASIONS.includes(x.occasion) ? t(`occasion_${x.occasion}`) : '', words, buy].filter(Boolean).join(' · ');
 }
 
 function field(key, input) { return h('label', { class: 'field' }, h('span', {}, t(LABEL[key] ?? key)), input); }
@@ -132,9 +133,9 @@ export function beerScreen(ctx, mode, uidArg) {
   const photos = h('div', { class: 'photos' });
   const drawPhotos = () => {
     photos.replaceChildren(
-      ...kept.map((n) => h('figure', {}, photo(ctx.api, cid, n), h('button', { type: 'button', class: 'tonal', 'aria-label': t('remove_photo'),
+      ...kept.map((n, i) => h('figure', {}, zoomable(photo(ctx.api, cid, n), t('share_photo', i + 1)), h('button', { type: 'button', class: 'tonal', 'aria-label': t('remove_photo'),
         onclick: () => { kept = kept.filter((x) => x !== n); removed.push(n); drawPhotos(); } }, '✕'))),
-      ...added.map((p) => h('figure', {}, h('img', { src: p.url, alt: '' }), h('button', { type: 'button', class: 'tonal', 'aria-label': t('remove_photo'),
+      ...added.map((p, i) => h('figure', {}, zoomable(h('img', { src: p.url, alt: '' }), t('share_photo', kept.length + i + 1)), h('button', { type: 'button', class: 'tonal', 'aria-label': t('remove_photo'),
         onclick: () => { added.splice(added.indexOf(p), 1); drawPhotos(); } }, '✕'))));
   };
   drawPhotos();
@@ -151,6 +152,7 @@ export function beerScreen(ctx, mode, uidArg) {
   let rating = mine?.rating ?? 0;
   let tags = mine?.tags ?? '';
   let buyAgain = mine?.buy_again ?? null;
+  let occasion = mine?.occasion ?? '';
   const tin = {
     date: h('input', { type: 'date', value: mine?.date ?? (isNew && !wishNew ? today() : '') }),
     place: h('input', { value: mine?.place ?? '' }),
@@ -161,12 +163,15 @@ export function beerScreen(ctx, mode, uidArg) {
     wish: h('input', { type: 'checkbox', checked: mine ? mine.wish : wishNew }),
   };
   const tastingForm = () => ({ rating, date: tin.date.value, place: tin.place.value, count: tin.count.value, price: tin.price.value,
-    currency: tin.currency.value, notes: tin.notes.value, wish: tin.wish.checked, tags, buy_again: buyAgain });
+    currency: tin.currency.value, notes: tin.notes.value, wish: tin.wish.checked, tags, buy_again: buyAgain, occasion });
 
   const msg = h('p', { class: 'error', role: 'alert' });
-  // a wish is not tasted yet: flavors and "would buy again" are hidden (as on the phone); the values are kept
-  const flavorBox = h('div', { class: 'stack' }, h('h3', { class: 'small' }, t('flavors')),
-    flavorChips(() => tags, (v) => { tags = v; }), buyAgainInput(() => buyAgain, (v) => { buyAgain = v; }));
+  // a wish is not tasted yet: occasion, flavors and "would buy again" are hidden (as on the phone); the values are kept
+  const flavorBox = h('div', { class: 'stack' },
+    choiceInput(t('occasion'), OCCASIONS.map((o) => [o, `occasion_${o}`]), '', () => occasion, (v) => { occasion = v; }),
+    h('h3', { class: 'small' }, t('flavors')),
+    flavorChips(() => tags, (v) => { tags = v; }),
+    choiceInput(t('buy_again'), [[true, 'answer_yes'], [false, 'answer_no']], null, () => buyAgain, (v) => { buyAgain = v; }));
   const showFlavors = () => { flavorBox.hidden = tin.wish.checked; };
   tin.wish.addEventListener('change', showFlavors);
   showFlavors();
@@ -182,7 +187,7 @@ export function beerScreen(ctx, mode, uidArg) {
     const beerSet = diffBeer(row, beerForm);
     // a tasting is only created when something is filled in (or the beer is new, or it is a wish)
     let tastingSet = diffTasting(mine, tf);
-    if (!mine && !isNew && !tf.wish && !(tf.rating > 0 || tf.notes.trim() || tf.date || tf.place.trim() || tf.tags || tf.buy_again !== null)) tastingSet = {};
+    if (!mine && !isNew && !tf.wish && !(tf.rating > 0 || tf.notes.trim() || tf.date || tf.place.trim() || tf.tags || tf.buy_again !== null || tf.occasion)) tastingSet = {};
     saveBtn.disabled = true; saveBtn.textContent = t('saving');
     try {
       for (const p of added) await ctx.api.call('PUT', 'image', { query: { collection: cid, name: p.name }, raw: p.bytes });

@@ -60,6 +60,7 @@ object LegacyBackup {
                         wish = get("wish")?.trim() == "1",
                         tags = get("flavors")?.trim().orEmpty(),
                         buyAgain = when (get("buyagain")?.trim()) { "1" -> true; "0" -> false; else -> null },
+                        occasion = get("occasion")?.trim()?.takeIf { it in Beer.OCCASIONS }.orEmpty(),
                     )
                 },
                 listOfNotNull(get("image1", "imagename"), get("image2", "label"), get("image3"), get("image4"))
@@ -71,8 +72,11 @@ object LegacyBackup {
     /** False for a file written by Hop Diary before 2.2 (or the old app): it has no flavors, so an empty value there means "unknown". */
     fun knowsFlavors(xml: String) = Regex("<beers\\s[^>]*flavors=").containsMatchIn(xml)
 
+    /** The same for "private or lodge", new after 2.4. */
+    fun knowsOccasion(xml: String) = Regex("<beers\\s[^>]*occasion=").containsMatchIn(xml)
+
     fun write(beers: List<Beer>): String = buildString {
-        append("<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><beers flavors=\"1\">")
+        append("<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><beers flavors=\"1\" occasion=\"1\">")
         for (b in beers) {
             append("<beer>")
             fun tag(t: String, v: String?) { if (!v.isNullOrEmpty()) append("<$t>").append(xmlEscape(v)).append("</$t>") }
@@ -102,6 +106,7 @@ object LegacyBackup {
             tag("uid", b.uid); tag("updated", b.updated.toString())
             if (b.wish) tag("wish", "1")
             tag("flavors", b.tags); b.buyAgain?.let { tag("buyagain", if (it) "1" else "0") }
+            tag("occasion", b.occasion)
             append("</beer>")
         }
         append("</beers>")

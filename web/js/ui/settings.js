@@ -3,7 +3,7 @@ import { t, LANGS } from '../core/i18n.js';
 import { prefs, loadLanguage, applyTheme } from '../prefs.js';
 import { errorText } from './shell.js';
 
-const VERSION = '2.0'; // the app release the web app ships with
+const VERSION = '2.5'; // the app release the web app ships with
 const REPO = 'https://github.com/tristan202/hop-diary';
 
 /** Each language in its own words, e.g. "Deutsch". */
@@ -50,6 +50,8 @@ export function settingsScreen(ctx) {
   const me = ctx.store.state.me;
   return h('div', { class: 'stack' },
     h('section', { class: 'card stack' }, h('div', { class: 'grid2' }, lang, theme)),
+    h('section', { class: 'card stack' }, h('h2', {}, t('occasion_by_place')), h('p', { class: 'muted' }, t('occasion_by_place_text')),
+      h('div', {}, h('a', { class: 'btn tonal', href: '#/occasions' }, t('occasion_by_place')))),
     h('form', { class: 'card stack', onsubmit: changePassword },
       h('h2', {}, t('change_password')),
       h('label', { class: 'field' }, h('span', {}, t('old_password')), pw.old),

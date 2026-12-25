@@ -57,4 +57,13 @@ class LegacyBackupTest {
         assertFalse(LegacyBackup.knowsFlavors("<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><beers><beer><name>x</name></beer></beers>"))
         assertEquals("x", LegacyBackup.parse(LegacyBackup.write(listOf(Beer(name = "x")))).single().beer.name)
     }
+
+    @Test fun occasionRoundTripAndMarker() {
+        val base = Beer(name = "A")
+        val xml = LegacyBackup.write(listOf(base.copy(occasion = "lodge"), base.copy(occasion = "private"), base))
+        assertEquals(listOf("lodge", "private", ""), LegacyBackup.parse(xml).map { it.beer.occasion })
+        assertTrue(LegacyBackup.knowsOccasion(xml) && LegacyBackup.knowsFlavors(xml))
+        assertFalse(LegacyBackup.knowsOccasion("<beers flavors=\"1\"><beer><name>x</name></beer></beers>"))
+        assertEquals("", LegacyBackup.parse("<beers><beer><name>x</name><occasion>bar</occasion></beer></beers>").single().beer.occasion)
+    }
 }

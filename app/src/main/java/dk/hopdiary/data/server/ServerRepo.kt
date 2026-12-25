@@ -255,11 +255,11 @@ class ServerRepo(ctx: Context, private val library: Library) {
         }
         private fun ServerTasting.value(f: String): Any? = when (f) {
             "rating" -> rating; "notes" -> notes; "date" -> date; "place" -> place; "lat" -> lat; "lng" -> lng; "count" -> count
-            "price" -> price; "currency" -> currency; "wish" -> wish; "tags" -> tags; "buy_again" -> buyAgain; else -> error(f)
+            "price" -> price; "currency" -> currency; "wish" -> wish; "tags" -> tags; "buy_again" -> buyAgain; "occasion" -> occasion; else -> error(f)
         }
         private fun Beer.tastingValue(f: String): Any? = when (f) {
             "rating" -> rating; "notes" -> notes; "date" -> date; "place" -> place; "lat" -> lat; "lng" -> lng; "count" -> count
-            "price" -> price; "currency" -> currency; "wish" -> wish; "tags" -> tags; "buy_again" -> buyAgain; else -> error(f)
+            "price" -> price; "currency" -> currency; "wish" -> wish; "tags" -> tags; "buy_again" -> buyAgain; "occasion" -> occasion; else -> error(f)
         }
 
         /** API names of the shared fields [new] changes; everything for a beer not on the phone yet. */
@@ -278,7 +278,7 @@ class ServerRepo(ctx: Context, private val library: Library) {
             "rating" -> copy(rating = b.rating); "notes" -> copy(notes = b.notes); "date" -> copy(date = b.date); "place" -> copy(place = b.place)
             "lat" -> copy(lat = b.lat); "lng" -> copy(lng = b.lng); "count" -> copy(count = b.count); "price" -> copy(price = b.price)
             "currency" -> copy(currency = b.currency); "wish" -> copy(wish = b.wish); "tags" -> copy(tags = b.tags)
-            "buy_again" -> copy(buyAgain = b.buyAgain); else -> error(f)
+            "buy_again" -> copy(buyAgain = b.buyAgain); "occasion" -> copy(occasion = b.occasion); else -> error(f)
         }
 
         /** [fresh] with the shared fields and photos that [form] changed against [original]; the changed field names. */
@@ -307,7 +307,7 @@ class ServerRepo(ctx: Context, private val library: Library) {
         /** Without the vote: a tasting with more in it keeps the rest; one holding only the vote goes (null: never sent, drop it here). */
         fun unvote(t: ServerTasting): ServerTasting? {
             val more = t.notes.isNotBlank() || t.place.isNotBlank() || t.price != null || t.lat != null || t.currency.isNotBlank() || t.wish || t.count > 1 ||
-                t.tags.isNotBlank() || t.buyAgain != null
+                t.tags.isNotBlank() || t.buyAgain != null || t.occasion.isNotEmpty()
             return when {
                 more -> t.copy(rating = 0.0, dirty = addDirty(t.dirty, setOf("rating")), edits = t.edits + 1)
                 t.rev == 0L -> null

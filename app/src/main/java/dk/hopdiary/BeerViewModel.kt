@@ -184,7 +184,7 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
                 // like the web app: a tasting only when there is one already, the beer is new, it is a wish, or something was filled in
                 val withTasting = row?.mine != null || row == null || beer.wish ||
                     beer.rating > 0 || beer.notes.isNotBlank() || beer.date.isNotEmpty() || beer.place.isNotBlank() ||
-                    beer.tags.isNotBlank() || beer.buyAgain != null
+                    beer.tags.isNotBlank() || beer.buyAgain != null || beer.occasion.isNotEmpty()
                 server.save(s.id, row, before, beer, withTasting)
                 syncSoon(s.id)
             }

@@ -27,6 +27,13 @@ function short_text(string $s, int $max = 100): string {
 
 function is_mysql(PDO $db): bool { return $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql'; }
 
+const SCHEMA = 1; // raise it when migrate() gains a table or column, so ensure_schema() runs it on sites already in use
+
+/** Brings an older database up to date on the first request after an upload; install.php is long gone by then. */
+function ensure_schema(PDO $db): void {
+    if ((int)$db->query("SELECT v FROM meta WHERE k = 'schema'")->fetchColumn() < SCHEMA) migrate($db);
+}
+
 /** Creates the tables that don't exist yet. The same SQL serves MySQL (production) and SQLite (tests). */
 function migrate(PDO $db): void {
     $my = is_mysql($db);
@@ -49,7 +56,7 @@ function migrate(PDO $db): void {
             rev BIGINT NOT NULL DEFAULT 0",
         'tastings' => "beer_uid CHAR(36) NOT NULL, user_id INT NOT NULL, rating DOUBLE NOT NULL DEFAULT 0, notes TEXT NULL,
             date {$s(10)}, place {$s(200)}, lat DOUBLE NULL, lng DOUBLE NULL, count INT NOT NULL DEFAULT 1,
-            price DOUBLE NULL, currency {$s(10)}, wish INT NOT NULL DEFAULT 0, tags {$s(500)}, buy_again INT NULL, deleted INT NOT NULL DEFAULT 0,
+            price DOUBLE NULL, currency {$s(10)}, wish INT NOT NULL DEFAULT 0, tags {$s(500)}, buy_again INT NULL, occasion {$s(10)}, deleted INT NOT NULL DEFAULT 0,
             rev BIGINT NOT NULL DEFAULT 0, PRIMARY KEY (beer_uid, user_id)",
         'images' => "name CHAR(68) NOT NULL, collection_id INT NOT NULL, created BIGINT NOT NULL DEFAULT 0,
             PRIMARY KEY (collection_id, name)",
@@ -61,6 +68,7 @@ function migrate(PDO $db): void {
     add_column($db, 'users', 'can_proxy', 'INT NOT NULL DEFAULT 0');
     add_column($db, 'tastings', 'tags', $s(500));
     add_column($db, 'tastings', 'buy_again', 'INT NULL');
+    add_column($db, 'tastings', 'occasion', $s(10));
     foreach (['login_attempts' => 'k, at', 'beers' => 'collection_id, rev', 'tastings' => 'rev'] as $t => $cols) {
         $name = "ix_$t";
         if ($my) {
@@ -70,13 +78,16 @@ function migrate(PDO $db): void {
             $db->exec("CREATE INDEX IF NOT EXISTS $name ON $t ($cols)");
         }
     }
-    $db->exec(($my ? 'INSERT IGNORE' : 'INSERT OR IGNORE') . " INTO meta (k, v) VALUES ('rev', 0)");
+    $db->exec(($my ? 'INSERT IGNORE' : 'INSERT OR IGNORE') . " INTO meta (k, v) VALUES ('rev', 0), ('schema', 0)");
+    $db->exec("UPDATE meta SET v = " . SCHEMA . " WHERE k = 'schema'");
 }
 
 function add_column(PDO $db, string $table, string $col, string $def): void {
-    $has = is_mysql($db) ? (bool)$db->query("SHOW COLUMNS FROM $table LIKE '$col'")->fetch()
+    $has = fn() => is_mysql($db) ? (bool)$db->query("SHOW COLUMNS FROM $table LIKE '$col'")->fetch()
         : in_array($col, array_column($db->query("PRAGMA table_info($table)")->fetchAll(), 'name'), true);
-    if (!$has) $db->exec("ALTER TABLE $table ADD COLUMN $col $def");
+    if ($has()) return;
+    try { $db->exec("ALTER TABLE $table ADD COLUMN $col $def"); }
+    catch (PDOException $e) { if (!$has()) throw $e; } // another request added it at the same moment
 }
 
 /**

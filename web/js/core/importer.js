@@ -1,6 +1,7 @@
 // Import of a Beer Library backup into a shared collection, by the spec's rule:
 // a beer is matched on name + brewery; only the importer's own tasting is added; an existing beer's shared facts are left alone, except that one without photos gets the backup's.
 import { normKey } from './edit.js';
+import { parseOccasion } from './occasion.js';
 
 const cut = (s, n) => [...String(s ?? '').trim()].slice(0, n).join('');
 const finite = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -26,7 +27,7 @@ const tasting = (b, count) => ({
   notes: [...String(b.notes ?? '')].slice(0, 10000).join(''), date: isoOrEmpty(b.date), place: cut(b.place, 200),
   lat: inRange(b.lat, 90), lng: inRange(b.lng, 180), count: Math.min(100000, Math.max(1, Math.trunc(count) || 1)),
   price: finite(b.price), currency: cut(b.currency, 10), wish: Boolean(b.wish),
-  tags: cut(b.tags, 500), buy_again: typeof b.buy_again === 'boolean' ? b.buy_again : null,
+  tags: cut(b.tags, 500), buy_again: typeof b.buy_again === 'boolean' ? b.buy_again : null, occasion: parseOccasion(b.occasion),
 });
 
 /** entries from legacy.parse; rows from toRows. Returns the plan the preview shows and the import sends. */
@@ -86,6 +87,6 @@ export function exportRows(rows) {
       bottle_size: r.bottle_size, barcode: r.barcode, images: r.images, uid: r.uid, updated: null,
       rating: t.rating ?? 0, date: t.date ?? '', place: t.place ?? '', lat: t.lat ?? null, lng: t.lng ?? null, count: t.count || 1,
       price: t.price ?? null, currency: t.currency ?? '', notes: t.notes ?? '', wish: Boolean(t.wish),
-      tags: t.tags ?? '', buy_again: t.buy_again ?? null };
+      tags: t.tags ?? '', buy_again: t.buy_again ?? null, occasion: t.occasion ?? '' };
   });
 }

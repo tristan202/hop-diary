@@ -1,11 +1,13 @@
 package dk.hopdiary.data
 
 /** The main list's filter. Style and country ignore case and spaces; empty parts (and null [buyAgain]) match everything. */
-data class ListFilter(val style: String = "", val country: String = "", val flavor: String = "", val buyAgain: Boolean? = null) {
+data class ListFilter(val style: String = "", val country: String = "", val flavor: String = "", val buyAgain: Boolean? = null,
+    val occasion: String = "") {
     val active get() = this != ListFilter()
 
     fun matches(b: Beer) = same(b.style, style) && same(b.country, country) &&
-        (flavor.isEmpty() || flavor in Flavors.parse(b.tags)) && (buyAgain == null || b.buyAgain == buyAgain)
+        (flavor.isEmpty() || flavor in Flavors.parse(b.tags)) && (buyAgain == null || b.buyAgain == buyAgain) &&
+        (occasion.isEmpty() || b.occasion == occasion)
 
     data class Options(val styles: List<String>, val countries: List<String>, val flavors: List<String>)
 

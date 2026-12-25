@@ -64,6 +64,7 @@ data class ServerTasting(
     val wish: Boolean = false,
     @ColumnInfo(defaultValue = "") val tags: String = "",
     val buyAgain: Boolean? = null,
+    @ColumnInfo(defaultValue = "") val occasion: String = "",
     val rev: Long = 0,
     val dirty: String = "",
     val pendingDelete: Boolean = false,

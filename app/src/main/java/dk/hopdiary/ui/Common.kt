@@ -1,8 +1,10 @@
 package dk.hopdiary.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -16,10 +18,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
+import dk.hopdiary.R
 import java.io.File
 
 fun starIcon(rating: Double, star: Int) = when {
@@ -49,6 +56,17 @@ fun BeerPhoto(file: File?, size: Dp, modifier: Modifier = Modifier) {
     if (shown == null) Box(m.background(MaterialTheme.colorScheme.secondaryContainer), contentAlignment = Alignment.Center) {
         Icon(Icons.Filled.LocalDrink, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
     } else AsyncImage(model = shown, contentDescription = null, modifier = m, contentScale = ContentScale.Crop)
+}
+
+/** The whole photo in full screen, over everything; a tap or Back closes it. */
+@Composable
+fun PhotoViewer(file: File, onClose: () -> Unit) {
+    Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        AsyncImage(
+            model = file, contentDescription = stringResource(R.string.close), contentScale = ContentScale.Fit,
+            modifier = Modifier.fillMaxSize().background(Color.Black).clickable(onClick = onClose),
+        )
+    }
 }
 
 fun fmt(d: Double?) = when {

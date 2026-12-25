@@ -23,6 +23,18 @@ export function photo(api, collection, name, attrs = {}) {
   return img;
 }
 
+/** [img] (from photo(), or any <img>) as a button that shows the whole photo in full screen; a click or Esc closes it. */
+export function zoomable(img, label) {
+  const open = () => {
+    if (!img.src) return; // not fetched (yet)
+    const dlg = h('dialog', { class: 'viewer', 'aria-label': label, onclick: () => dlg.close(), onclose: () => dlg.remove() },
+      h('img', { src: img.src, alt: label }), h('button', { type: 'button', class: 'tonal', 'aria-label': t('close') }, '✕'));
+    document.body.append(dlg);
+    dlg.showModal();
+  };
+  return h('button', { type: 'button', class: 'zoom', 'aria-label': label, onclick: open }, img);
+}
+
 export function confirmDialog(title, text, okLabel, danger = false) {
   return new Promise((resolve) => {
     const dlg = h('dialog', {});

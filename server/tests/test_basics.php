@@ -3,7 +3,7 @@ function test_migrate_creates_tables(): void {
     $db = fresh_db();
     eq(0, (int)$db->query("SELECT v FROM meta WHERE k = 'rev'")->fetchColumn());
     migrate($db); // running again is harmless
-    eq(1, (int)$db->query("SELECT COUNT(*) FROM meta")->fetchColumn());
+    eq(1, (int)$db->query("SELECT COUNT(*) FROM meta WHERE k = 'rev'")->fetchColumn());
 }
 
 function test_next_rev_increments(): void {
@@ -40,4 +40,20 @@ function test_migrate_adds_tastings_columns(): void {
     $r = $db->query("SELECT tags, buy_again FROM tastings")->fetch();
     eq('', $r['tags']);
     eq(null, $r['buy_again']);
+}
+
+/** An upload replaces the files but nobody opens install.php again: the first request must add the new columns. */
+function test_ensure_schema_upgrades_an_older_database_once(): void {
+    $db = fresh_db();
+    $db->exec("DELETE FROM meta WHERE k = 'schema'");
+    $db->exec('ALTER TABLE tastings DROP COLUMN occasion');
+    $db->exec("INSERT INTO tastings (beer_uid, user_id, rating) VALUES ('x', 1, 4)");
+    ensure_schema($db);
+    $r = $db->query('SELECT rating, occasion FROM tastings')->fetch();
+    eq('', $r['occasion']);
+    eq(4.0, (float)$r['rating']);
+    eq(SCHEMA, (int)$db->query("SELECT v FROM meta WHERE k = 'schema'")->fetchColumn());
+    $db->exec('DROP TABLE ai_usage');
+    ensure_schema($db); // up to date: nothing runs, so the table stays away
+    eq(0, (int)$db->query("SELECT COUNT(*) FROM sqlite_master WHERE name = 'ai_usage'")->fetchColumn());
 }

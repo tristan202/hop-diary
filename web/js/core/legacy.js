@@ -3,6 +3,8 @@
 // - -1 means "not set"; date is dd-MM-yyyy, dateunix is seconds
 // - older backups used the raw DB column names (imagename, label, bak_text1, bak_text2, bak_real1)
 // The format is flat, so a small regex reader does the job in both the browser and Node (tests).
+import { parseOccasion } from './occasion.js';
+
 export const FILE_NAME = '_BeersDatabase.xml';
 
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
@@ -53,6 +55,7 @@ export function parse(xml) {
         notes: decode(get('notes')?.replaceAll('!@#', '\n')), barcode: (get('barcode') ?? '').trim(), lat: coord('lat'), lng: coord('lng'),
         uid: (get('uid') ?? '').trim() || null, updated: Number.parseInt(get('updated') ?? '', 10) || null, wish: (get('wish') ?? '').trim() === '1',
         tags: (get('flavors') ?? '').trim(), buy_again: { 1: true, 0: false }[(get('buyagain') ?? '').trim()] ?? null,
+        occasion: parseOccasion((get('occasion') ?? '').trim()),
       },
       imageNames: [get('image1', 'imagename'), get('image2', 'label'), get('image3'), get('image4')]
         .filter((n) => n && n.trim()).map((n) => n.trim().split('/').pop()),
@@ -63,7 +66,7 @@ export function parse(xml) {
 
 /** Our export uses the same format, so the old app can read it too. beers carry `images` (file names in the zip). */
 export function write(beers) {
-  let s = "<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><beers flavors='1'>";
+  let s = "<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><beers flavors='1' occasion='1'>";
   for (const b of beers) {
     s += '<beer>';
     const tag = (t, v) => { if (v !== null && v !== undefined && v !== '') s += `<${t}>${xmlEscape(String(v))}</${t}>`; };
@@ -78,7 +81,7 @@ export function write(beers) {
     // ours; the old app reads only the tags it knows
     tag('barcode', b.barcode); tag('lat', b.lat); tag('lng', b.lng); tag('uid', b.uid); tag('updated', b.updated);
     if (b.wish) tag('wish', '1');
-    tag('flavors', b.tags); if (b.buy_again === true || b.buy_again === false) tag('buyagain', b.buy_again ? '1' : '0');
+    tag('flavors', b.tags); if (b.buy_again === true || b.buy_again === false) tag('buyagain', b.buy_again ? '1' : '0'); tag('occasion', b.occasion);
     s += '</beer>';
   }
   return `${s}</beers>`;

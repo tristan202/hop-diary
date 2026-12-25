@@ -5,7 +5,7 @@ import { parseTags } from './flavors.js';
 export const BEER_TEXT = ['name', 'brewery', 'style', 'country', 'ebc', 'bottle_size', 'barcode'];
 export const BEER_NUM = ['abv', 'ibu', 'blg'];
 const TASTING_TYPE = { rating: 'num', notes: 'raw', date: 'text', place: 'text', lat: 'num', lng: 'num', count: 'int', price: 'num', currency: 'text', wish: 'bool',
-  tags: 'text', buy_again: 'bool?' };
+  tags: 'text', buy_again: 'bool?', occasion: 'text' };
 
 /** '4,6' → 4.6, '' → null, anything else → NaN (the form shows it as an error). */
 export function parseNum(v) {
@@ -56,7 +56,7 @@ export function buildPush(collection, uid, beerSet, imagesAdd, imagesRemove, tas
 
 /** A tasting with more in it than a vote: removing the vote must keep the rest. */
 const hasMore = (x) => Boolean(x.notes?.trim() || x.place?.trim() || x.price != null || x.lat != null || x.currency?.trim() || x.wish || (x.count ?? 1) > 1
-  || Boolean(x.tags?.trim()) || (x.buy_again ?? null) !== null);
+  || Boolean(x.tags?.trim()) || (x.buy_again ?? null) !== null || Boolean(x.occasion));
 
 /**
  * Another member's vote: a new one gets the rating and [date]; on an existing tasting only the rating changes. 0 removes the
@@ -80,11 +80,12 @@ export function findDuplicate(rows, name, brewery, exceptUid) {
 const firstDate = (r) => r.mine?.date || r.tastings.map((t) => t.date).filter(Boolean).sort()[0] || '';
 const score = (r) => (r.mine?.rating > 0 ? r.mine.rating : r.avg ?? 0);
 
-/** The list filter: style/country (case and spaces ignored), and my own tasting's flavor and buy-again; empty parts match all. */
-export function filterMatches(r, { style = '', country = '', flavor = '', buy_again = null } = {}) {
+/** The list filter: style/country (case and spaces ignored), and my own tasting's flavor, buy-again and occasion; empty parts match all. */
+export function filterMatches(r, { style = '', country = '', flavor = '', buy_again = null, occasion = '' } = {}) {
   const same = (a, b) => String(a ?? '').trim().toLowerCase() === b.trim().toLowerCase();
   return (!style || same(r.style, style)) && (!country || same(r.country, country)) &&
-    (!flavor || parseTags(r.mine?.tags).includes(flavor)) && (buy_again === null || r.mine?.buy_again === buy_again);
+    (!flavor || parseTags(r.mine?.tags).includes(flavor)) && (buy_again === null || r.mine?.buy_again === buy_again) &&
+    (!occasion || r.mine?.occasion === occasion);
 }
 
 export function filterRows(rows, { query = '', sort = 'NEWEST', wishlist = false, filter = {} } = {}) {

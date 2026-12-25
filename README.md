@@ -174,6 +174,11 @@ Web-appen kræver forbindelse til serveren. Alt, du gemmer, ligger straks i den 
 - Import og eksport i menuen virker på den valgte samling. I en fælles samling eksporterer du dine egne øl og ønsker.
 - **Log ud** sender først, hvad der mangler. Er der ændringer, der ikke kan sendes, spørger appen, før de slettes. Samlingen **På telefonen** røres aldrig.
 
+- Tryk på et billede på øl-siden for at se det i fuld skærm. Et tryk mere lukker det.
+- **Smagt: Privat / Loge** på øl-siden viser, om du selv har smagt øllen privat eller i logen. Det kan stå tomt, og alle stemmer tæller med i logens karakter uanset valget. Listen kan filtreres på det. I web-appen under **Indstillinger → Privat eller loge efter sted** markerer du alle dine øl fra et sted på én gang.
+
+**Opgradering fra 2.4:** upload den nye pakke, før telefonerne opdateres; serveren tilføjer selv det nye felt, første gang den bruges. En nyere telefon kan ikke sende "Privat / Loge" til en ældre server, men ændringen venter og sendes, når serveren er opgraderet.
+
 **Opgradering fra 2.1 til 2.2:** upload den nye pakke som nedenfor; serveren tilføjer selv de nye felter første gang, den bruges (eller importér `build/hopdiary-upgrade-2.2.sql` i phpMyAdmin). Opgradér serveren før telefonerne: en telefon med 2.2 kan ikke synkronisere mod en server med 2.1, men dens ændringer venter og sendes, når serveren er opgraderet.
 
 **Opgradering fra 2.0 til 2.1:** importér `build/hopdiary-upgrade-2.1.sql` i phpMyAdmin i den database, Hop Diary bruger, én gang. Den tilføjer retten **Må indtaste for andre**. Upload derefter den nye pakke som nedenfor.

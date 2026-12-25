@@ -297,6 +297,8 @@ private fun FilterRow(f: ListFilter, o: ListFilter.Options, wishlist: Boolean, o
             FilterMenu(stringResource(R.string.buy_again), f.buyAgain?.toString().orEmpty(), listOf("true", "false"), { if (it == "true") yes else no }) {
                 onFilter(f.copy(buyAgain = it.toBooleanStrictOrNull()))
             }
+            val occasions = dk.hopdiary.data.Beer.OCCASIONS.associateWith { stringResource(occasionLabel(it)!!) }
+            FilterMenu(stringResource(R.string.occasion), f.occasion, dk.hopdiary.data.Beer.OCCASIONS, { occasions[it] ?: it }) { onFilter(f.copy(occasion = it)) }
         }
         if (f.active) TextButton({ onFilter(ListFilter()) }) { Text(stringResource(R.string.clear_filters)) }
     }
