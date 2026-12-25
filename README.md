@@ -174,8 +174,11 @@ Web-appen kræver forbindelse til serveren. Alt, du gemmer, ligger straks i den 
 - Import og eksport i menuen virker på den valgte samling. I en fælles samling eksporterer du dine egne øl og ønsker.
 - **Log ud** sender først, hvad der mangler. Er der ændringer, der ikke kan sendes, spørger appen, før de slettes. Samlingen **På telefonen** røres aldrig.
 
+- Når du skriver bryggeri, stil, land, størrelse, sted eller valuta, foreslås det, der allerede findes i samlingen.
 - Tryk på et billede på øl-siden for at se det i fuld skærm. Et tryk mere lukker det.
-- **Smagt: Privat / Loge** på øl-siden viser, om du selv har smagt øllen privat eller i logen. Det kan stå tomt, og alle stemmer tæller med i logens karakter uanset valget. Listen kan filtreres på det. I web-appen under **Indstillinger → Privat eller loge efter sted** markerer du alle dine øl fra et sted på én gang.
+- **Smagt: Privat / Loge** på øl-siden viser, om du selv har smagt øllen privat, i logen eller begge dele. Det kan stå tomt, og alle stemmer tæller med i logens karakter uanset valget. Listen kan filtreres på det. I web-appen under **Indstillinger → Privat eller loge efter sted** markerer du alle dine øl fra et sted på én gang.
+
+**Opgradering fra 2.5:** upload den nye pakke, før telefonerne opdateres; ældre servere afviser en øl, der er markeret som begge dele. Telefoner med 2.5 viser ikke markeringen på sådan en øl.
 
 **Opgradering fra 2.4:** upload den nye pakke, før telefonerne opdateres; serveren tilføjer selv det nye felt, første gang den bruges. En nyere telefon kan ikke sende "Privat / Loge" til en ældre server, men ændringen venter og sendes, når serveren er opgraderet.
 

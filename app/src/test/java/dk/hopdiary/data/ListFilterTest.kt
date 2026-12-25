@@ -36,5 +36,15 @@ class ListFilterTest {
         val list = listOf(ipa.copy(occasion = "lodge"), stout.copy(occasion = "private"), plain)
         assertEquals(listOf("A"), list.filter(ListFilter(occasion = "lodge")::matches).map { it.name })
         assertTrue(ListFilter(occasion = "lodge").active)
+        val both = plain.copy(occasion = "both")
+        assertTrue(ListFilter(occasion = "lodge").matches(both) && ListFilter(occasion = "private").matches(both))
+    }
+
+    @Test fun occasionsAreSwitchedSeparately() {
+        assertEquals("lodge", Occasion.toggle("", "lodge"))
+        assertEquals("both", Occasion.toggle("private", "lodge"))
+        assertEquals("private", Occasion.toggle("both", "lodge"))
+        assertEquals("lodge", Occasion.toggle("both", "private"))
+        assertEquals("", Occasion.toggle("lodge", "lodge"))
     }
 }

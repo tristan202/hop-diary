@@ -1,6 +1,7 @@
 // Pure logic behind the list and the beer screen: what changed, what to send, duplicates, filtering.
 import { language } from './i18n.js';
 import { parseTags } from './flavors.js';
+import { hasOccasion } from './occasion.js';
 
 export const BEER_TEXT = ['name', 'brewery', 'style', 'country', 'ebc', 'bottle_size', 'barcode'];
 export const BEER_NUM = ['abv', 'ibu', 'blg'];
@@ -77,6 +78,14 @@ export function findDuplicate(rows, name, brewery, exceptUid) {
   return rows.find((r) => r.uid !== exceptUid && normKey(r.name, r.brewery) === k) ?? null;
 }
 
+/** Each value once whatever the case and spaces, sorted; empty ones left out. */
+export const distinct = (vals) => [...new Map(vals.map((v) => String(v ?? '').trim()).filter(Boolean).map((v) => [v.toLowerCase(), v])).values()]
+  .sort((a, b) => a.localeCompare(b, language(), { sensitivity: 'base' }));
+
+/** What the collection already holds, offered while typing: field => values; place and currency from my own tastings. */
+export const suggestions = (rows) =>
+  Object.fromEntries(['brewery', 'style', 'country', 'bottle_size', 'place', 'currency'].map((k) => [k, distinct(rows.map((r) => r[k] ?? r.mine?.[k]))]));
+
 const firstDate = (r) => r.mine?.date || r.tastings.map((t) => t.date).filter(Boolean).sort()[0] || '';
 const score = (r) => (r.mine?.rating > 0 ? r.mine.rating : r.avg ?? 0);
 
@@ -85,7 +94,7 @@ export function filterMatches(r, { style = '', country = '', flavor = '', buy_ag
   const same = (a, b) => String(a ?? '').trim().toLowerCase() === b.trim().toLowerCase();
   return (!style || same(r.style, style)) && (!country || same(r.country, country)) &&
     (!flavor || parseTags(r.mine?.tags).includes(flavor)) && (buy_again === null || r.mine?.buy_again === buy_again) &&
-    (!occasion || r.mine?.occasion === occasion);
+    (!occasion || hasOccasion(r.mine?.occasion, occasion));
 }
 
 export function filterRows(rows, { query = '', sort = 'NEWEST', wishlist = false, filter = {} } = {}) {

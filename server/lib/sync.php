@@ -31,7 +31,7 @@ function clean_value(string $type, int $max, $v) {
             return $v;
         case 'i': if (!is_int($v) || $v < 1 || $v > 100000) fail(400, 'bad_value'); return $v;
         case 'b': if (!is_bool($v) && $v !== 0 && $v !== 1) fail(400, 'bad_value'); return $v ? 1 : 0;
-        case 'o': if (!in_array($v, ['', 'private', 'lodge'], true)) fail(400, 'bad_value'); return $v; // tasted privately or with the lodge
+        case 'o': if (!in_array($v, ['', 'private', 'lodge', 'both'], true)) fail(400, 'bad_value'); return $v; // tasted privately, with the lodge, or both
         case 'nb': if ($v === null) return null; if (!is_bool($v) && $v !== 0 && $v !== 1) fail(400, 'bad_value'); return $v ? 1 : 0;
     }
     fail(400, 'bad_value');

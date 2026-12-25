@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dk.hopdiary.R
 import dk.hopdiary.data.Beer
+import dk.hopdiary.data.Occasion
 import dk.hopdiary.data.Flavors
 
 /** The word for a flavor key; null for a key this version does not know. */
@@ -55,13 +56,13 @@ fun BuyAgainChips(value: Boolean?, onChange: (Boolean?) -> Unit) {
     "private" -> R.string.occasion_private; "lodge" -> R.string.occasion_lodge; else -> null
 }
 
-/** Private / Lodge; tapping the chosen one again clears it (not marked). */
+/** Private / Lodge, each switched on and off by itself; none on: not marked. */
 @Composable
 fun OccasionChips(value: String, onChange: (String) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.occasion), style = MaterialTheme.typography.titleSmall)
         Beer.OCCASIONS.forEach { v ->
-            FilterChip(selected = value == v, onClick = { onChange(if (value == v) "" else v) }, label = { Text(stringResource(occasionLabel(v)!!)) })
+            FilterChip(selected = Occasion.has(value, v), onClick = { onChange(Occasion.toggle(value, v)) }, label = { Text(stringResource(occasionLabel(v)!!)) })
         }
     }
 }
@@ -71,5 +72,6 @@ fun OccasionChips(value: String, onChange: (String) -> Unit) {
 fun flavorLine(tags: String, buyAgain: Boolean?, occasion: String): String {
     val words = Flavors.parse(tags).mapNotNull { flavorLabel(it) }.map { stringResource(it) }.joinToString(", ")
     val buy = buyAgain?.let { "${stringResource(R.string.buy_again)}: ${stringResource(if (it) R.string.answer_yes else R.string.answer_no)}" }.orEmpty()
-    return listOf(occasionLabel(occasion)?.let { stringResource(it) }.orEmpty(), words, buy).filter { it.isNotEmpty() }.joinToString(" · ")
+    val where = Beer.OCCASIONS.filter { Occasion.has(occasion, it) }.map { stringResource(occasionLabel(it)!!) }.joinToString(" + ")
+    return listOf(where, words, buy).filter { it.isNotEmpty() }.joinToString(" · ")
 }

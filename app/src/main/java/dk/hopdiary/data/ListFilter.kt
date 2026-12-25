@@ -7,7 +7,7 @@ data class ListFilter(val style: String = "", val country: String = "", val flav
 
     fun matches(b: Beer) = same(b.style, style) && same(b.country, country) &&
         (flavor.isEmpty() || flavor in Flavors.parse(b.tags)) && (buyAgain == null || b.buyAgain == buyAgain) &&
-        (occasion.isEmpty() || b.occasion == occasion)
+        (occasion.isEmpty() || Occasion.has(b.occasion, occasion))
 
     data class Options(val styles: List<String>, val countries: List<String>, val flavors: List<String>)
 
@@ -16,10 +16,8 @@ data class ListFilter(val style: String = "", val country: String = "", val flav
 
         /** What the list holds, for the filter menus: each style once (first spelling), countries, used flavors in [Flavors.KEYS] order. */
         fun options(list: List<Beer>): Options {
-            fun distinct(f: (Beer) -> String) = list.map { f(it).trim() }.filter { it.isNotEmpty() }
-                .distinctBy { it.lowercase() }.sortedBy { it.lowercase() }
             val used = list.flatMap { Flavors.parse(it.tags) }.toSet()
-            return Options(distinct { it.style }, distinct { it.country }, Flavors.KEYS.filter { it in used })
+            return Options(Suggest.distinct(list.map { it.style }), Suggest.distinct(list.map { it.country }), Flavors.KEYS.filter { it in used })
         }
     }
 }

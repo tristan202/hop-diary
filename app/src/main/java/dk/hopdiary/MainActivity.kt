@@ -136,6 +136,7 @@ private fun App(vm: BeerViewModel) {
             imageFile = vm.library::imageFile,
             addPhoto = { uri -> vm.library.addPhoto(uri, sha = source is Source.Server) },
             byBarcode = vm::byBarcode,
+            known = remember { vm.all.value.orEmpty() },
             onOpenOther = { other, draft -> vm.library.deleteImages(draft.images - editing.images.toSet()); prefill = null; editingId = other.id },
             onSave = { vm.save(it, opened.takeIf { it.id != NEW }); close() },
             onCancel = { draft -> vm.library.deleteImages(draft.images - editing.images.toSet()); close() },

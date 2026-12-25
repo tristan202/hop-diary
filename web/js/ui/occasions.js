@@ -1,7 +1,7 @@
 import { h } from './dom.js';
 import { t } from '../core/i18n.js';
 import { toRows } from '../core/rows.js';
-import { OCCASIONS, placeGroups, occasionPayloads } from '../core/occasion.js';
+import { OCCASIONS, hasOccasion, placeGroups, occasionPayloads } from '../core/occasion.js';
 import { confirmDialog } from './common.js';
 import { errorText } from './shell.js';
 
@@ -19,7 +19,7 @@ export function occasionsScreen(ctx) {
   const name = (g) => g.place || t('no_place');
 
   async function mark(g, value) {
-    const others = g[OCCASIONS.find((o) => o !== value)];
+    const others = g.tastings.filter((x) => x.occasion && !hasOccasion(x.occasion, value)).length;
     if (others && !(await confirmDialog(`${name(g)}: ${t(`occasion_${value}`)}`, t('occasion_change', others), t('save')))) return;
     msg.textContent = '';
     for (const b of list.querySelectorAll('button')) b.disabled = true;

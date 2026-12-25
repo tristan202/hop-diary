@@ -60,7 +60,7 @@ object LegacyBackup {
                         wish = get("wish")?.trim() == "1",
                         tags = get("flavors")?.trim().orEmpty(),
                         buyAgain = when (get("buyagain")?.trim()) { "1" -> true; "0" -> false; else -> null },
-                        occasion = get("occasion")?.trim()?.takeIf { it in Beer.OCCASIONS }.orEmpty(),
+                        occasion = Occasion.parse(get("occasion")),
                     )
                 },
                 listOfNotNull(get("image1", "imagename"), get("image2", "label"), get("image3"), get("image4"))

@@ -3,15 +3,13 @@ import { t, language } from '../core/i18n.js';
 import { FLAVORS, parseTags } from '../core/flavors.js';
 import { OCCASIONS } from '../core/occasion.js';
 import { toRows } from '../core/rows.js';
-import { filterRows } from '../core/edit.js';
+import { filterRows, distinct } from '../core/edit.js';
 import { ratingLine, photo } from './common.js';
 
 const SORTS = ['NEWEST', 'BEST', 'NAME', 'BREWERY', 'STRONGEST', 'MOST'];
 const view = { query: '', sort: localStorage.getItem('hopdiary.sort') || 'NEWEST', filter: {} };
 
 const countryName = (c) => { try { return (c.length === 2 && new Intl.DisplayNames([language()], { type: 'region' }).of(c.toUpperCase())) || c; } catch { return c; } };
-const distinct = (vals) => [...new Map(vals.map((v) => String(v ?? '').trim()).filter(Boolean).map((v) => [v.toLowerCase(), v])).values()]
-  .sort((a, b) => a.localeCompare(b, language(), { sensitivity: 'base' }));
 
 /** A select for one filter part: "" = all. */
 function filterSelect(label, key, values, name, onchange) {

@@ -333,7 +333,7 @@ function test_occasion_round_trip_and_validation(): void {
     $aid = uid_of($db, $a);
     push($db, $a, $l, [['uid' => U1, 'set' => ['name' => 'Pils']]], [['beer_uid' => U1, 'set' => ['rating' => 4]]]);
     eq('', tasting_of($db, $a, $l, $aid)['occasion']);
-    foreach (['private', 'lodge', ''] as $v) {
+    foreach (['private', 'lodge', 'both', ''] as $v) {
         push($db, $a, $l, [], [['beer_uid' => U1, 'set' => ['occasion' => $v]]]);
         eq($v, tasting_of($db, $a, $l, $aid)['occasion']);
     }

@@ -1,10 +1,10 @@
 import { h } from './dom.js';
 import { t } from '../core/i18n.js';
 import { toRows, roundHalf } from '../core/rows.js';
-import { diffBeer, diffTasting, buildPush, buildVote, findDuplicate, fillFromLabel, parseNum, BEER_TEXT, BEER_NUM } from '../core/edit.js';
+import { diffBeer, diffTasting, buildPush, buildVote, findDuplicate, suggestions, fillFromLabel, parseNum, BEER_TEXT, BEER_NUM } from '../core/edit.js';
 import { prepareImage } from '../core/images.js';
 import { lookupOff } from '../core/off.js';
-import { OCCASIONS } from '../core/occasion.js';
+import { OCCASIONS, hasOccasion, toggleOccasion } from '../core/occasion.js';
 import { FLAVORS, parseTags, toggleTag } from '../core/flavors.js';
 import { photo, zoomable, stars, fmtNum, fmtDate, memberName, confirmDialog } from './common.js';
 import { errorText } from './shell.js';
@@ -23,10 +23,10 @@ function flavorChips(get, set) {
 }
 
 /** One of [options] ([value, text key]); pressing the chosen one again clears it to [none] (not answered). */
-function choiceInput(label, options, none, get, set) {
+function choiceInput(label, options, isOn, toggle) {
   const box = h('div', { class: 'row wrap', role: 'group', 'aria-label': label });
   const draw = () => box.replaceChildren(h('span', {}, label), ...options.map(([v, key]) =>
-    h('button', { type: 'button', class: 'chip', 'aria-pressed': String(get() === v), onclick: () => { set(get() === v ? none : v); draw(); } }, t(key))));
+    h('button', { type: 'button', class: 'chip', 'aria-pressed': String(isOn(v)), onclick: () => { toggle(v); draw(); } }, t(key))));
   draw();
   return box;
 }
@@ -35,7 +35,7 @@ function choiceInput(label, options, none, get, set) {
 function flavorLine(x) {
   const words = parseTags(x.tags).filter((k) => FLAVORS.includes(k)).map((k) => t(`flavor_${k}`)).join(', ');
   const buy = x.buy_again === true || x.buy_again === false ? `${t('buy_again')}: ${t(x.buy_again ? 'answer_yes' : 'answer_no')}` : '';
-  return [OCCASIONS.includes(x.occasion) ? t(`occasion_${x.occasion}`) : '', words, buy].filter(Boolean).join(' · ');
+  return [OCCASIONS.filter((o) => hasOccasion(x.occasion, o)).map((o) => t(`occasion_${o}`)).join(' + '), words, buy].filter(Boolean).join(' · ');
 }
 
 function field(key, input) { return h('label', { class: 'field' }, h('span', {}, t(LABEL[key] ?? key)), input); }
@@ -162,16 +162,23 @@ export function beerScreen(ctx, mode, uidArg) {
     notes: h('textarea', {}, mine?.notes ?? ''),
     wish: h('input', { type: 'checkbox', checked: mine ? mine.wish : wishNew }),
   };
+  // earlier entries, offered by the browser while typing
+  const known = h('div', { hidden: true }, Object.entries(suggestions(rows)).map(([k, values]) => {
+    const el = inputs[k] ?? tin[k];
+    el.setAttribute('list', `known-${k}`);
+    el.autocomplete = 'off'; // not the browser's own history as well
+    return h('datalist', { id: `known-${k}` }, values.map((v) => h('option', { value: v })));
+  }));
   const tastingForm = () => ({ rating, date: tin.date.value, place: tin.place.value, count: tin.count.value, price: tin.price.value,
     currency: tin.currency.value, notes: tin.notes.value, wish: tin.wish.checked, tags, buy_again: buyAgain, occasion });
 
   const msg = h('p', { class: 'error', role: 'alert' });
   // a wish is not tasted yet: occasion, flavors and "would buy again" are hidden (as on the phone); the values are kept
   const flavorBox = h('div', { class: 'stack' },
-    choiceInput(t('occasion'), OCCASIONS.map((o) => [o, `occasion_${o}`]), '', () => occasion, (v) => { occasion = v; }),
+    choiceInput(t('occasion'), OCCASIONS.map((o) => [o, `occasion_${o}`]), (o) => hasOccasion(occasion, o), (o) => { occasion = toggleOccasion(occasion, o); }),
     h('h3', { class: 'small' }, t('flavors')),
     flavorChips(() => tags, (v) => { tags = v; }),
-    choiceInput(t('buy_again'), [[true, 'answer_yes'], [false, 'answer_no']], null, () => buyAgain, (v) => { buyAgain = v; }));
+    choiceInput(t('buy_again'), [[true, 'answer_yes'], [false, 'answer_no']], (v) => buyAgain === v, (v) => { buyAgain = buyAgain === v ? null : v; }));
   const showFlavors = () => { flavorBox.hidden = tin.wish.checked; };
   tin.wish.addEventListener('change', showFlavors);
   showFlavors();
@@ -295,6 +302,7 @@ export function beerScreen(ctx, mode, uidArg) {
 
   return h('form', { class: 'stack', onsubmit: (e) => { e.preventDefault(); save(); } },
     h('section', { class: 'card stack' },
+      known,
       h('div', { class: 'grid2' }, field('name', inputs.name), field('brewery', inputs.brewery)),
       dupNote,
       h('div', { class: 'grid2' }, ...['style', 'country', 'abv', 'ibu', 'blg', 'ebc', 'bottle_size', 'barcode'].map((k) => field(k, inputs[k]))),

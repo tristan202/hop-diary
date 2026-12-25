@@ -52,12 +52,25 @@ data class Beer(
     @ColumnInfo(defaultValue = "0") val wish: Boolean = false, // on the wishlist: not tasted yet, left out of stats, map, calendar and achievements
     @ColumnInfo(defaultValue = "") val tags: String = "", // flavor keys, comma-separated (Flavors)
     val buyAgain: Boolean? = null, // would buy again; null: not answered
-    @ColumnInfo(defaultValue = "") val occasion: String = "", // tasted "private" or with the "lodge"; "": not marked
+    @ColumnInfo(defaultValue = "") val occasion: String = "", // tasted "private", with the "lodge", or "both"; "": not marked
 ) {
     val dupKey get() = listOf(name, brewery, date).joinToString("|").lowercase()
 
     companion object {
         val OCCASIONS = listOf("private", "lodge")
+    }
+}
+
+/** Tasted privately, with the lodge, or both ways; the same rules as the web app's core/occasion.js. */
+object Occasion {
+    fun parse(v: String?) = v?.trim()?.takeIf { it in Beer.OCCASIONS || it == "both" }.orEmpty()
+
+    fun has(v: String, o: String) = v == o || v == "both"
+
+    /** [v] with [o] switched on or off. */
+    fun toggle(v: String, o: String): String {
+        val on = Beer.OCCASIONS.filter { has(v, it) != (it == o) }
+        return if (on.size == 2) "both" else on.firstOrNull().orEmpty()
     }
 }
 

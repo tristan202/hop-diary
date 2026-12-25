@@ -60,8 +60,8 @@ class LegacyBackupTest {
 
     @Test fun occasionRoundTripAndMarker() {
         val base = Beer(name = "A")
-        val xml = LegacyBackup.write(listOf(base.copy(occasion = "lodge"), base.copy(occasion = "private"), base))
-        assertEquals(listOf("lodge", "private", ""), LegacyBackup.parse(xml).map { it.beer.occasion })
+        val xml = LegacyBackup.write(listOf(base.copy(occasion = "lodge"), base.copy(occasion = "private"), base.copy(occasion = "both"), base))
+        assertEquals(listOf("lodge", "private", "both", ""), LegacyBackup.parse(xml).map { it.beer.occasion })
         assertTrue(LegacyBackup.knowsOccasion(xml) && LegacyBackup.knowsFlavors(xml))
         assertFalse(LegacyBackup.knowsOccasion("<beers flavors=\"1\"><beer><name>x</name></beer></beers>"))
         assertEquals("", LegacyBackup.parse("<beers><beer><name>x</name><occasion>bar</occasion></beer></beers>").single().beer.occasion)
