@@ -184,6 +184,7 @@
     <string name="import_cut">Shortened to fit: %1$s</string>
     <string name="import_done">Import finished</string>
     <string name="import_export">Import and export</string>
+    <string name="import_photos">Photos to add: %1$s</string>
     <string name="import_preview">New beers: %1$s · Already in the collection: %2$s · Your tastings: %3$s</string>
     <string name="import_progress">Importing… %1$s of %2$s</string>
     <string name="import_start">Import</string>

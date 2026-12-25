@@ -8,3 +8,9 @@ SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
     Deny from all
   </IfModule>
 </FilesMatch>
+# Browsers must ask for a newer version each time (a 304 if unchanged), or an upload is not seen until their cache expires.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|js|css|json|webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

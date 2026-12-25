@@ -1,5 +1,5 @@
 // Import of a Beer Library backup into a shared collection, by the spec's rule:
-// a beer is matched on name + brewery; only the importer's own tasting is added; an existing beer's shared facts are left alone.
+// a beer is matched on name + brewery; only the importer's own tasting is added; an existing beer's shared facts are left alone, except that one without photos gets the backup's.
 import { normKey } from './edit.js';
 
 const cut = (s, n) => [...String(s ?? '').trim()].slice(0, n).join('');
@@ -50,7 +50,7 @@ export function planImport(entries, rows, meId) {
     let item;
     if (row) {
       const mine = row.mine ?? row.tastings?.find((t) => t.user_id === meId);
-      item = { uid: row.uid, isNew: false, beerSet: {}, tastingSet: mine ? {} : tasting(first, count), imageNames: [] }; // photos are shared facts too
+      item = { uid: row.uid, isNew: false, beerSet: {}, tastingSet: mine ? {} : tasting(first, count), imageNames: row.images?.length ? [] : imageNames };
       stats.matched++;
     } else {
       item = { uid: crypto.randomUUID(), isNew: true, beerSet: shared(first), tastingSet: tasting(first, count), imageNames };

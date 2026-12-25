@@ -183,6 +183,7 @@
     <string name="import_cut">Förkortat för att få plats: %1$s</string>
     <string name="import_done">Importen är klar</string>
     <string name="import_export">Import och export</string>
+    <string name="import_photos">Bilder att lägga till: %1$s</string>
     <string name="import_preview">Nya öl: %1$s · Finns redan: %2$s · Dina provningar: %3$s</string>
     <string name="import_progress">Importerar… %1$s av %2$s</string>
     <string name="import_start">Importera</string>

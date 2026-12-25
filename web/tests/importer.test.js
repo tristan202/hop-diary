@@ -72,14 +72,17 @@ test('export gives my tastings and wishes with the shared facts', () => {
   assert.equal(out[1].wish, true);
 });
 
-test("an existing beer's photos are left alone; only new beers get the backup's photos", () => {
-  const rows = [row('x', 'A', 'B')];
-  const p = planImport([entry('A', 'B', { rating: 3, images: ['old.jpg'] }), entry('C', 'D', { images: ['new.jpg'] })], rows, 1);
+test("an existing beer with photos keeps them; one without gets the backup's", () => {
+  const rows = [{ ...row('x', 'A', 'B', { user_id: 1, rating: 4 }), images: ['mine.jpg'] }, row('y', 'E', 'F', { user_id: 1, rating: 4 })];
+  const p = planImport([entry('A', 'B', { images: ['old.jpg'] }), entry('E', 'F', { rating: 1, style: 'IPA', images: ['late.jpg'] }), entry('C', 'D', { images: ['new.jpg'] })], rows, 1);
   assert.deepEqual(p.items.find((i) => i.uid === 'x').imageNames, []);
-  const map = new Map([['old.jpg', 'a'.repeat(64) + '.jpg'], ['new.jpg', 'b'.repeat(64) + '.jpg']]);
+  const names = { old: 'a', late: 'b', new: 'c' };
+  const map = new Map(Object.entries(names).map(([k, v]) => [`${k}.jpg`, v.repeat(64) + '.jpg']));
   const [payload] = buildPayloads(p.items, map, 1);
-  assert.equal(payload.beers.length, 1);
-  assert.deepEqual(payload.beers[0].images_add, ['b'.repeat(64) + '.jpg']);
+  assert.equal(payload.beers.length, 2);
+  // only the photo is sent: the beer's facts and my tasting stay as they are
+  assert.deepEqual(payload.beers.find((b) => b.uid === 'y'), { uid: 'y', set: {}, images_add: ['b'.repeat(64) + '.jpg'] });
+  assert.equal(payload.tastings.length, 1);
 });
 
 test('tags and buy again travel through import and export', () => {

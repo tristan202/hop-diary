@@ -7,10 +7,11 @@ import java.util.UUID
 
 /**
  * A Beer Library backup (or the phone's own collection) into a shared collection, by the same rule as the web app:
- * match on name + brewery, add only the importer's own tasting, leave an existing beer's shared facts and photos alone.
+ * match on name + brewery, add only the importer's own tasting, leave an existing beer's shared facts alone,
+ * except that one without photos gets the backup's.
  */
 object ServerImport {
-    /** [images]: backup file names to upload and add; only new beers get them. */
+    /** [images]: backup file names to upload and add; for new beers and those without photos. */
     data class Item(val uid: String, val isNew: Boolean, val beer: ServerBeer?, val tasting: ServerTasting?, val images: List<String>)
     data class Plan(val items: List<Item>, val newBeers: Int, val matched: Int, val tastings: Int)
 
@@ -31,15 +32,17 @@ object ServerImport {
             // the same beer several times: one tasting, from the earliest date, with the counts added up
             val first = group.minBy { it.beer.date.ifEmpty { "9999" } }.beer
             val count = group.sumOf { it.beer.count.coerceAtLeast(1) }
+            val images = group.flatMap { it.imageNames }.distinct()
             val row = existing[key]
             val item = if (row != null) {
                 matched++
                 val mine = row.mine ?: row.tastings.firstOrNull { it.userId == meId }
-                Item(row.beer.uid, false, null, if (mine == null) tasting(first, count, row.beer.uid, meId, collectionId) else null, emptyList())
+                Item(row.beer.uid, false, null, if (mine == null) tasting(first, count, row.beer.uid, meId, collectionId) else null,
+                    if (row.beer.images.isEmpty()) images else emptyList())
             } else {
                 newBeers++
                 val uid = newUid()
-                Item(uid, true, shared(first, uid, collectionId), tasting(first, count, uid, meId, collectionId), group.flatMap { it.imageNames }.distinct())
+                Item(uid, true, shared(first, uid, collectionId), tasting(first, count, uid, meId, collectionId), images)
             }
             if (item.tasting != null) tastings++
             items += item

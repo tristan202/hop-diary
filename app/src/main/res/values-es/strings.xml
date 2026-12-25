@@ -183,6 +183,7 @@
     <string name="import_cut">Acortado para que quepa: %1$s</string>
     <string name="import_done">Importación terminada</string>
     <string name="import_export">Importar y exportar</string>
+    <string name="import_photos">Fotos que se añadirán: %1$s</string>
     <string name="import_preview">Cervezas nuevas: %1$s · Ya en la colección: %2$s · Tus catas: %3$s</string>
     <string name="import_progress">Importando… %1$s de %2$s</string>
     <string name="import_start">Importar</string>

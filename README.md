@@ -155,7 +155,7 @@ Logget ind som administrator i web-appen opretter du derefter medlemmerne og sam
 
 - vise og rette samlingen og ønskelisten, med billeder, din egen smagning og de andres smagninger
 - vise statistik, achievements, kalender og kort, for dine egne øl eller hele samlingen
-- importere en Beer Library-backup (.zip eller `_BeersDatabase.xml`) og eksportere dine øl i samme format, så telefon-appen kan læse filen
+- importere en Beer Library-backup (.zip med `_BeersDatabase.xml` og billederne, eller kun XML-filen; øl uden billeder får dem fra zip-filen, hvis du importerer igen) og eksportere dine øl i samme format, så telefon-appen kan læse filen
 - skifte sprog, tema og adgangskode under Indstillinger
 - oprette og rette medlemmer og samlinger under Administration (kun administratorer)
 - sætte de andre medlemmers stemmer under **Stemmer** på øl-siden, hvis du må indtaste for andre

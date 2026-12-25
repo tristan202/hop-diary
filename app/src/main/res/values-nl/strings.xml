@@ -183,6 +183,7 @@
     <string name="import_cut">Ingekort zodat het past: %1$s</string>
     <string name="import_done">Importeren voltooid</string>
     <string name="import_export">Importeren en exporteren</string>
+    <string name="import_photos">Toe te voegen foto\'s: %1$s</string>
     <string name="import_preview">Nieuwe bieren: %1$s · Al aanwezig: %2$s · Jouw proeverijen: %3$s</string>
     <string name="import_progress">Importeren… %1$s van %2$s</string>
     <string name="import_start">Importeren</string>

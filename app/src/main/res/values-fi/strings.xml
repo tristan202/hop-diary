@@ -183,6 +183,7 @@
     <string name="import_cut">Lyhennetty mahtumaan: %1$s</string>
     <string name="import_done">Tuonti valmis</string>
     <string name="import_export">Tuonti ja vienti</string>
+    <string name="import_photos">Lisättäviä kuvia: %1$s</string>
     <string name="import_preview">Uusia oluita: %1$s · Jo kokoelmassa: %2$s · Maistelusi: %3$s</string>
     <string name="import_progress">Tuodaan… %1$s / %2$s</string>
     <string name="import_start">Tuo</string>

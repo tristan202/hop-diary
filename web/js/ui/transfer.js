@@ -27,6 +27,9 @@ async function readBackup(file) {
   return { xml, files };
 }
 
+/** The photos the import will upload: wanted by the plan and present in the file. */
+const photoNames = (backup, plan) => [...new Set(plan.items.flatMap((i) => i.imageNames))].filter((n) => backup.files.has(n));
+
 export function transferScreen(ctx) {
   ctx.setTitle(t('import_export'));
   const st = ctx.store.state;
@@ -48,8 +51,10 @@ export function transferScreen(ctx) {
       plan = { ...planImport(entries, toRows(st), st.me.id), cid: st.collectionId };
     } catch (e) { status.textContent = e.message || errorText(e); return; }
     status.textContent = '';
+    const photos = photoNames(backup, plan).length;
     const go = h('button', { onclick: () => runImport(backup, plan, go) }, t('import_start'));
     preview.replaceChildren(h('p', {}, h('b', {}, file.name)), h('p', {}, t('import_preview', plan.stats.newBeers, plan.stats.matched, plan.stats.tastings)),
+      photos ? h('p', {}, t('import_photos', photos)) : '',
       plan.cut.length ? h('p', { class: 'muted' }, t('import_cut', plan.cut.join(', '))) : '', go);
   } });
 
@@ -57,7 +62,7 @@ export function transferScreen(ctx) {
     const cid = plan.cid;
     if (st.collectionId !== cid) { preview.replaceChildren(); status.textContent = ''; return; } // planned for another collection: choose the file again
     go.disabled = true;
-    const names = [...new Set(plan.items.flatMap((i) => i.imageNames))].filter((n) => backup.files.has(n));
+    const names = photoNames(backup, plan);
     const payloads = [];
     const total = names.length + plan.items.length;
     let doneSteps = 0;

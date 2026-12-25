@@ -109,10 +109,13 @@ class ServerViewTest {
         assertEquals(3, item.tasting!!.count)
     }
 
-    @Test fun importOnlyNewBeersGetPhotos() {
-        val rows = ServerView.rows(listOf(beer("x", "A", "B")), emptyList(), 1, members)
-        val p = ServerImport.plan(listOf(entry("A", "B", images = listOf("old.jpg")), entry("C", "D", images = listOf("new.jpg"))), rows, 1, 1)
+    @Test fun importGivesPhotosToNewBeersAndThoseWithout() {
+        val rows = ServerView.rows(listOf(beer("x", "A", "B").copy(images = listOf("mine.jpg")), beer("y", "E", "F")), emptyList(), 1, members)
+        val p = ServerImport.plan(listOf(entry("A", "B", images = listOf("old.jpg")), entry("E", "F", images = listOf("late.jpg")),
+            entry("C", "D", images = listOf("new.jpg"))), rows, 1, 1)
         assertEquals(emptyList<String>(), p.items.first { it.uid == "x" }.images)
+        assertEquals(listOf("late.jpg"), p.items.first { it.uid == "y" }.images)
+        assertNull(p.items.first { it.uid == "y" }.beer) // its facts are left alone
         assertEquals(listOf("new.jpg"), p.items.first { it.isNew }.images)
     }
 

@@ -234,9 +234,11 @@ class ServerRepo(ctx: Context, private val library: Library) {
     /** A planned import or first upload: photos get the server's names, rows go in as unsent local changes. */
     suspend fun applyImport(plan: ServerImport.Plan, photo: (String) -> String?) = db.withTransaction {
         for (item in plan.items) {
-            item.beer?.let { b ->
-                val names = item.images.mapNotNull(photo).distinct()
-                dao.upsertBeer(b.copy(images = names, pendingAdd = names))
+            val names = item.images.mapNotNull(photo).distinct()
+            if (item.beer != null) dao.upsertBeer(item.beer.copy(images = names, pendingAdd = names))
+            else if (names.isNotEmpty()) dao.beer(item.uid)?.let { b -> // on the phone already, without photos
+                dao.upsertBeer(b.copy(images = (b.images + names).distinct(), pendingAdd = (b.pendingAdd + names).distinct(),
+                    pendingRemove = b.pendingRemove - names.toSet(), edits = b.edits + 1))
             }
             item.tasting?.let { dao.upsertTasting(it) }
         }

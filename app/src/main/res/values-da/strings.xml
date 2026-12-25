@@ -183,6 +183,7 @@
     <string name="import_cut">Forkortet for at passe: %1$s</string>
     <string name="import_done">Importen er færdig</string>
     <string name="import_export">Import og eksport</string>
+    <string name="import_photos">Billeder, der tilføjes: %1$s</string>
     <string name="import_preview">Nye øl: %1$s · Findes allerede: %2$s · Dine smagninger: %3$s</string>
     <string name="import_progress">Importerer… %1$s af %2$s</string>
     <string name="import_start">Importér</string>

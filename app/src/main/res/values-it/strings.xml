@@ -183,6 +183,7 @@
     <string name="import_cut">Accorciato per starci: %1$s</string>
     <string name="import_done">Importazione completata</string>
     <string name="import_export">Importa ed esporta</string>
+    <string name="import_photos">Foto da aggiungere: %1$s</string>
     <string name="import_preview">Nuove birre: %1$s · Già presenti: %2$s · Le tue degustazioni: %3$s</string>
     <string name="import_progress">Importazione… %1$s di %2$s</string>
     <string name="import_start">Importa</string>
