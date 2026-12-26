@@ -3,7 +3,7 @@ import { t, LANGS } from '../core/i18n.js';
 import { prefs, loadLanguage, applyTheme } from '../prefs.js';
 import { errorText } from './shell.js';
 
-const VERSION = '2.6'; // the app release the web app ships with
+const VERSION = '2.7'; // the app release the web app ships with
 const REPO = 'https://github.com/tristan202/hop-diary';
 
 /** Each language in its own words, e.g. "Deutsch". */

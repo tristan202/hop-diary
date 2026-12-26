@@ -16,8 +16,8 @@ android {
         applicationId = "dk.hopdiary"
         minSdk = 28 // ImageDecoder (applies EXIF rotation to camera photos)
         targetSdk = 35
-        versionCode = 13
-        versionName = "2.6" // the GitHub release tag is v<versionName>; the in-app updater compares them
+        versionCode = 14
+        versionName = "2.7" // the GitHub release tag is v<versionName>; the in-app updater compares them
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     // Room writes each database version's schema here; the migration test reads them
