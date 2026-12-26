@@ -3,7 +3,18 @@ package dk.hopdiary.ui
 import dk.hopdiary.R
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.foundation.clickable
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material.icons.automirrored.filled.DriveFileMove
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -113,6 +124,7 @@ fun ListScreen(
     selected: Long? = null,
     onCollection: (Long?) -> Unit = {},
     ratingLine: ((Beer) -> String?)? = null, // server collections: "votes: 2 · yours: 4"
+    pick: Pick? = null, // server collections, when there is another one to move beers to
     listRating: ((Beer) -> Double?)? = null, // server collections: the lodge's rating, shown as the stars
 ) {
     val scroll = TopAppBarDefaults.enterAlwaysScrollBehavior()
@@ -120,10 +132,17 @@ fun ListScreen(
     var moreMenu by remember { mutableStateOf(false) }
     var searchOnline by remember { mutableStateOf(false) }
     if (searchOnline) OnlineSearchSheet(query.trim(), onPick = onAddFrom) { searchOnline = false }
+    val chosen = pick?.chosen
+    if (chosen != null) BackHandler { pick.onChosen(null) }
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
+        bottomBar = { if (chosen != null) PickBar(pick) },
         topBar = {
-            TopAppBar(
+            if (chosen != null) TopAppBar(
+                title = { Text(stringResource(R.string.picked_n, chosen.size.toString())) },
+                navigationIcon = { IconButton({ pick.onChosen(null) }) { Icon(Icons.Filled.Clear, stringResource(R.string.cancel)) } },
+                actions = { TextButton({ pick.onChosen(chosen + beers.orEmpty().map { it.uid }.filter { it in pick.mine }) }) { Text(stringResource(R.string.pick_shown)) } },
+            ) else TopAppBar(
                 title = {
                     if (collections.size < 2) Text(stringResource(R.string.app_name))
                     else Box {
@@ -161,6 +180,8 @@ fun ListScreen(
                     Box {
                         IconButton(onClick = { moreMenu = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.more_options)) }
                         DropdownMenu(moreMenu, { moreMenu = false }) {
+                            if (pick != null && pick.mine.isNotEmpty()) DropdownMenuItem({ Text(stringResource(R.string.pick_beers)) }, { moreMenu = false; pick.onChosen(emptySet()) },
+                                leadingIcon = { Icon(Icons.AutoMirrored.Filled.DriveFileMove, null) })
                             DropdownMenuItem({ Text(stringResource(R.string.menu_import_folder)) }, { moreMenu = false; onImportFolder() },
                                 leadingIcon = { Icon(Icons.Filled.FolderOpen, null) })
                             DropdownMenuItem({ Text(stringResource(R.string.menu_import_file)) }, { moreMenu = false; onImportFile() },
@@ -179,7 +200,7 @@ fun ListScreen(
             )
         },
         floatingActionButton = {
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (chosen == null) Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 SmallFloatingActionButton(onScan) { Icon(Icons.Filled.QrCodeScanner, stringResource(R.string.scan_barcode)) }
                 ExtendedFloatingActionButton(onClick = onAdd, icon = { Icon(Icons.Filled.Add, null) }, text = { Text(stringResource(if (wishlist) R.string.add_wish else R.string.add_beer)) })
             }
@@ -240,7 +261,12 @@ fun ListScreen(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 160.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(beers, key = { it.id }) { b -> BeerRow(b, imageFile, ratingLine, listRating) { onOpen(b) } }
+                    items(beers, key = { it.id }) { b -> 
+                        val toggle = { pick?.onChosen(chosen.orEmpty().let { if (b.uid in it) it - b.uid else it + b.uid }); Unit }
+                        val can = pick != null && b.uid in pick.mine
+                        BeerRow(b, imageFile, ratingLine, listRating, checked = chosen?.contains(b.uid), enabled = chosen == null || can,
+                            onLongClick = if (can) toggle else null) { if (chosen == null) onOpen(b) else toggle() }
+                    }
                     if (query.isNotBlank()) item {
                         TextButton({ searchOnline = true }, Modifier.fillMaxWidth()) {
                             Icon(Icons.Filled.TravelExplore, null, Modifier.padding(end = 8.dp)); Text(stringResource(R.string.search_online_for, query.trim()))
@@ -252,12 +278,76 @@ fun ListScreen(
     }
 }
 
+/** Choosing beers to move or copy: [targets] are the other collections, [chosen] the uids (null = not choosing), [mine] those that can be chosen. */
+class Pick(val targets: List<Pair<Long, String>>, val chosen: Set<String>?, val mine: Set<String>, val onChosen: (Set<String>?) -> Unit, val onTransfer: (Long, Boolean) -> Unit)
+
+/** Where to, and the move and copy buttons, each behind a confirmation. */
 @Composable
-private fun BeerRow(b: Beer, imageFile: (String) -> File, ratingLine: ((Beer) -> String?)?, listRating: ((Beer) -> Double?)?, onClick: () -> Unit) {
-    ElevatedCard(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+private fun PickBar(pick: Pick) {
+    var menu by remember { mutableStateOf(false) }
+    var target by rememberSaveable { mutableStateOf(pick.targets.first().first) }
+    var ask by remember { mutableStateOf<Boolean?>(null) } // true = move, false = copy
+    val to = pick.targets.firstOrNull { it.first == target } ?: pick.targets.first()
+    val n = pick.chosen.orEmpty().size
+    ask?.let { move ->
+        AlertDialog(
+            onDismissRequest = { ask = null },
+            title = { Text(stringResource(if (move) R.string.move_title else R.string.copy_title, n.toString(), to.second)) },
+            text = { Text(stringResource(if (move) R.string.move_text else R.string.copy_text)) },
+            confirmButton = { TextButton({ ask = null; pick.onTransfer(to.first, move) }) { Text(stringResource(if (move) R.string.move else R.string.copy)) } },
+            dismissButton = { TextButton({ ask = null }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+    Surface(tonalElevation = 3.dp) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Box {
+                TextButton({ menu = true }) {
+                    Text(stringResource(R.string.to_collection) + ": " + to.second, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Icon(Icons.Filled.ArrowDropDown, null)
+                }
+                DropdownMenu(menu, { menu = false }) {
+                    pick.targets.forEach { (id, name) ->
+                        DropdownMenuItem({ Text(name) }, { menu = false; target = id }, trailingIcon = { if (id == to.first) Icon(Icons.Filled.Check, null) })
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button({ ask = true }, Modifier.weight(1f), enabled = n > 0) { Text(stringResource(R.string.move)) }
+                FilledTonalButton({ ask = false }, Modifier.weight(1f), enabled = n > 0) { Text(stringResource(R.string.copy)) }
+            }
+        }
+    }
+}
+
+/** Stays until the move or copy is done, so the collection cannot be switched meanwhile; then shows how it went. */
+@Composable
+fun TransferDialog(t: dk.hopdiary.BeerViewModel.Transfer, onClose: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = { if (t.text != null) onClose() },
+        text = {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                if (t.text == null) CircularProgressIndicator()
+                Text(t.text ?: if (t.all == 0) stringResource(R.string.loading) else stringResource(R.string.transfer_progress, t.done.toString(), t.all.toString()))
+            }
+        },
+        confirmButton = { if (t.text != null) TextButton(onClose) { Text(stringResource(R.string.close)) } },
+    )
+}
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun BeerRow(b: Beer, imageFile: (String) -> File, ratingLine: ((Beer) -> String?)?, listRating: ((Beer) -> Double?)?,
+    checked: Boolean?, enabled: Boolean, onLongClick: (() -> Unit)?, onClick: () -> Unit) {
+    ElevatedCard(Modifier.fillMaxWidth().combinedClickable(enabled = enabled, onLongClickLabel = stringResource(R.string.pick_beers).takeIf { onLongClick != null },
+        onLongClick = onLongClick, onClick = onClick).then(if (checked != null) Modifier.semantics { toggleableState = ToggleableState(checked) } else Modifier)) {
         ListItem(
             colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-            leadingContent = { BeerPhoto(b.images.firstOrNull()?.let(imageFile), 56.dp) },
+            leadingContent = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (checked != null) Checkbox(checked, null, Modifier.padding(end = 12.dp), enabled = enabled) // the whole row is the switch
+                    BeerPhoto(b.images.firstOrNull()?.let(imageFile), 56.dp)
+                }
+            },
             headlineContent = { Text(b.name.ifBlank { stringResource(R.string.untitled) }, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             supportingContent = {
                 Column {

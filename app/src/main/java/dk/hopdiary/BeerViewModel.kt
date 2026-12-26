@@ -53,10 +53,13 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
     val source = combine(_source, server.signedIn) { s, u -> if (u == null) Source.Local else s }
         .stateIn(viewModelScope, SharingStarted.Eagerly, Source.Local)
     fun setSource(s: Source) {
+        picked.value = null
         _source.value = s
         prefs.edit().putLong("source", (s as? Source.Server)?.id ?: -1).apply()
         syncServer()
     }
+    /** The beers (uids) chosen to be moved or copied to another collection; null = not choosing. */
+    val picked = MutableStateFlow<Set<String>?>(null)
     val collections = server.collections.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /** Server collections only: the beers with average, my tasting and the others'. Null for the phone's collection. */
@@ -200,6 +203,26 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
     fun setVote(beer: Beer, userId: Long, rating: Double) {
         val c = (source.value as? Source.Server)?.id ?: return
         viewModelScope.launch { server.setVote(c, beer.uid, userId, rating); syncSoon(c) }
+    }
+
+    /** A move or copy under way ([done] of [all]), then its outcome in [text]. */
+    data class Transfer(val done: Int = 0, val all: Int = 0, val text: String? = null)
+    val transfer = MutableStateFlow<Transfer?>(null)
+
+    fun transfer(to: Long, move: Boolean) {
+        val from = (source.value as? Source.Server)?.id ?: return
+        val uids = picked.value?.toList().orEmpty()
+        if (uids.isEmpty() || transfer.value != null) return
+        transfer.value = Transfer()
+        viewModelScope.launch {
+            val text = runCatching { server.transfer(from, to, uids, move) { n, all -> transfer.value = Transfer(n, all) } }
+                .onSuccess { picked.value = null }
+                .fold({ r ->
+                    (listOfNotNull(str(if (move) R.string.moved_n else R.string.copied_n, r.done.toString()),
+                        str(R.string.transfer_kept, r.kept.toString()).takeIf { r.kept > 0 }) + r.rejected.map(::rejectedText)).joinToString("\n\n")
+                }, { serverError(it) + "\n\n" + str(R.string.transfer_stopped) })
+            transfer.value = Transfer(text = text)
+        }
     }
 
     private var syncDelay: kotlinx.coroutines.Job? = null

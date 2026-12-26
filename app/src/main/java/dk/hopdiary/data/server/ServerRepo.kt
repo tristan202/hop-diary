@@ -156,6 +156,28 @@ class ServerRepo(ctx: Context, private val library: Library) {
         }
     }
 
+    /** Moves or copies my beers [uids] to another collection on the server; both are synced before (unsent edits go along) and after. */
+    suspend fun transfer(from: Long, to: Long, uids: List<String>, move: Boolean, onProgress: (Int, Int) -> Unit): ServerTransfer.Result {
+        sync(from); sync(to)
+        return try {
+            lock.withLock {
+                guarded {
+                    val api = api()
+                    ServerTransfer.run(object : ServerTransfer.Remote {
+                        override suspend fun rows(c: Long) = api.pull(c, 0).let { ServerView.rows(it.beers, it.tastings, me, emptyMap()) }
+                        override suspend fun photo(from: Long, to: Long, name: String): Boolean {
+                            val f = library.imageFile(name)
+                            if (!f.exists()) try { api.getImage(from, name, f) } catch (e: ApiError) { if (e.status == 404) return false; throw e }
+                            api.putImage(to, name, f)
+                            return true
+                        }
+                        override suspend fun push(json: String) = api.push(json).rejected
+                    }, me, from, to, uids, move, onProgress = onProgress)
+                }
+            }
+        } finally { runCatching { sync(from); sync(to) } } // the next sync catches up
+    }
+
     /** Sends what it can first. With changes still unsent and no [force], nothing is deleted. */
     suspend fun logout(force: Boolean): LogoutResult {
         if (_signedIn.value != null) for (c in dao.collectionsNow()) runCatching { sync(c.id) }
@@ -245,7 +267,7 @@ class ServerRepo(ctx: Context, private val library: Library) {
     }
 
     companion object {
-        private fun ServerBeer.value(f: String): Any? = when (f) {
+        internal fun ServerBeer.value(f: String): Any? = when (f) {
             "name" -> name; "brewery" -> brewery; "style" -> style; "country" -> country; "abv" -> abv; "ibu" -> ibu; "blg" -> blg
             "ebc" -> ebc; "bottle_size" -> bottleSize; "barcode" -> barcode; else -> error(f)
         }
@@ -253,7 +275,7 @@ class ServerRepo(ctx: Context, private val library: Library) {
             "name" -> name; "brewery" -> brewery; "style" -> style; "country" -> country; "abv" -> abv; "ibu" -> ibu; "blg" -> blg
             "ebc" -> ebc; "bottle_size" -> bottleSize; "barcode" -> barcode; else -> error(f)
         }
-        private fun ServerTasting.value(f: String): Any? = when (f) {
+        internal fun ServerTasting.value(f: String): Any? = when (f) {
             "rating" -> rating; "notes" -> notes; "date" -> date; "place" -> place; "lat" -> lat; "lng" -> lng; "count" -> count
             "price" -> price; "currency" -> currency; "wish" -> wish; "tags" -> tags; "buy_again" -> buyAgain; "occasion" -> occasion; else -> error(f)
         }
