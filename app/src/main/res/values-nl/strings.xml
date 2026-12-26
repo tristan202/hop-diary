@@ -82,6 +82,10 @@
     <string name="continent_eu">Europa</string>
     <string name="continent_na">Noord-Amerika</string>
     <string name="continent_sa">Zuid-Amerika</string>
+    <string name="copied_n">Gekopieerd: %1$s</string>
+    <string name="copy">Kopiëren</string>
+    <string name="copy_text">Er verandert niets in deze verzameling. Je eigen proeverijen worden met de bieren gekopieerd.</string>
+    <string name="copy_title">Kopiëren naar %2$s: %1$s</string>
     <string name="create">Aanmaken</string>
     <string name="create_anyway">Toch nieuw aanmaken</string>
     <string name="create_file">Bestand aanmaken</string>
@@ -224,6 +228,10 @@
     <string name="menu_import_file">Back-upbestand importeren (.zip/.xml)</string>
     <string name="menu_import_folder">Importeren uit Beer Library-map</string>
     <string name="more_options">Meer opties</string>
+    <string name="move">Verplaatsen</string>
+    <string name="move_text">De bieren, de foto\'s en je eigen proeverijen verdwijnen uit deze verzameling. Een bier dat anderen ook hebben geproefd, blijft hier met hun proeverijen.</string>
+    <string name="move_title">Verplaatsen naar %2$s: %1$s</string>
+    <string name="moved_n">Verplaatst: %1$s</string>
     <string name="name_from_brewery">\"%1$s\" van %2$s</string>
     <string name="network_error">Geen verbinding met de server</string>
     <string name="new_beer">Nieuw bier</string>
@@ -264,7 +272,12 @@
     <string name="password">Wachtwoord</string>
     <string name="password_changed">Wachtwoord gewijzigd</string>
     <string name="passwords_differ">De twee nieuwe wachtwoorden zijn niet gelijk</string>
+    <string name="pick_beers">Bieren verplaatsen of kopiëren</string>
     <string name="pick_date">Datum kiezen</string>
+    <string name="pick_none">Niets kiezen</string>
+    <string name="pick_shown">Alle getoonde kiezen</string>
+    <string name="pick_text">Vink de bieren aan. Je kunt alleen bieren kiezen die je hebt geproefd of wenst.</string>
+    <string name="picked_n">Gekozen: %1$s</string>
     <string name="rating">Beoordeling</string>
     <string name="rating_line">★ %1$s (%2$s)</string>
     <string name="rating_mine">jouw: %1$s</string>
@@ -311,6 +324,7 @@
     <string name="share_title">Bier delen</string>
     <string name="show_active_days">Alleen actieve dagen tonen</string>
     <string name="show_all_days">Alle dagen tonen</string>
+    <string name="shown_of">%1$s van %2$s</string>
     <string name="sort">Sorteren</string>
     <string name="sort_best">Beste</string>
     <string name="sort_brewery">Brouwerij</string>
@@ -330,8 +344,12 @@
     <string name="theme_dark">Donker</string>
     <string name="theme_light">Licht</string>
     <string name="theme_system">Systeem</string>
+    <string name="to_collection">Naar verzameling</string>
     <string name="too_long">Een tekst is te lang</string>
     <string name="too_many_attempts">Te veel pogingen. Wacht 15 minuten en probeer het opnieuw.</string>
+    <string name="transfer_kept">Ongewijzigd gelaten, omdat je er daar al een andere proeverij van hebt of omdat ze intussen zijn gewijzigd: %1$s</string>
+    <string name="transfer_progress">%1$s van %2$s…</string>
+    <string name="transfer_stopped">Het stopte halverwege. Er is niets verloren: doe hetzelfde nog eens om het af te maken.</string>
     <string name="turn_off">Uitschakelen</string>
     <string name="unknown_place">Onbekende plek</string>
     <string name="unlocked">Ontgrendeld</string>

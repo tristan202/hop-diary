@@ -177,6 +177,7 @@ Web-appen kræver forbindelse til serveren. Alt, du gemmer, ligger straks i den 
 - Når du skriver bryggeri, stil, land, størrelse, sted eller valuta, foreslås det, der allerede findes i samlingen.
 - Tryk på et billede på øl-siden for at se det i fuld skærm. Et tryk mere lukker det.
 - **Smagt: Privat / Loge** på øl-siden viser, om du selv har smagt øllen privat, i logen eller begge dele. Det kan stå tomt, og alle stemmer tæller med i logens karakter uanset valget. Listen kan filtreres på det. I web-appen under **Indstillinger → Privat eller loge efter sted** markerer du alle dine øl fra et sted på én gang.
+- **Flyt eller kopiér øl** over listen i web-appen (når du har mindst to samlinger): sæt flueben, vælg samling, og tryk **Flyt** eller **Kopiér**. Øllen, billederne og din egen smagning følger med. Har andre også smagt øllen, bliver den hos dem. Har du allerede en anden smagning af øllen i den anden samling, bliver intet overskrevet.
 
 **Opgradering fra 2.5:** upload den nye pakke, før telefonerne opdateres; ældre servere afviser en øl, der er markeret som begge dele. Telefoner med 2.5 viser ikke markeringen på sådan en øl.
 

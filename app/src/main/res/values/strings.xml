@@ -83,6 +83,10 @@
     <string name="continent_eu">Europe</string>
     <string name="continent_na">North America</string>
     <string name="continent_sa">South America</string>
+    <string name="copied_n">Copied: %1$s</string>
+    <string name="copy">Copy</string>
+    <string name="copy_text">Nothing changes in this collection. Your own tastings are copied along with the beers.</string>
+    <string name="copy_title">Copy to %2$s: %1$s</string>
     <string name="create">Create</string>
     <string name="create_anyway">Create new anyway</string>
     <string name="create_file">Create file</string>
@@ -225,6 +229,10 @@
     <string name="menu_import_file">Import backup file (.zip/.xml)</string>
     <string name="menu_import_folder">Import from Beer Library folder</string>
     <string name="more_options">More options</string>
+    <string name="move">Move</string>
+    <string name="move_text">The beers, their photos and your own tastings leave this collection. A beer others have tasted stays here with their tastings.</string>
+    <string name="move_title">Move to %2$s: %1$s</string>
+    <string name="moved_n">Moved: %1$s</string>
     <string name="name_from_brewery">\"%1$s\" from %2$s</string>
     <string name="network_error">No connection to the server</string>
     <string name="new_beer">New beer</string>
@@ -265,7 +273,12 @@
     <string name="password">Password</string>
     <string name="password_changed">Password changed</string>
     <string name="passwords_differ">The two new passwords are not the same</string>
+    <string name="pick_beers">Move or copy beers</string>
     <string name="pick_date">Choose date</string>
+    <string name="pick_none">Choose none</string>
+    <string name="pick_shown">Choose all shown</string>
+    <string name="pick_text">Tick the beers. Only beers you have tasted or wished for can be chosen.</string>
+    <string name="picked_n">Chosen: %1$s</string>
     <string name="rating">Rating</string>
     <string name="rating_line">★ %1$s (%2$s)</string>
     <string name="rating_mine">yours: %1$s</string>
@@ -312,6 +325,7 @@
     <string name="share_title">Share beer</string>
     <string name="show_active_days">Show active days only</string>
     <string name="show_all_days">Show all days</string>
+    <string name="shown_of">%1$s of %2$s</string>
     <string name="sort">Sort</string>
     <string name="sort_best">Best</string>
     <string name="sort_brewery">Brewery</string>
@@ -331,8 +345,12 @@
     <string name="theme_dark">Dark</string>
     <string name="theme_light">Light</string>
     <string name="theme_system">System</string>
+    <string name="to_collection">To collection</string>
     <string name="too_long">A text is too long</string>
     <string name="too_many_attempts">Too many attempts. Wait 15 minutes and try again.</string>
+    <string name="transfer_kept">Left as they were, because you already have another tasting of them there, or they were changed meanwhile: %1$s</string>
+    <string name="transfer_progress">%1$s of %2$s…</string>
+    <string name="transfer_stopped">It stopped halfway. Nothing is lost: do the same again to finish.</string>
     <string name="turn_off">Turn off</string>
     <string name="unknown_place">Unknown place</string>
     <string name="unlocked">Unlocked</string>

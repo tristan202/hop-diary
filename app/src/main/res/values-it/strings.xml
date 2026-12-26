@@ -82,6 +82,10 @@
     <string name="continent_eu">Europa</string>
     <string name="continent_na">Nord America</string>
     <string name="continent_sa">Sud America</string>
+    <string name="copied_n">Copiate: %1$s</string>
+    <string name="copy">Copia</string>
+    <string name="copy_text">In questa collezione non cambia nulla. I tuoi assaggi vengono copiati con le birre.</string>
+    <string name="copy_title">Copia in %2$s: %1$s</string>
     <string name="create">Crea</string>
     <string name="create_anyway">Crea comunque</string>
     <string name="create_file">Crea file</string>
@@ -224,6 +228,10 @@
     <string name="menu_import_file">Importa file di backup (.zip/.xml)</string>
     <string name="menu_import_folder">Importa dalla cartella di Beer Library</string>
     <string name="more_options">Altre opzioni</string>
+    <string name="move">Sposta</string>
+    <string name="move_text">Le birre, le foto e i tuoi assaggi lasciano questa collezione. Una birra assaggiata anche da altri resta qui con i loro assaggi.</string>
+    <string name="move_title">Sposta in %2$s: %1$s</string>
+    <string name="moved_n">Spostate: %1$s</string>
     <string name="name_from_brewery">«%1$s» di %2$s</string>
     <string name="network_error">Nessuna connessione al server</string>
     <string name="new_beer">Nuova birra</string>
@@ -264,7 +272,12 @@
     <string name="password">Password</string>
     <string name="password_changed">Password cambiata</string>
     <string name="passwords_differ">Le due nuove password non coincidono</string>
+    <string name="pick_beers">Sposta o copia birre</string>
     <string name="pick_date">Scegli data</string>
+    <string name="pick_none">Deseleziona tutte</string>
+    <string name="pick_shown">Scegli tutte quelle mostrate</string>
+    <string name="pick_text">Spunta le birre. Puoi scegliere solo quelle che hai assaggiato o desideri.</string>
+    <string name="picked_n">Scelte: %1$s</string>
     <string name="rating">Valutazione</string>
     <string name="rating_line">★ %1$s (%2$s)</string>
     <string name="rating_mine">tuo: %1$s</string>
@@ -311,6 +324,7 @@
     <string name="share_title">Condividi birra</string>
     <string name="show_active_days">Mostra solo i giorni attivi</string>
     <string name="show_all_days">Mostra tutti i giorni</string>
+    <string name="shown_of">%1$s di %2$s</string>
     <string name="sort">Ordina</string>
     <string name="sort_best">Migliori</string>
     <string name="sort_brewery">Birrificio</string>
@@ -330,8 +344,12 @@
     <string name="theme_dark">Scuro</string>
     <string name="theme_light">Chiaro</string>
     <string name="theme_system">Sistema</string>
+    <string name="to_collection">Alla collezione</string>
     <string name="too_long">Un testo è troppo lungo</string>
     <string name="too_many_attempts">Troppi tentativi. Attendi 15 minuti e riprova.</string>
+    <string name="transfer_kept">Lasciate com\'erano, perché lì ne hai già un altro assaggio o sono cambiate nel frattempo: %1$s</string>
+    <string name="transfer_progress">%1$s di %2$s…</string>
+    <string name="transfer_stopped">Si è fermato a metà. Nulla è andato perso: ripeti la stessa operazione per finire.</string>
     <string name="turn_off">Disattiva</string>
     <string name="unknown_place">Luogo sconosciuto</string>
     <string name="unlocked">Sbloccato</string>

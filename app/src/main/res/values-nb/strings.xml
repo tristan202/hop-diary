@@ -82,6 +82,10 @@
     <string name="continent_eu">Europa</string>
     <string name="continent_na">Nord-Amerika</string>
     <string name="continent_sa">Sør-Amerika</string>
+    <string name="copied_n">Kopiert: %1$s</string>
+    <string name="copy">Kopier</string>
+    <string name="copy_text">Ingenting endres i denne samlingen. Dine egne smakinger kopieres med ølene.</string>
+    <string name="copy_title">Kopier til %2$s: %1$s</string>
     <string name="create">Opprett</string>
     <string name="create_anyway">Opprett ny likevel</string>
     <string name="create_file">Opprett fil</string>
@@ -224,6 +228,10 @@
     <string name="menu_import_file">Importer sikkerhetskopi (.zip/.xml)</string>
     <string name="menu_import_folder">Importer fra Beer Library-mappe</string>
     <string name="more_options">Flere valg</string>
+    <string name="move">Flytt</string>
+    <string name="move_text">Ølene, bildene og dine egne smakinger forsvinner fra denne samlingen. En øl som andre også har smakt, blir her med deres smakinger.</string>
+    <string name="move_title">Flytt til %2$s: %1$s</string>
+    <string name="moved_n">Flyttet: %1$s</string>
     <string name="name_from_brewery">«%1$s» fra %2$s</string>
     <string name="network_error">Ingen forbindelse til serveren</string>
     <string name="new_beer">Ny øl</string>
@@ -264,7 +272,12 @@
     <string name="password">Passord</string>
     <string name="password_changed">Passordet er byttet</string>
     <string name="passwords_differ">De to nye passordene er ikke like</string>
+    <string name="pick_beers">Flytt eller kopier øl</string>
     <string name="pick_date">Velg dato</string>
+    <string name="pick_none">Velg ingen</string>
+    <string name="pick_shown">Velg alle viste</string>
+    <string name="pick_text">Kryss av ølene. Du kan bare velge øl du selv har smakt eller ønsker deg.</string>
+    <string name="picked_n">Valgt: %1$s</string>
     <string name="rating">Vurdering</string>
     <string name="rating_line">★ %1$s (%2$s)</string>
     <string name="rating_mine">din: %1$s</string>
@@ -311,6 +324,7 @@
     <string name="share_title">Del øl</string>
     <string name="show_active_days">Vis bare aktive dager</string>
     <string name="show_all_days">Vis alle dager</string>
+    <string name="shown_of">%1$s av %2$s</string>
     <string name="sort">Sortering</string>
     <string name="sort_best">Beste</string>
     <string name="sort_brewery">Bryggeri</string>
@@ -330,8 +344,12 @@
     <string name="theme_dark">Mørkt</string>
     <string name="theme_light">Lyst</string>
     <string name="theme_system">System</string>
+    <string name="to_collection">Til samling</string>
     <string name="too_long">En tekst er for lang</string>
     <string name="too_many_attempts">For mange forsøk. Vent 15 minutter og prøv igjen.</string>
+    <string name="transfer_kept">Ikke rørt, fordi du allerede har en annen smaking av dem der, eller fordi de ble endret imens: %1$s</string>
+    <string name="transfer_progress">%1$s av %2$s…</string>
+    <string name="transfer_stopped">Det stoppet underveis. Ingenting er tapt: gjør det samme igjen for å bli ferdig.</string>
     <string name="turn_off">Slå av</string>
     <string name="unknown_place">Ukjent sted</string>
     <string name="unlocked">Låst opp</string>

@@ -82,6 +82,10 @@
     <string name="continent_eu">Eurooppa</string>
     <string name="continent_na">Pohjois-Amerikka</string>
     <string name="continent_sa">Etelä-Amerikka</string>
+    <string name="copied_n">Kopioitu: %1$s</string>
+    <string name="copy">Kopioi</string>
+    <string name="copy_text">Tässä kokoelmassa ei muutu mikään. Omat maistelusi kopioidaan oluiden mukana.</string>
+    <string name="copy_title">Kopioi kokoelmaan %2$s: %1$s</string>
     <string name="create">Luo</string>
     <string name="create_anyway">Luo uusi silti</string>
     <string name="create_file">Luo tiedosto</string>
@@ -224,6 +228,10 @@
     <string name="menu_import_file">Tuo varmuuskopio (.zip/.xml)</string>
     <string name="menu_import_folder">Tuo Beer Library -kansiosta</string>
     <string name="more_options">Lisää vaihtoehtoja</string>
+    <string name="move">Siirrä</string>
+    <string name="move_text">Oluet, niiden kuvat ja omat maistelusi poistuvat tästä kokoelmasta. Olut, jota muutkin ovat maistaneet, jää tänne heidän maistelujensa kanssa.</string>
+    <string name="move_title">Siirrä kokoelmaan %2$s: %1$s</string>
+    <string name="moved_n">Siirretty: %1$s</string>
     <string name="name_from_brewery">”%1$s” panimolta %2$s</string>
     <string name="network_error">Ei yhteyttä palvelimeen</string>
     <string name="new_beer">Uusi olut</string>
@@ -264,7 +272,12 @@
     <string name="password">Salasana</string>
     <string name="password_changed">Salasana vaihdettu</string>
     <string name="passwords_differ">Uudet salasanat eivät täsmää</string>
+    <string name="pick_beers">Siirrä tai kopioi oluita</string>
     <string name="pick_date">Valitse päivämäärä</string>
+    <string name="pick_none">Poista valinnat</string>
+    <string name="pick_shown">Valitse kaikki näkyvät</string>
+    <string name="pick_text">Merkitse oluet. Voit valita vain oluita, joita olet maistanut tai toivonut.</string>
+    <string name="picked_n">Valittu: %1$s</string>
     <string name="rating">Arvosana</string>
     <string name="rating_line">★ %1$s (%2$s)</string>
     <string name="rating_mine">sinun: %1$s</string>
@@ -311,6 +324,7 @@
     <string name="share_title">Jaa olut</string>
     <string name="show_active_days">Näytä vain aktiiviset päivät</string>
     <string name="show_all_days">Näytä kaikki päivät</string>
+    <string name="shown_of">%1$s / %2$s</string>
     <string name="sort">Lajittelu</string>
     <string name="sort_best">Parhaat</string>
     <string name="sort_brewery">Panimo</string>
@@ -330,8 +344,12 @@
     <string name="theme_dark">Tumma</string>
     <string name="theme_light">Vaalea</string>
     <string name="theme_system">Järjestelmä</string>
+    <string name="to_collection">Kokoelmaan</string>
     <string name="too_long">Teksti on liian pitkä</string>
     <string name="too_many_attempts">Liian monta yritystä. Odota 15 minuuttia ja yritä uudelleen.</string>
+    <string name="transfer_kept">Jätettiin ennalleen, koska sinulla on niistä siellä jo toinen maistelu tai ne muuttuivat sillä välin: %1$s</string>
+    <string name="transfer_progress">%1$s / %2$s…</string>
+    <string name="transfer_stopped">Se keskeytyi. Mitään ei kadonnut: tee sama uudelleen, niin se valmistuu.</string>
     <string name="turn_off">Poista käytöstä</string>
     <string name="unknown_place">Tuntematon paikka</string>
     <string name="unlocked">Avattu</string>

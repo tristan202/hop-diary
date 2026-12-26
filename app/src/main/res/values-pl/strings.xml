@@ -82,6 +82,10 @@
     <string name="continent_eu">Europa</string>
     <string name="continent_na">Ameryka Północna</string>
     <string name="continent_sa">Ameryka Południowa</string>
+    <string name="copied_n">Skopiowano: %1$s</string>
+    <string name="copy">Kopiuj</string>
+    <string name="copy_text">W tej kolekcji nic się nie zmieni. Twoje degustacje zostaną skopiowane razem z piwami.</string>
+    <string name="copy_title">Kopiuj do %2$s: %1$s</string>
     <string name="create">Utwórz</string>
     <string name="create_anyway">Utwórz mimo to</string>
     <string name="create_file">Utwórz plik</string>
@@ -224,6 +228,10 @@
     <string name="menu_import_file">Importuj plik kopii (.zip/.xml)</string>
     <string name="menu_import_folder">Importuj z folderu Beer Library</string>
     <string name="more_options">Więcej opcji</string>
+    <string name="move">Przenieś</string>
+    <string name="move_text">Piwa, ich zdjęcia i twoje degustacje znikną z tej kolekcji. Piwo, którego próbowali też inni, zostanie tutaj z ich degustacjami.</string>
+    <string name="move_title">Przenieś do %2$s: %1$s</string>
+    <string name="moved_n">Przeniesiono: %1$s</string>
     <string name="name_from_brewery">„%1$s” z %2$s</string>
     <string name="network_error">Brak połączenia z serwerem</string>
     <string name="new_beer">Nowe piwo</string>
@@ -264,7 +272,12 @@
     <string name="password">Hasło</string>
     <string name="password_changed">Hasło zmienione</string>
     <string name="passwords_differ">Nowe hasła nie są takie same</string>
+    <string name="pick_beers">Przenieś lub kopiuj piwa</string>
     <string name="pick_date">Wybierz datę</string>
+    <string name="pick_none">Odznacz wszystkie</string>
+    <string name="pick_shown">Wybierz wszystkie widoczne</string>
+    <string name="pick_text">Zaznacz piwa. Można wybrać tylko te, które próbowałeś lub masz na liście życzeń.</string>
+    <string name="picked_n">Wybrano: %1$s</string>
     <string name="rating">Ocena</string>
     <string name="rating_line">★ %1$s (%2$s)</string>
     <string name="rating_mine">twoja: %1$s</string>
@@ -311,6 +324,7 @@
     <string name="share_title">Udostępnij piwo</string>
     <string name="show_active_days">Pokaż tylko aktywne dni</string>
     <string name="show_all_days">Pokaż wszystkie dni</string>
+    <string name="shown_of">%1$s z %2$s</string>
     <string name="sort">Sortuj</string>
     <string name="sort_best">Najlepsze</string>
     <string name="sort_brewery">Browar</string>
@@ -330,8 +344,12 @@
     <string name="theme_dark">Ciemny</string>
     <string name="theme_light">Jasny</string>
     <string name="theme_system">Systemowy</string>
+    <string name="to_collection">Do kolekcji</string>
     <string name="too_long">Tekst jest za długi</string>
     <string name="too_many_attempts">Zbyt wiele prób. Odczekaj 15 minut i spróbuj ponownie.</string>
+    <string name="transfer_kept">Pozostawiono bez zmian, bo masz tam już inną ich degustację albo zmieniły się w międzyczasie: %1$s</string>
+    <string name="transfer_progress">%1$s z %2$s…</string>
+    <string name="transfer_stopped">Przerwano w połowie. Nic nie przepadło: zrób to samo jeszcze raz, aby dokończyć.</string>
     <string name="turn_off">Wyłącz</string>
     <string name="unknown_place">Nieznane miejsce</string>
     <string name="unlocked">Odblokowane</string>

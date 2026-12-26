@@ -3,6 +3,7 @@ L = ['en', 'da', 'de', 'sv', 'nb', 'fi', 'nl', 'fr', 'es', 'it', 'pl']
 def row(*v): return dict(zip(L, v))
 
 W = {
+'shown_of': row('%1$s of %2$s', '%1$s af %2$s', '%1$s von %2$s', '%1$s av %2$s', '%1$s av %2$s', '%1$s / %2$s', '%1$s van %2$s', '%1$s sur %2$s', '%1$s de %2$s', '%1$s di %2$s', '%1$s z %2$s'),
 'sort_strongest': row('Strongest', 'Stærkeste', 'Stärkste', 'Starkaste', 'Sterkeste', 'Vahvimmat', 'Sterkste', 'Plus fortes', 'Más fuertes',
     'Più forti', 'Najmocniejsze'),
 'sort_most': row('Most tasted', 'Flest smagt', 'Am häufigsten', 'Mest provade', 'Mest smakt', 'Eniten maistetut', 'Meest geproefd',

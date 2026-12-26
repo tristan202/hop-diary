@@ -82,6 +82,10 @@
     <string name="continent_eu">Europa</string>
     <string name="continent_na">Nordamerika</string>
     <string name="continent_sa">Sydamerika</string>
+    <string name="copied_n">Kopierade: %1$s</string>
+    <string name="copy">Kopiera</string>
+    <string name="copy_text">Inget ändras i den här samlingen. Dina egna provningar kopieras med ölen.</string>
+    <string name="copy_title">Kopiera till %2$s: %1$s</string>
     <string name="create">Skapa</string>
     <string name="create_anyway">Skapa ny ändå</string>
     <string name="create_file">Skapa fil</string>
@@ -224,6 +228,10 @@
     <string name="menu_import_file">Importera säkerhetskopia (.zip/.xml)</string>
     <string name="menu_import_folder">Importera från Beer Library-mapp</string>
     <string name="more_options">Fler alternativ</string>
+    <string name="move">Flytta</string>
+    <string name="move_text">Ölen, bilderna och dina egna provningar försvinner från den här samlingen. En öl som andra också har provat stannar här med deras provningar.</string>
+    <string name="move_title">Flytta till %2$s: %1$s</string>
+    <string name="moved_n">Flyttade: %1$s</string>
     <string name="name_from_brewery">”%1$s” från %2$s</string>
     <string name="network_error">Ingen anslutning till servern</string>
     <string name="new_beer">Ny öl</string>
@@ -264,7 +272,12 @@
     <string name="password">Lösenord</string>
     <string name="password_changed">Lösenordet är bytt</string>
     <string name="passwords_differ">De två nya lösenorden är inte lika</string>
+    <string name="pick_beers">Flytta eller kopiera öl</string>
     <string name="pick_date">Välj datum</string>
+    <string name="pick_none">Välj inga</string>
+    <string name="pick_shown">Välj alla som visas</string>
+    <string name="pick_text">Bocka för ölen. Du kan bara välja öl som du själv har provat eller önskar dig.</string>
+    <string name="picked_n">Valda: %1$s</string>
     <string name="rating">Betyg</string>
     <string name="rating_line">★ %1$s (%2$s)</string>
     <string name="rating_mine">din: %1$s</string>
@@ -311,6 +324,7 @@
     <string name="share_title">Dela öl</string>
     <string name="show_active_days">Visa bara aktiva dagar</string>
     <string name="show_all_days">Visa alla dagar</string>
+    <string name="shown_of">%1$s av %2$s</string>
     <string name="sort">Sortering</string>
     <string name="sort_best">Bästa</string>
     <string name="sort_brewery">Bryggeri</string>
@@ -330,8 +344,12 @@
     <string name="theme_dark">Mörkt</string>
     <string name="theme_light">Ljust</string>
     <string name="theme_system">System</string>
+    <string name="to_collection">Till samling</string>
     <string name="too_long">En text är för lång</string>
     <string name="too_many_attempts">För många försök. Vänta 15 minuter och försök igen.</string>
+    <string name="transfer_kept">Lämnades orörda, eftersom du redan har en annan provning av dem där eller för att de ändrades under tiden: %1$s</string>
+    <string name="transfer_progress">%1$s av %2$s…</string>
+    <string name="transfer_stopped">Det avbröts halvvägs. Inget är förlorat: gör samma sak igen för att bli klar.</string>
     <string name="turn_off">Stäng av</string>
     <string name="unknown_place">Okänd plats</string>
     <string name="unlocked">Upplåst</string>

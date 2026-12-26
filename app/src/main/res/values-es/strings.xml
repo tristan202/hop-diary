@@ -82,6 +82,10 @@
     <string name="continent_eu">Europa</string>
     <string name="continent_na">Norteamérica</string>
     <string name="continent_sa">Sudamérica</string>
+    <string name="copied_n">Copiadas: %1$s</string>
+    <string name="copy">Copiar</string>
+    <string name="copy_text">No cambia nada en esta colección. Tus propias catas se copian con las cervezas.</string>
+    <string name="copy_title">Copiar a %2$s: %1$s</string>
     <string name="create">Crear</string>
     <string name="create_anyway">Crear de todos modos</string>
     <string name="create_file">Crear archivo</string>
@@ -224,6 +228,10 @@
     <string name="menu_import_file">Importar archivo de copia (.zip/.xml)</string>
     <string name="menu_import_folder">Importar desde carpeta de Beer Library</string>
     <string name="more_options">Más opciones</string>
+    <string name="move">Mover</string>
+    <string name="move_text">Las cervezas, sus fotos y tus propias catas salen de esta colección. Una cerveza que otros también han probado se queda aquí con sus catas.</string>
+    <string name="move_title">Mover a %2$s: %1$s</string>
+    <string name="moved_n">Movidas: %1$s</string>
     <string name="name_from_brewery">«%1$s» de %2$s</string>
     <string name="network_error">Sin conexión con el servidor</string>
     <string name="new_beer">Nueva cerveza</string>
@@ -264,7 +272,12 @@
     <string name="password">Contraseña</string>
     <string name="password_changed">Contraseña cambiada</string>
     <string name="passwords_differ">Las dos contraseñas nuevas no coinciden</string>
+    <string name="pick_beers">Mover o copiar cervezas</string>
     <string name="pick_date">Elegir fecha</string>
+    <string name="pick_none">No elegir ninguna</string>
+    <string name="pick_shown">Elegir todas las mostradas</string>
+    <string name="pick_text">Marca las cervezas. Solo puedes elegir las que has probado o deseas.</string>
+    <string name="picked_n">Elegidas: %1$s</string>
     <string name="rating">Valoración</string>
     <string name="rating_line">★ %1$s (%2$s)</string>
     <string name="rating_mine">la tuya: %1$s</string>
@@ -311,6 +324,7 @@
     <string name="share_title">Compartir cerveza</string>
     <string name="show_active_days">Mostrar solo días activos</string>
     <string name="show_all_days">Mostrar todos los días</string>
+    <string name="shown_of">%1$s de %2$s</string>
     <string name="sort">Ordenar</string>
     <string name="sort_best">Mejores</string>
     <string name="sort_brewery">Cervecería</string>
@@ -330,8 +344,12 @@
     <string name="theme_dark">Oscuro</string>
     <string name="theme_light">Claro</string>
     <string name="theme_system">Sistema</string>
+    <string name="to_collection">A la colección</string>
     <string name="too_long">Un texto es demasiado largo</string>
     <string name="too_many_attempts">Demasiados intentos. Espera 15 minutos y vuelve a intentarlo.</string>
+    <string name="transfer_kept">Se dejaron como estaban, porque ya tienes otra cata de ellas allí o cambiaron mientras tanto: %1$s</string>
+    <string name="transfer_progress">%1$s de %2$s…</string>
+    <string name="transfer_stopped">Se detuvo a medias. No se ha perdido nada: repite lo mismo para terminar.</string>
     <string name="turn_off">Desactivar</string>
     <string name="unknown_place">Lugar desconocido</string>
     <string name="unlocked">Desbloqueado</string>

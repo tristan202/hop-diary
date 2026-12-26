@@ -82,6 +82,10 @@
     <string name="continent_eu">Europe</string>
     <string name="continent_na">Amérique du Nord</string>
     <string name="continent_sa">Amérique du Sud</string>
+    <string name="copied_n">Copiées : %1$s</string>
+    <string name="copy">Copier</string>
+    <string name="copy_text">Rien ne change dans cette collection. Vos propres dégustations sont copiées avec les bières.</string>
+    <string name="copy_title">Copier vers %2$s : %1$s</string>
     <string name="create">Créer</string>
     <string name="create_anyway">Créer quand même</string>
     <string name="create_file">Créer un fichier</string>
@@ -224,6 +228,10 @@
     <string name="menu_import_file">Importer un fichier de sauvegarde (.zip/.xml)</string>
     <string name="menu_import_folder">Importer depuis un dossier Beer Library</string>
     <string name="more_options">Plus d\'options</string>
+    <string name="move">Déplacer</string>
+    <string name="move_text">Les bières, leurs photos et vos propres dégustations quittent cette collection. Une bière que d\'autres ont aussi dégustée reste ici avec leurs dégustations.</string>
+    <string name="move_title">Déplacer vers %2$s : %1$s</string>
+    <string name="moved_n">Déplacées : %1$s</string>
     <string name="name_from_brewery">« %1$s » de %2$s</string>
     <string name="network_error">Pas de connexion au serveur</string>
     <string name="new_beer">Nouvelle bière</string>
@@ -264,7 +272,12 @@
     <string name="password">Mot de passe</string>
     <string name="password_changed">Mot de passe modifié</string>
     <string name="passwords_differ">Les deux nouveaux mots de passe ne correspondent pas</string>
+    <string name="pick_beers">Déplacer ou copier des bières</string>
     <string name="pick_date">Choisir la date</string>
+    <string name="pick_none">Ne rien choisir</string>
+    <string name="pick_shown">Choisir toutes les bières affichées</string>
+    <string name="pick_text">Cochez les bières. Seules celles que vous avez dégustées ou souhaitées peuvent être choisies.</string>
+    <string name="picked_n">Choisies : %1$s</string>
     <string name="rating">Note</string>
     <string name="rating_line">★ %1$s (%2$s)</string>
     <string name="rating_mine">la vôtre : %1$s</string>
@@ -311,6 +324,7 @@
     <string name="share_title">Partager la bière</string>
     <string name="show_active_days">Afficher uniquement les jours actifs</string>
     <string name="show_all_days">Afficher tous les jours</string>
+    <string name="shown_of">%1$s sur %2$s</string>
     <string name="sort">Tri</string>
     <string name="sort_best">Meilleures</string>
     <string name="sort_brewery">Brasserie</string>
@@ -330,8 +344,12 @@
     <string name="theme_dark">Sombre</string>
     <string name="theme_light">Clair</string>
     <string name="theme_system">Système</string>
+    <string name="to_collection">Vers la collection</string>
     <string name="too_long">Un texte est trop long</string>
     <string name="too_many_attempts">Trop de tentatives. Attendez 15 minutes et réessayez.</string>
+    <string name="transfer_kept">Laissées telles quelles, car vous en avez déjà une autre dégustation là-bas ou elles ont été modifiées entre-temps : %1$s</string>
+    <string name="transfer_progress">%1$s sur %2$s…</string>
+    <string name="transfer_stopped">L\'opération s\'est arrêtée en cours de route. Rien n\'est perdu : recommencez pour terminer.</string>
     <string name="turn_off">Désactiver</string>
     <string name="unknown_place">Lieu inconnu</string>
     <string name="unlocked">Débloqué</string>
