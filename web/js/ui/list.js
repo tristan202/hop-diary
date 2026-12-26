@@ -14,11 +14,14 @@ const picking = { cid: null, uids: new Set(), to: null }; // choosing beers to m
 
 const countryName = (c) => { try { return (c.length === 2 && new Intl.DisplayNames([language()], { type: 'region' }).of(c.toUpperCase())) || c; } catch { return c; } };
 
-/** A select for one filter part: "" = all. */
+/** A select for one filter part: "" = all. Closed and unused it shows [label]; the open menu lists only the choices. */
 function filterSelect(label, key, values, name, onchange) {
-  const sel = h('select', { 'aria-label': label, style: { width: 'auto' }, onchange: () => onchange(sel.value) },
-    h('option', { value: '' }, `${label}: ${t('filter_all')}`),
-    values.map((v) => h('option', { value: v, selected: String(view.filter[key] ?? '') === v }, `${label}: ${name(v)}`)));
+  const sel = h('select', { 'aria-label': label, title: label, style: { width: 'auto' }, onchange: () => onchange(sel.value),
+    // back to the label only on leaving: at once would trap the arrow keys on "All"
+    onblur: () => { if (!sel.value) sel.selectedIndex = 0; } },
+    h('option', { value: '', hidden: true }, label),
+    h('option', { value: '' }, t('filter_all')),
+    values.map((v) => h('option', { value: v, selected: String(view.filter[key] ?? '') === v }, name(v))));
   return sel;
 }
 
@@ -81,7 +84,7 @@ function listScreen(ctx, wishlist) {
   const set = (key, v) => { view.filter = { ...view.filter, [key]: v }; draw(); };
   const filters = h('div', { class: 'row wrap' },
     filterSelect(t('field_style'), 'style', distinct(here.map((r) => r.style)), (v) => v, (v) => set('style', v)),
-    filterSelect(t('field_country'), 'country', distinct(here.map((r) => r.country)), countryName, (v) => set('country', v)),
+    filterSelect(t('field_country'), 'country', distinct(here.map((r) => r.country)).sort((a, b) => countryName(a).localeCompare(countryName(b), language())), countryName, (v) => set('country', v)),
     wishlist ? null : filterSelect(t('flavors'), 'flavor', FLAVORS.filter((k) => here.some((r) => parseTags(r.mine?.tags).includes(k))),
       (k) => t(`flavor_${k}`), (v) => set('flavor', v)),
     wishlist ? null : filterSelect(t('buy_again'), 'buy_again', ['true', 'false'], (v) => t(v === 'true' ? 'answer_yes' : 'answer_no'),
@@ -92,7 +95,7 @@ function listScreen(ctx, wishlist) {
     let shown = [];
     const count = h('b', { role: 'status' });
     const to = h('select', { 'aria-label': t('to_collection'), style: { width: 'auto' }, onchange: () => { picking.to = Number(to.value); } },
-      others.map((c) => h('option', { value: String(c.id), selected: c.id === picking.to }, `${t('to_collection')}: ${c.name}`)));
+      others.map((c) => h('option', { value: String(c.id), selected: c.id === picking.to }, c.name)));
     const go = [true, false].map((move) => h('button', { class: move ? null : 'tonal', onclick: () => runTransfer(ctx, others.find((c) => c.id === Number(to.value)), move) }, t(move ? 'move' : 'copy')));
     const pick = (uids) => { picking.uids = new Set(uids); draw(); };
     return {
@@ -100,7 +103,7 @@ function listScreen(ctx, wishlist) {
         h('div', { class: 'row' }, count,
           h('button', { class: 'text', onclick: () => pick([...picking.uids, ...shown.filter((r) => r.mine).map((r) => r.uid)]) }, t('pick_shown')),
           h('button', { class: 'text', onclick: () => pick([]) }, t('pick_none'))),
-        h('div', { class: 'row' }, to, go, h('button', { class: 'text', onclick: () => { picking.cid = null; ctx.rerender(); } }, t('cancel')))),
+        h('div', { class: 'row' }, h('span', {}, t('to_collection')), to, go, h('button', { class: 'text', onclick: () => { picking.cid = null; ctx.rerender(); } }, t('cancel')))),
       update(rows) { shown = rows; count.textContent = t('picked_n', picking.uids.size); for (const b of go) b.disabled = !picking.uids.size; },
     };
   }
