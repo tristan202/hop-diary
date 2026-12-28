@@ -88,6 +88,7 @@ import androidx.compose.ui.unit.dp
 import dk.hopdiary.Sort
 import dk.hopdiary.Stats
 import dk.hopdiary.data.Beer
+import dk.hopdiary.data.server.Destination
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -124,6 +125,7 @@ fun ListScreen(
     selected: Long? = null,
     onCollection: (Long?) -> Unit = {},
     ratingLine: ((Beer) -> String?)? = null, // server collections: "votes: 2 · yours: 4"
+    requests: Requests? = null, // signed in: beers waiting for an answer
     pick: Pick? = null, // server collections, when there is another one to move beers to
     listRating: ((Beer) -> Double?)? = null, // server collections: the lodge's rating, shown as the stars
 ) {
@@ -208,6 +210,7 @@ fun ListScreen(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
+            if (chosen == null && requests != null && requests.list.isNotEmpty()) RequestCards(requests)
             OutlinedTextField(
                 value = query,
                 onValueChange = onQuery,
@@ -279,22 +282,23 @@ fun ListScreen(
 }
 
 /** Choosing beers to move or copy: [targets] are the other collections, [chosen] the uids (null = not choosing), [mine] those that can be chosen. */
-class Pick(val targets: List<Pair<Long, String>>, val chosen: Set<String>?, val mine: Set<String>, val onChosen: (Set<String>?) -> Unit, val onTransfer: (Long, Boolean) -> Unit)
+class Pick(val targets: List<Destination>, val chosen: Set<String>?, val mine: Set<String>, val onChosen: (Set<String>?) -> Unit, val onTransfer: (Destination, Boolean) -> Unit)
 
 /** Where to, and the move and copy buttons, each behind a confirmation. */
 @Composable
 private fun PickBar(pick: Pick) {
     var menu by remember { mutableStateOf(false) }
-    var target by rememberSaveable { mutableStateOf(pick.targets.first().first) }
+    var target by rememberSaveable { mutableStateOf(pick.targets.first().target.id) }
     var ask by remember { mutableStateOf<Boolean?>(null) } // true = move, false = copy
-    val to = pick.targets.firstOrNull { it.first == target } ?: pick.targets.first()
+    val to = pick.targets.firstOrNull { it.target.id == target } ?: pick.targets.first()
+    val name = @Composable { d: Destination -> if (d.approval) stringResource(R.string.needs_approval, d.target.name, d.target.owner) else d.target.name }
     val n = pick.chosen.orEmpty().size
     ask?.let { move ->
         AlertDialog(
             onDismissRequest = { ask = null },
-            title = { Text(stringResource(if (move) R.string.move_title else R.string.copy_title, n.toString(), to.second)) },
-            text = { Text(stringResource(if (move) R.string.move_text else R.string.copy_text)) },
-            confirmButton = { TextButton({ ask = null; pick.onTransfer(to.first, move) }) { Text(stringResource(if (move) R.string.move else R.string.copy)) } },
+            title = { Text(stringResource(if (move) R.string.move_title else R.string.copy_title, n.toString(), to.target.name)) },
+            text = { Text(if (to.approval) stringResource(R.string.request_text, to.target.owner) else stringResource(if (move) R.string.move_text else R.string.copy_text)) },
+            confirmButton = { TextButton({ ask = null; pick.onTransfer(to, move) }) { Text(stringResource(if (move) R.string.move else R.string.copy)) } },
             dismissButton = { TextButton({ ask = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
@@ -302,12 +306,12 @@ private fun PickBar(pick: Pick) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
             Box {
                 TextButton({ menu = true }) {
-                    Text(stringResource(R.string.to_collection) + ": " + to.second, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.to_collection) + ": " + name(to), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Icon(Icons.Filled.ArrowDropDown, null)
                 }
                 DropdownMenu(menu, { menu = false }) {
-                    pick.targets.forEach { (id, name) ->
-                        DropdownMenuItem({ Text(name) }, { menu = false; target = id }, trailingIcon = { if (id == to.first) Icon(Icons.Filled.Check, null) })
+                    pick.targets.forEach { d ->
+                        DropdownMenuItem({ Text(name(d)) }, { menu = false; target = d.target.id }, trailingIcon = { if (d == to) Icon(Icons.Filled.Check, null) })
                     }
                 }
             }

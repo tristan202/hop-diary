@@ -84,3 +84,12 @@ test('push returns the server answer even when the follow-up refresh fails', asy
   const res = await store.push({ collection: 1, beers: [], tastings: [] });
   assert.deepEqual(res, { ok: true, rejected: [] });
 });
+
+test('init: guests get their names on tastings but are not members; requests and others are kept', async () => {
+  const me = { user: { id: 1 }, collections: [{ id: 1, name: 'A', members: [{ id: 1, display_name: 'Me' }], guests: [{ id: 9, display_name: 'Guest' }] }], others: [{ id: 2 }], requests: [{ id: 3 }] };
+  const store = createStore({ call: async (m, route) => (route === 'me' ? me : { rev: 1, beers: [], tastings: [] }) });
+  await store.init(); await store.load(1);
+  assert.deepEqual([...store.state.members.keys()], [1]);
+  assert.equal(store.state.names.get(9), 'Guest');
+  assert.deepEqual([store.state.others.length, store.state.requests.length], [1, 1]);
+});

@@ -67,8 +67,8 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
     // source and signedIn update one after the other, so either may be ahead of the other here
     val rows = combine(source, server.signedIn) { s, u -> if (s is Source.Server && u != null) s.id to u.id else null }.flatMapLatest { sel ->
         if (sel == null) flowOf(null)
-        else combine(server.dao.beers(sel.first), server.dao.tastings(sel.first), server.collections) { b, t, cols ->
-            ServerView.rows(b, t, sel.second, ServerView.members(cols.firstOrNull { it.id == sel.first }))
+        else combine(server.dao.beers(sel.first), server.dao.tastings(sel.first), server.collections, server.sending) { b, t, cols, sending ->
+            ServerView.rows(b, t, sel.second, sending.guests[sel.first].orEmpty() + ServerView.members(cols.firstOrNull { it.id == sel.first }))
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
@@ -208,6 +208,35 @@ class BeerViewModel(app: Application) : AndroidViewModel(app) {
     /** A move or copy under way ([done] of [all]), then its outcome in [text]. */
     data class Transfer(val done: Int = 0, val all: Int = 0, val text: String? = null)
     val transfer = MutableStateFlow<Transfer?>(null)
+
+    /** Asks the owner of [to] to take the chosen beers; nothing changes until they do. */
+    fun sendRequest(to: Long, owner: String, move: Boolean) {
+        val from = (source.value as? Source.Server)?.id ?: return
+        val uids = picked.value?.toList().orEmpty()
+        if (uids.isEmpty()) return
+        working { server.sendRequest(from, to, uids, move).let { n -> picked.value = null; str(R.string.request_sent, owner, n.toString()) } }
+    }
+    fun answerRequest(r: dk.hopdiary.data.server.Request, approve: Boolean) = working {
+        val (done, kept) = server.answerRequest(r.id, approve)
+        syncServer()
+        if (!approve) null
+        else listOfNotNull(str(R.string.request_added, r.collection, done.toString()), str(R.string.request_kept, kept.toString()).takeIf { kept > 0 }).joinToString("\n\n")
+    }
+    fun removeRequest(r: dk.hopdiary.data.server.Request) = working { server.removeRequest(r.id); null }
+    /** The request's beers, one line each, or why they could not be fetched. */
+    suspend fun requestBeers(id: Long): List<String> = runCatching { server.requestBeers(id) }.getOrElse { listOf(requestError(it)) }
+
+    /** Runs [block] behind the dialog that stays until it is done, then shows its text; null just closes. */
+    private fun working(block: suspend () -> String?) {
+        if (transfer.value != null) return
+        transfer.value = Transfer()
+        viewModelScope.launch { transfer.value = runCatching { block() }.getOrElse(::requestError)?.let { Transfer(text = it) } }
+    }
+    private fun requestError(e: Throwable) = when ((e as? ApiError)?.code) {
+        "nothing_to_send" -> str(R.string.nothing_to_send)
+        "already_answered", "not_found" -> str(R.string.already_answered)
+        else -> serverError(e)
+    }
 
     fun transfer(to: Long, move: Boolean) {
         val from = (source.value as? Source.Server)?.id ?: return

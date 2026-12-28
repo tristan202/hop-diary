@@ -4,7 +4,22 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 data class User(val id: Long, val username: String, val displayName: String, val isAdmin: Boolean, val canProxy: Boolean = false)
-data class Me(val user: User, val collections: List<ServerCollection>, val ai: String? = null) // ai: the server's AI service ("Gemini"/"Claude"), null without a key
+/** A collection beers can be sent to, and who owns it (0: nobody). */
+data class Target(val id: Long, val name: String, val ownerId: Long, val owner: String)
+
+/** Beers sent to a collection someone else owns. [incoming]: it waits for my answer; otherwise it is one I sent. */
+data class Request(val id: Long, val incoming: Boolean, val user: String, val owner: String, val collection: String, val move: Boolean,
+    val status: String, val n: Int, val done: Int, val kept: Int)
+
+/** What "me" says about sending beers: [mine] and [others] are the collections I am in or not, [guests] the names of people who only sent beers there. */
+data class Sending(val mine: List<Target> = emptyList(), val others: List<Target> = emptyList(), val guests: Map<Long, Map<Long, String>> = emptyMap(), val requests: List<Request> = emptyList()) {
+    /** Where collection [from]'s beers can go: my other collections, then those whose owner must agree first. */
+    fun targets(from: Long, me: Long): List<Destination> =
+        (mine.filter { it.id != from } + others).map { Destination(it, it.ownerId != 0L && it.ownerId != me) }.sortedBy { it.approval }
+}
+data class Destination(val target: Target, val approval: Boolean)
+
+data class Me(val user: User, val collections: List<ServerCollection>, val ai: String? = null, val sending: Sending = Sending()) // ai: the server's AI service ("Gemini"/"Claude"), null without a key
 
 /** One sync pull. Rows the server marks deleted come only in [deletedBeers] and [deletedTastings]. */
 data class Pull(
@@ -44,7 +59,28 @@ object ServerJson {
                 members = c.optJSONArray("members")?.objects()?.joinToString("\n") { "${it.getLong("id")}\t${it.str("display_name")}" }.orEmpty(),
             )
         }
-        return Me(user(o.getJSONObject("user")), cols, if (o.isNull("ai")) null else o.getString("ai"))
+        return Me(user(o.getJSONObject("user")), cols, if (o.isNull("ai")) null else o.getString("ai"), sending(o))
+    }
+
+    /** All empty from a server older than 2.9. */
+    private fun sending(o: JSONObject): Sending {
+        fun target(c: JSONObject) = Target(c.getLong("id"), c.str("name"), c.optLong("owner_id"), c.str("owner"))
+        val cols = o.getJSONArray("collections").objects()
+        return Sending(
+            mine = cols.map(::target),
+            others = o.optJSONArray("others")?.objects()?.map(::target).orEmpty(),
+            guests = cols.associate { c -> c.getLong("id") to c.optJSONArray("guests")?.objects()?.associate { it.getLong("id") to it.str("display_name") }.orEmpty() },
+            requests = o.optJSONArray("requests")?.objects()?.map { r ->
+                Request(r.getLong("id"), r.optBoolean("incoming"), r.str("user"), r.str("owner"), r.str("collection"), r.optBoolean("move"), r.str("status"),
+                    r.optInt("n"), r.optInt("done"), r.optInt("kept"))
+            }.orEmpty(),
+        )
+    }
+
+    /** The beers of a request, one line each. */
+    fun parseRequest(s: String): List<String> = JSONObject(s).getJSONArray("beers").objects().map { b ->
+        listOf(b.str("name"), b.str("brewery"), b.str("style"), b.num("rating")?.takeIf { it > 0 }?.let { "★ " + it.toString().removeSuffix(".0") }.orEmpty(), b.str("date"))
+            .filter { it.isNotEmpty() }.joinToString(" · ")
     }
 
     fun parseLogin(s: String): Pair<String, User> = JSONObject(s).let { it.getString("token") to user(it.getJSONObject("user")) }

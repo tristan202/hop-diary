@@ -12,6 +12,12 @@ function image_name($v): string {
     return $v;
 }
 
+function store_image(string $path, string $bytes): void {
+    if (!is_dir(dirname($path)) && !mkdir(dirname($path), 0755, true) && !is_dir(dirname($path))) throw new RuntimeException("cannot create " . dirname($path));
+    $tmp = "$path.tmp" . bin2hex(random_bytes(4));
+    if (file_put_contents($tmp, $bytes) !== strlen($bytes) || !rename($tmp, $path)) { @unlink($tmp); throw new RuntimeException("cannot write $path"); }
+}
+
 function route_image_put(PDO $db, array $req): array {
     $u = current_user($db, $req['server']);
     $c = collection_for($db, $u, $req['query']['collection'] ?? 0);
@@ -21,11 +27,7 @@ function route_image_put(PDO $db, array $req): array {
     if (hash('sha256', $bytes) . '.jpg' !== $name) fail(400, 'hash_mismatch');
     if (strncmp($bytes, "\xFF\xD8\xFF", 3) !== 0) fail(400, 'not_jpeg');
     $path = image_path($req['cfg'], $c, $name);
-    if (!is_file($path)) {
-        if (!is_dir(dirname($path)) && !mkdir(dirname($path), 0755, true) && !is_dir(dirname($path))) throw new RuntimeException("cannot create " . dirname($path));
-        $tmp = "$path.tmp" . bin2hex(random_bytes(4));
-        if (file_put_contents($tmp, $bytes) !== strlen($bytes) || !rename($tmp, $path)) { @unlink($tmp); throw new RuntimeException("cannot write $path"); }
-    }
+    if (!is_file($path)) store_image($path, $bytes);
     $q = $db->prepare('SELECT 1 FROM images WHERE collection_id = ? AND name = ?');
     $q->execute([$c, $name]);
     if (!$q->fetch()) $db->prepare('INSERT INTO images (name, collection_id, created) VALUES (?, ?, ?)')->execute([$name, $c, now_ms()]);

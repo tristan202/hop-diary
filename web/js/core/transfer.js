@@ -8,6 +8,12 @@ const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
 const same = (a, b) => TASTING.every((k) => a[k] === b[k]);
 const blank = (v) => v === null || v === undefined || v === '';
 
+/** Where the open collection's beers can go: my other collections, then those whose owner must agree first (approval: true). */
+export function targets({ me, collections, others = [], collectionId }) {
+  return [...collections.filter((c) => c.id !== collectionId), ...others].map((c) => ({ ...c, approval: !!c.owner_id && c.owner_id !== me?.id }))
+    .sort((a, b) => a.approval - b.approval);
+}
+
 /** Copies first and removes only what the server took, so stopping halfway loses nothing: the same move again finishes it.
  *  Returns {done, kept, rejected}: kept = my different tasting is already there, or the beer changed meanwhile. */
 export async function transfer({ api, me, from, to, uids, move, onProgress = () => {}, size = 50 }) {

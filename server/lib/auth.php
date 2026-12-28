@@ -80,16 +80,27 @@ function route_logout(PDO $db, array $req): array {
 
 function route_me(PDO $db, array $req): array {
     $u = current_user($db, $req['server']);
-    $q = $db->prepare('SELECT c.id, c.name FROM collections c JOIN members m ON m.collection_id = c.id WHERE m.user_id = ? ORDER BY c.name');
+    $q = $db->prepare('SELECT c.id, c.name, c.owner_id, o.display_name AS owner FROM collections c JOIN members m ON m.collection_id = c.id LEFT JOIN users o ON o.id = c.owner_id WHERE m.user_id = ? ORDER BY c.name');
     $q->execute([$u['id']]);
     $mem = $db->prepare('SELECT u.id, u.display_name FROM members m JOIN users u ON u.id = m.user_id WHERE m.collection_id = ? ORDER BY u.display_name');
+    // people whose tastings came along with a beer they sent here
+    $guests = $db->prepare('SELECT DISTINCT u.id, u.display_name FROM tastings t JOIN beers b ON b.uid = t.beer_uid JOIN users u ON u.id = t.user_id
+        LEFT JOIN members m ON m.collection_id = b.collection_id AND m.user_id = t.user_id
+        WHERE b.collection_id = ? AND b.deleted = 0 AND t.deleted = 0 AND m.user_id IS NULL ORDER BY u.id');
+    $people = fn($rows) => array_map(fn($m) => ['id' => (int)$m['id'], 'display_name' => $m['display_name']], $rows);
     $cols = [];
     foreach ($q->fetchAll() as $c) {
         $mem->execute([$c['id']]);
-        $cols[] = ['id' => (int)$c['id'], 'name' => $c['name'],
-            'members' => array_map(fn($m) => ['id' => (int)$m['id'], 'display_name' => $m['display_name']], $mem->fetchAll())];
+        $guests->execute([$c['id']]);
+        $cols[] = ['id' => (int)$c['id'], 'name' => $c['name'], 'owner_id' => (int)$c['owner_id'], 'owner' => (string)$c['owner'],
+            'members' => $people($mem->fetchAll()), 'guests' => $people($guests->fetchAll())];
     }
-    return ['user' => $u, 'collections' => $cols, 'ai' => ai_service($req['cfg'])]; // the web app shows "Search the web" only with a service
+    // collections I am not in but can send beers to, once their owner agrees: only the name and the owner
+    $q = $db->prepare('SELECT c.id, c.name, c.owner_id, o.display_name AS owner FROM collections c JOIN users o ON o.id = c.owner_id AND o.disabled = 0
+        LEFT JOIN members m ON m.collection_id = c.id AND m.user_id = ? WHERE m.user_id IS NULL ORDER BY c.name');
+    $q->execute([$u['id']]);
+    $others = array_map(fn($c) => ['id' => (int)$c['id'], 'name' => $c['name'], 'owner_id' => (int)$c['owner_id'], 'owner' => $c['owner']], $q->fetchAll());
+    return ['user' => $u, 'collections' => $cols, 'others' => $others, 'requests' => requests_of($db, $u['id']), 'ai' => ai_service($req['cfg'])]; // the web app shows "Search the web" only with a service
 }
 
 function route_password(PDO $db, array $req): array {

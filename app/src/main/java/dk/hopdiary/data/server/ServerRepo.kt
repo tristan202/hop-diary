@@ -27,6 +27,9 @@ class ServerRepo(ctx: Context, private val library: Library) {
     val signedIn: StateFlow<User?> = _signedIn
     val base: String? get() = prefs.getString("base", null)
     val collections = dao.collections()
+    private val _sending = MutableStateFlow(prefs.getString("me", null)?.let { runCatching { ServerJson.parseMe(it).sending }.getOrNull() } ?: Sending())
+    /** Where beers can be sent, and the requests waiting or answered, as of the last [refreshMe]. */
+    val sending: StateFlow<Sending> = _sending
 
     sealed interface LogoutResult { data object Done : LogoutResult; data class Unsent(val count: Int) : LogoutResult }
     data class SyncOutcome(val rejected: List<Rejected>)
@@ -68,7 +71,8 @@ class ServerRepo(ctx: Context, private val library: Library) {
 
     /** Collections and their members; collections I was taken out of are dropped from the phone. */
     suspend fun refreshMe(): Me = guarded {
-        val me = api().me()
+        val raw = api().me()
+        val me = ServerJson.parseMe(raw)
         db.withTransaction {
             val revs = dao.collectionsNow().associate { it.id to it.rev }
             dao.upsertCollections(me.collections.map { it.copy(rev = revs[it.id] ?: 0) })
@@ -76,7 +80,8 @@ class ServerRepo(ctx: Context, private val library: Library) {
             dao.dropTastingsExcept(keep); dao.dropBeersExcept(keep); dao.dropCollectionsExcept(keep)
         }
         _signedIn.value = me.user
-        prefs.edit().putString("ai", me.ai).apply()
+        prefs.edit().putString("ai", me.ai).putString("me", raw).apply()
+        _sending.value = me.sending
         // the rights can change on the server (can_proxy is set by an administrator): keep the stored copy in step
         prefs.getString("user", null)?.let { s -> prefs.edit().putString("user", JSONObject(s).put("is_admin", me.user.isAdmin).put("can_proxy", me.user.canProxy).toString()).apply() }
         me
@@ -178,6 +183,15 @@ class ServerRepo(ctx: Context, private val library: Library) {
         } finally { runCatching { sync(from); sync(to) } } // the next sync catches up
     }
 
+    /** Offers my beers [uids] to a collection someone else owns; unsent edits go to the server first. The number sent. */
+    suspend fun sendRequest(from: Long, to: Long, uids: List<String>, move: Boolean): Int {
+        sync(from)
+        return guarded { api().sendRequest(from, to, uids, move) }.also { runCatching { refreshMe() } }
+    }
+    suspend fun requestBeers(id: Long) = guarded { api().request(id) }
+    suspend fun answerRequest(id: Long, approve: Boolean) = try { guarded { api().answerRequest(id, approve) } } finally { runCatching { refreshMe() } }
+    suspend fun removeRequest(id: Long) = try { guarded { api().removeRequest(id) } } finally { runCatching { refreshMe() } }
+
     /** Sends what it can first. With changes still unsent and no [force], nothing is deleted. */
     suspend fun logout(force: Boolean): LogoutResult {
         if (_signedIn.value != null) for (c in dao.collectionsNow()) runCatching { sync(c.id) }
@@ -186,6 +200,7 @@ class ServerRepo(ctx: Context, private val library: Library) {
         runCatching { api().logout() }
         wipeLocal()
         prefs.edit().clear().apply()
+        _sending.value = Sending()
         _signedIn.value = null
         return LogoutResult.Done
     }

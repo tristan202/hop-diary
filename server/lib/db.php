@@ -27,7 +27,7 @@ function short_text(string $s, int $max = 100): string {
 
 function is_mysql(PDO $db): bool { return $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql'; }
 
-const SCHEMA = 1; // raise it when migrate() gains a table or column, so ensure_schema() runs it on sites already in use
+const SCHEMA = 2; // raise it when migrate() gains a table or column, so ensure_schema() runs it on sites already in use
 
 /** Brings an older database up to date on the first request after an upload; install.php is long gone by then. */
 function ensure_schema(PDO $db): void {
@@ -47,7 +47,7 @@ function migrate(PDO $db): void {
         'tokens' => "hash CHAR(64) NOT NULL PRIMARY KEY, user_id INT NOT NULL, label {$s(100)},
             created BIGINT NOT NULL DEFAULT 0, last_used BIGINT NOT NULL DEFAULT 0",
         'login_attempts' => "id $id, k VARCHAR(190) NOT NULL, at BIGINT NOT NULL",
-        'collections' => "id $id, name {$s(100)}, created BIGINT NOT NULL DEFAULT 0",
+        'collections' => "id $id, name {$s(100)}, created BIGINT NOT NULL DEFAULT 0, owner_id INT NOT NULL DEFAULT 0",
         'members' => "collection_id INT NOT NULL, user_id INT NOT NULL, PRIMARY KEY (collection_id, user_id)",
         'beers' => "uid CHAR(36) NOT NULL PRIMARY KEY, collection_id INT NOT NULL, name {$s(200)}, brewery {$s(200)},
             style {$s(100)}, country {$s(100)}, abv DOUBLE NULL, ibu DOUBLE NULL, blg DOUBLE NULL, ebc {$s(50)},
@@ -60,11 +60,16 @@ function migrate(PDO $db): void {
             rev BIGINT NOT NULL DEFAULT 0, PRIMARY KEY (beer_uid, user_id)",
         'images' => "name CHAR(68) NOT NULL, collection_id INT NOT NULL, created BIGINT NOT NULL DEFAULT 0,
             PRIMARY KEY (collection_id, name)",
+        // beers offered to a collection someone else owns (2.9): status pending, approved or rejected
+        'requests' => "id $id, user_id INT NOT NULL, from_id INT NOT NULL, to_id INT NOT NULL, move INT NOT NULL DEFAULT 0, status {$s(10)},
+            created BIGINT NOT NULL DEFAULT 0, done INT NOT NULL DEFAULT 0, kept INT NOT NULL DEFAULT 0",
+        'request_beers' => "request_id INT NOT NULL, beer_uid CHAR(36) NOT NULL, PRIMARY KEY (request_id, beer_uid)",
         'meta' => "k VARCHAR(32) NOT NULL PRIMARY KEY, v BIGINT NOT NULL DEFAULT 0",
         'ai_usage' => "user_id INT NOT NULL, day CHAR(10) NOT NULL, n INT NOT NULL DEFAULT 0, PRIMARY KEY (user_id, day)", // AI calls per day (2.3)
     ];
     foreach ($tables as $t => $cols) $db->exec("CREATE TABLE IF NOT EXISTS $t ($cols)$tail");
     // columns added after 2.0: a database made then gets them here
+    add_column($db, 'collections', 'owner_id', 'INT NOT NULL DEFAULT 0');
     add_column($db, 'users', 'can_proxy', 'INT NOT NULL DEFAULT 0');
     add_column($db, 'tastings', 'tags', $s(500));
     add_column($db, 'tastings', 'buy_again', 'INT NULL');

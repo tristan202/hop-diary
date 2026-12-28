@@ -20,7 +20,14 @@ class ServerApi(base: String, private val token: () -> String?) {
         call("POST", "login", body = JSONObject().put("username", username).put("password", password).put("device", device).toString()),
     )
     suspend fun logout() { call("POST", "logout", body = "{}") }
-    suspend fun me() = ServerJson.parseMe(call("GET", "me"))
+    suspend fun me() = call("GET", "me") // raw: ServerRepo keeps it
+    suspend fun sendRequest(from: Long, to: Long, uids: List<String>, move: Boolean) = JSONObject(call("POST", "requests",
+        body = JSONObject().put("from", from).put("to", to).put("uids", org.json.JSONArray(uids)).put("move", move).toString())).getInt("n")
+    suspend fun request(id: Long) = ServerJson.parseRequest(call("GET", "request", mapOf("id" to "$id")))
+    /** Beers added and beers left with the sender. The server copies the photos meanwhile, so it may take its time. */
+    suspend fun answerRequest(id: Long, approve: Boolean) = JSONObject(call("POST", "request_answer",
+        body = JSONObject().put("id", id).put("approve", approve).toString(), timeout = 300_000)).let { it.getInt("done") to it.getInt("kept") }
+    suspend fun removeRequest(id: Long) { call("POST", "request_remove", body = JSONObject().put("id", id).toString()) }
     suspend fun pull(collection: Long, since: Long) = ServerJson.parsePull(call("GET", "sync", mapOf("collection" to "$collection", "since" to "$since")), collection)
     suspend fun push(json: String) = ServerJson.parsePush(call("POST", "sync", body = json))
     suspend fun putImage(collection: Long, name: String, file: File) {

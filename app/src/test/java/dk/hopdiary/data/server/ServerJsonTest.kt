@@ -145,4 +145,20 @@ class ServerJsonTest {
         assertTrue(ServerJson.aiError(ApiError(429, "ai_limit")) is dk.hopdiary.data.Vision.DailyLimit)
         assertTrue(ServerJson.aiError(ApiError(502, "ai_failed")) is ApiError)
     }
+
+    @Test fun meSaysWhereBeersCanBeSentAndWhatWaits() {
+        val s = ServerJson.parseMe("""{"user":{"id":1,"username":"allan","display_name":"Lord Allan","is_admin":true},"ai":null,
+            "collections":[{"id":3,"name":"Magnum Opus","owner_id":0,"owner":"","members":[],"guests":[{"id":9,"display_name":"Lord Bo"}]},
+                {"id":4,"name":"Shared","owner_id":2,"owner":"Lord Puddi","members":[]},{"id":5,"name":"Allans","owner_id":1,"owner":"Lord Allan","members":[]}],
+            "others":[{"id":6,"name":"Puddis","owner_id":2,"owner":"Lord Puddi"}],
+            "requests":[{"id":7,"incoming":true,"user":"Lord Bo","owner":"Lord Allan","collection":"Allans","move":true,"status":"pending","n":12,"done":0,"kept":0}]}""").sending
+        assertEquals(listOf(5L to false, 4L to true, 6L to true), s.targets(3, me = 1).map { it.target.id to it.approval })
+        assertEquals(mapOf(9L to "Lord Bo"), s.guests[3])
+        assertEquals(listOf(Request(7, true, "Lord Bo", "Lord Allan", "Allans", true, "pending", 12, 0, 0)), s.requests)
+        val old = ServerJson.parseMe("""{"user":{"id":1,"username":"a","display_name":"A","is_admin":false},"collections":[{"id":3,"name":"X","members":[]},{"id":4,"name":"Y","members":[]}]}""").sending
+        assertEquals(listOf(4L to false), old.targets(3, 1).map { it.target.id to it.approval }) // a 2.8 server
+    }
+
+    @Test fun requestBeersBecomeLines() = assertEquals(listOf("Ale · Rise · ★ 4 · 2024-05-04", "Two · ★ 3.5"), ServerJson.parseRequest(
+        """{"ok":true,"beers":[{"name":"Ale","brewery":"Rise","style":"","rating":4,"date":"2024-05-04"},{"name":"Two","brewery":"","style":"","rating":3.5,"date":""}]}"""))
 }

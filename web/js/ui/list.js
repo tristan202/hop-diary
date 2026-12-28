@@ -4,9 +4,10 @@ import { FLAVORS, parseTags } from '../core/flavors.js';
 import { OCCASIONS } from '../core/occasion.js';
 import { toRows } from '../core/rows.js';
 import { filterRows, distinct } from '../core/edit.js';
-import { transfer } from '../core/transfer.js';
+import { transfer, targets } from '../core/transfer.js';
 import { ratingLine, photo, confirmDialog } from './common.js';
 import { errorText } from './shell.js';
+import { requestCards } from './requests.js';
 
 const SORTS = ['NEWEST', 'BEST', 'NAME', 'BREWERY', 'STRONGEST', 'MOST'];
 const view = { query: '', sort: localStorage.getItem('hopdiary.sort') || 'NEWEST', filter: {} };
@@ -29,7 +30,19 @@ function filterSelect(label, key, values, name, onchange) {
 async function runTransfer(ctx, to, move) {
   const { me, collectionId: from } = ctx.store.state;
   const uids = [...picking.uids];
-  if (!(await confirmDialog(t(move ? 'move_title' : 'copy_title', uids.length, to.name), t(move ? 'move_text' : 'copy_text'), t(move ? 'move' : 'copy')))) return;
+  const question = t(move ? 'move_title' : 'copy_title', uids.length, to.name);
+  if (to.approval) {
+    if (!(await confirmDialog(question, t('request_text', to.owner), t(move ? 'move' : 'copy')))) return;
+    try {
+      const r = await ctx.api.call('POST', 'requests', { body: { from, to: to.id, uids, move } });
+      picking.cid = null;
+      ctx.toast(t('request_sent', to.owner, r.n));
+      await ctx.store.init();
+    } catch (e) { ctx.toast(errorText(e)); }
+    ctx.rerender();
+    return;
+  }
+  if (!(await confirmDialog(question, t(move ? 'move_text' : 'copy_text'), t(move ? 'move' : 'copy')))) return;
   const status = h('p', { role: 'status' }, t('loading'));
   const close = h('button', { type: 'button', disabled: true, onclick: () => dlg.close() }, t('close'));
   const dlg = h('dialog', { oncancel: (e) => { if (close.disabled) e.preventDefault(); }, onclose: () => dlg.remove() }, h('div', { class: 'stack' }, status, close));
@@ -49,7 +62,7 @@ async function runTransfer(ctx, to, move) {
 
 function listScreen(ctx, wishlist) {
   const s = ctx.store.state;
-  const others = s.collections.filter((c) => c.id !== s.collectionId);
+  const others = targets(s);
   const choosing = picking.cid !== null && picking.cid === s.collectionId;
   ctx.setTitle(wishlist ? t('wishlist') : s.collections.find((c) => c.id === s.collectionId)?.name ?? 'Hop Diary');
   const rows = toRows(s);
@@ -95,7 +108,7 @@ function listScreen(ctx, wishlist) {
     let shown = [];
     const count = h('b', { role: 'status' });
     const to = h('select', { 'aria-label': t('to_collection'), style: { width: 'auto' }, onchange: () => { picking.to = Number(to.value); } },
-      others.map((c) => h('option', { value: String(c.id), selected: c.id === picking.to }, c.name)));
+      others.map((c) => h('option', { value: String(c.id), selected: c.id === picking.to }, c.approval ? t('needs_approval', c.name, c.owner) : c.name)));
     const go = [true, false].map((move) => h('button', { class: move ? null : 'tonal', onclick: () => runTransfer(ctx, others.find((c) => c.id === Number(to.value)), move) }, t(move ? 'move' : 'copy')));
     const pick = (uids) => { picking.uids = new Set(uids); draw(); };
     return {
@@ -110,6 +123,7 @@ function listScreen(ctx, wishlist) {
   const start = () => { picking.cid = s.collectionId; picking.uids = new Set(); ctx.rerender(); };
   draw();
   return h('div', { class: 'stack' },
+    choosing ? null : requestCards(ctx),
     h('div', { class: 'row' }, h('div', { class: 'grow' }, search), sort),
     filters,
     pickBar ? pickBar.el : others.length && here.some((r) => r.mine) ? h('button', { class: 'text', onclick: start }, t('pick_beers')) : null,

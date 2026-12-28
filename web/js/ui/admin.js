@@ -67,11 +67,14 @@ export function adminScreen(ctx) {
     collsBox.replaceChildren(...colls.map((c) => {
       const name = h('input', { value: c.name, 'aria-label': t('field_name') });
       const boxes = users.map((u) => h('input', { type: 'checkbox', value: String(u.id), checked: c.member_ids.includes(u.id) }));
+      const owner = h('select', { style: { width: 'auto' } }, h('option', { value: '0' }, t('no_owner')),
+        users.map((u) => h('option', { value: String(u.id), selected: u.id === c.owner_id }, u.display_name)));
       const save = () => run(() => ctx.api.call('POST', 'admin/collection',
-        { body: { id: c.id, name: name.value, member_ids: boxes.filter((b) => b.checked).map((b) => Number(b.value)) } })).then(refreshMe);
+        { body: { id: c.id, name: name.value, owner_id: Number(owner.value), member_ids: boxes.filter((b) => b.checked).map((b) => Number(b.value)) } })).then(refreshMe);
       return h('div', { class: 'card stack' },
         h('div', { class: 'row' }, name),
         h('div', { class: 'row' }, ...users.map((u, i) => h('label', { class: 'row' }, boxes[i], u.display_name))),
+        h('label', { class: 'row' }, h('span', {}, t('owner')), owner),
         h('div', {}, h('button', { class: 'tonal', onclick: save }, t('save'))));
     }));
   }
@@ -102,5 +105,5 @@ export function adminScreen(ctx) {
   reload().catch((e) => { msg.textContent = errorText(e); });
   return h('div', { class: 'stack' }, msg,
     h('h2', {}, t('members')), usersBox, newUser,
-    h('h2', {}, t('collections')), collsBox, newColl);
+    h('h2', {}, t('collections')), h('p', { class: 'muted small' }, t('owner_help')), collsBox, newColl);
 }

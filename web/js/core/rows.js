@@ -24,7 +24,7 @@ export function toRows(state) {
     if (b.deleted) continue;
     const ts = byBeer.get(b.uid) ?? [];
     const others = ts.filter((t) => t.user_id !== meId).sort((a, c) => a.user_id - c.user_id)
-      .map((t) => ({ ...t, display_name: state.members?.get(t.user_id) ?? null }));
+      .map((t) => ({ ...t, display_name: (state.names ?? state.members)?.get(t.user_id) ?? null }));
     rows.push({ ...b, mine: ts.find((t) => t.user_id === meId) ?? null, others, tastings: ts, ...avgOf(ts) });
   }
   return rows;

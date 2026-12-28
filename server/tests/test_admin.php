@@ -33,7 +33,7 @@ function test_create_user_and_collection_with_members(): void {
     eq(200, handle($db, 'POST', 'admin/collection', [], ['id' => $lodge, 'member_ids' => [$pid, $bo]], $a)[0]);
     eq(400, handle($db, 'POST', 'admin/collection', [], ['id' => $lodge, 'member_ids' => [999]], $a)[0]);
     [, $j] = handle($db, 'GET', 'admin/collections', [], null, $a);
-    eq([['id' => $lodge, 'name' => 'Magnum Opus', 'member_ids' => [$pid, $bo]]], $j['collections']);
+    eq([['id' => $lodge, 'name' => 'Magnum Opus', 'owner_id' => 0, 'member_ids' => [$pid, $bo]]], $j['collections']);
     [, $j] = handle($db, 'GET', 'me', [], null, login_as($db, 'puddi'));
     eq('Magnum Opus', $j['collections'][0]['name']);
     eq(['Lord Bo', 'Lord Puddi'], array_column($j['collections'][0]['members'], 'display_name'));

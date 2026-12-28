@@ -47,9 +47,9 @@ function route_admin_collections(PDO $db, array $req): array {
     require_admin($db, $req);
     $mem = $db->prepare('SELECT user_id FROM members WHERE collection_id = ? ORDER BY user_id');
     $out = [];
-    foreach ($db->query('SELECT id, name FROM collections ORDER BY name')->fetchAll() as $c) {
+    foreach ($db->query('SELECT id, name, owner_id FROM collections ORDER BY name')->fetchAll() as $c) {
         $mem->execute([$c['id']]);
-        $out[] = ['id' => (int)$c['id'], 'name' => $c['name'], 'member_ids' => array_map('intval', $mem->fetchAll(PDO::FETCH_COLUMN))];
+        $out[] = ['id' => (int)$c['id'], 'name' => $c['name'], 'owner_id' => (int)$c['owner_id'], 'member_ids' => array_map('intval', $mem->fetchAll(PDO::FETCH_COLUMN))];
     }
     return ['collections' => $out];
 }
@@ -74,6 +74,12 @@ function route_admin_update_collection(PDO $db, array $req): array {
         if ($name === '' || text_len($name) > 100) fail(400, 'bad_name');
         $db->prepare('UPDATE collections SET name = ? WHERE id = ?')->execute([$name, $id]);
     }
+    if (isset($b['owner_id'])) {
+        $q = $db->prepare('SELECT 1 FROM users WHERE id = ?');
+        $q->execute([(int)$b['owner_id']]);
+        if ((int)$b['owner_id'] !== 0 && !$q->fetch()) fail(400, 'unknown_user');
+        $db->prepare('UPDATE collections SET owner_id = ? WHERE id = ?')->execute([(int)$b['owner_id'], $id]);
+    }
     if (isset($b['member_ids'])) {
         $ids = array_values(array_unique(array_map('intval', (array)$b['member_ids'])));
         $known = $ids ? $db->query('SELECT COUNT(*) FROM users WHERE id IN (' . implode(',', $ids) . ')')->fetchColumn() : 0;
@@ -84,5 +90,9 @@ function route_admin_update_collection(PDO $db, array $req): array {
         foreach ($ids as $u) $ins->execute([$id, $u]);
         $db->commit();
     }
+    $q = $db->prepare('SELECT owner_id FROM collections WHERE id = ?');
+    $q->execute([$id]);
+    $owner = (int)$q->fetchColumn();
+    if ($owner && !is_member($db, $owner, $id)) $db->prepare('INSERT INTO members (collection_id, user_id) VALUES (?, ?)')->execute([$id, $owner]); // the owner is always in
     return [];
 }

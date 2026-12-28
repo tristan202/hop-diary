@@ -2,6 +2,8 @@
 export function createStore(api) {
   const state = {
     me: null, collections: [], collectionId: null, members: new Map(),
+    names: new Map(), // members, and guests whose tastings came along with a beer
+    others: [], requests: [], // collections to send beers to with their owner's consent, and what is waiting or answered
     beers: new Map(), tastings: new Map(), rev: 0, loading: false, error: null,
   };
   const subs = new Set();
@@ -17,6 +19,7 @@ export function createStore(api) {
   function setMembers() {
     const c = state.collections.find((x) => x.id === state.collectionId);
     state.members = new Map((c?.members ?? []).map((m) => [m.id, m.display_name]));
+    state.names = new Map([...(c?.guests ?? []).map((m) => [m.id, m.display_name]), ...state.members]);
   }
 
   return {
@@ -28,6 +31,8 @@ export function createStore(api) {
       state.me = me.user;
       state.ai = me.ai ?? null; // "Gemini"/"Claude" when the server has an AI key for "Search the web"
       state.collections = me.collections;
+      state.others = me.others ?? [];
+      state.requests = me.requests ?? [];
       setMembers();
       notify();
     },

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { transfer } from '../js/core/transfer.js';
+import { transfer, targets } from '../js/core/transfer.js';
 
 const A = `${'a'.repeat(64)}.jpg`, B = `${'b'.repeat(64)}.jpg`;
 const beer = (uid, name, o = {}) => ({ uid, name, brewery: 'Br', style: '', country: '', abv: null, ibu: null, blg: null, ebc: '', bottle_size: '', barcode: '', images: [], deleted: false, rev: 1, ...o });
@@ -106,4 +106,11 @@ test("beers I have not tasted are left out", async () => {
   const f = fake({ beers: [beer('x', 'Pils')], tastings: [taste('x', 2)] }, { beers: [], tastings: [] });
   assert.deepEqual(await run(f, ['x']), { done: 0, kept: 0, rejected: [] });
   assert.deepEqual(f.pushes, []);
+});
+
+test('targets: my own collections first, then those whose owner must agree', () => {
+  const s = { me: { id: 1 }, collectionId: 1, collections: [{ id: 1, name: 'Open', owner_id: 0 }, { id: 2, name: 'Shared, Puddis', owner_id: 2 }, { id: 3, name: 'Mine', owner_id: 1 }, { id: 4, name: 'Lodge', owner_id: 0 }],
+    others: [{ id: 5, name: 'Bos', owner_id: 3, owner: 'Bo' }] };
+  assert.deepEqual(targets(s).map((c) => [c.id, c.approval]), [[3, false], [4, false], [2, true], [5, true]]);
+  assert.deepEqual(targets({ me: { id: 1 }, collectionId: 1, collections: [{ id: 1, name: 'A' }, { id: 2, name: 'B' }] }).map((c) => c.approval), [false]); // a 2.8 server
 });

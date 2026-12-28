@@ -6,6 +6,7 @@ require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/admin.php';
 require_once __DIR__ . '/sync.php';
 require_once __DIR__ . '/images.php';
+require_once __DIR__ . '/requests.php';
 require_once __DIR__ . '/websearch.php';
 
 final class ApiError extends Exception {
@@ -49,6 +50,10 @@ function routes(): array {
         'POST sync' => 'route_push',
         'PUT image' => 'route_image_put',
         'GET image' => 'route_image_get',
+        'POST requests' => 'route_request_create',
+        'GET request' => 'route_request_get',
+        'POST request_answer' => 'route_request_answer',
+        'POST request_remove' => 'route_request_remove',
         'POST search_web' => 'route_search_web',
         'POST read_label' => 'route_read_label',
     ];

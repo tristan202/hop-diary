@@ -101,6 +101,7 @@ private fun App(vm: BeerViewModel) {
     } else null
     val picked by vm.picked.collectAsStateWithLifecycle()
     val transfer by vm.transfer.collectAsStateWithLifecycle()
+    val sending by vm.server.sending.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) } // NEW = new beer, SCAN = new beer, scanning first
     var prefill by remember { mutableStateOf<Beer?>(null) } // a new beer filled in from Catalog.beer
@@ -246,11 +247,13 @@ private fun App(vm: BeerViewModel) {
             },
             pick = (source as? Source.Server)?.let { s ->
                 dk.hopdiary.ui.Pick(
-                    targets = collections.filter { it.id != s.id }.map { it.id to it.name }, chosen = picked,
+                    targets = sending.targets(s.id, user?.id ?: -1), chosen = picked,
                     mine = rows.orEmpty().filter { it.mine != null }.map { it.beer.uid }.toSet(),
-                    onChosen = { vm.picked.value = it }, onTransfer = vm::transfer,
+                    onChosen = { vm.picked.value = it },
+                    onTransfer = { to, move -> if (to.approval) vm.sendRequest(to.target.id, to.target.owner, move) else vm.transfer(to.target.id, move) },
                 )
             }?.takeIf { it.targets.isNotEmpty() },
+            requests = if (user == null) null else dk.hopdiary.ui.Requests(sending.requests, vm::requestBeers, { r, yes -> vm.answerRequest(r, yes) }, { vm.removeRequest(it) }),
             listRating = rows?.associateBy { it.beer.id }?.let { byId -> { b: Beer -> byId[b.id]?.score } },
         )
     }
